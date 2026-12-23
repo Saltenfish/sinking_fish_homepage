@@ -30,13 +30,18 @@ export function menuView(game) {
     catch { msg.textContent = '這個瀏覽器不允許切換全螢幕。'; }
   }
   const btn = (text, fn) => h('button', { class: 'btn', type: 'button', text, onclick: fn });
-  const body = h('div', null,
+  const section = (title, ...kids) => h('section', { class: 'sect' }, h('h4', { text: title }), kids);
+  const key = (k, what) => h('div', { class: 'key-row' }, h('kbd', { text: k }), h('span', { text: what }));
+  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
+  const body = h('div', { class: 'menu' },
     storage.persistent ? null : h('p', { class: 'warn', text: '這個瀏覽器目前無法保存進度（可能是無痕模式）。關掉網頁後進度會消失，請用存檔碼備份。' }),
-    document.documentElement.requestFullscreen ? h('div', { class: 'row' }, btn('切換全螢幕', toggleFullscreen)) : null,
-    h('h4', { text: '匯出存檔' }), out, h('div', { class: 'row' }, btn('複製', copy)),
-    h('h4', { text: '匯入存檔' }), inp, h('div', { class: 'row' }, btn('匯入', doImport)),
-    h('h4', { text: '重新開始' }), h('div', { class: 'row' }, btn('清除所有進度', doReset)), msg,
-    h('p', { class: 'hint kbd', text: '操作：WASD／方向鍵或點擊地面移動・按住 Shift 潛行・F 互動・E 背包・M 地圖・L 目錄・Esc 選單' }),
-    h('p', { class: 'hint tap', text: '操作：左下搖桿移動（輕推是潛行）・右下「互動」鍵或點畫面上的提示・也可以直接點地圖上的東西' }));
-  return ui.panel({ scene: 'menu', title: '選單', body }).closed;
+    section('操作', h('div', { class: 'keys kbd' }, key('WASD', '移動'), key('Shift', '潛行'), key('F', '互動'), key('E', '背包'), key('M', '地圖'), key('L', '目錄')),
+      h('p', { class: 'tap', text: '左下搖桿移動，輕推是潛行；右下「互動」鍵，或直接點地圖上的東西。' }),
+      document.documentElement.requestFullscreen ? h('div', { class: 'row' }, btn('切換全螢幕', toggleFullscreen)) : null),
+    section('備份進度', h('p', { class: 'muted', text: '進度只存在這個瀏覽器。換裝置時，把下面的存檔碼複製過去。' }), out, h('div', { class: 'row' }, btn('複製存檔碼', copy))),
+    section('讀取存檔碼', inp, h('div', { class: 'row' }, btn('匯入', doImport))),
+    section('重新開始', h('div', { class: 'row' }, h('button', { class: 'btn no', type: 'button', text: '清除所有進度', onclick: doReset }))), msg,
+    section('素材來源', h('p', { class: 'credits' }, '地圖、房子、樹木、人物等像素圖取自 ', link('https://github.com/ElizaWy/LPC', 'LPC Revised'), '（OGA-BY 3.0），並有裁切、拼接與改色。作者：Eliza Wyatt (DeathsDarling)、Lanea Zimmerman (Sharm)、Hyptosis、BlueCarrot16、Stephen Challener (Redshrike)、Durrani、BenCreating、Demetrius 等。',
+      link('assets/lpc/CREDITS.md', '完整名單'), '。字型：Cubic 11（SIL OFL 1.1）。')));
+  return ui.panel({ scene: 'menu', title: '選單', icon: 'gear', body, cls: 'wide', board: true }).closed;
 }

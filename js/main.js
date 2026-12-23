@@ -139,11 +139,11 @@ function boot() {
   const tickCoins = () => { coinEl.textContent = String(wallet.coins()); };   // 圖示由 css 畫（時段圖示看 data-phase）
   bus.on('coins:changed', tickCoins);
   tickClock(); setInterval(tickClock, 5000);
-  root.append(h('div', { class: 'hud' }, clockEl, coinEl,
-    h('button', { class: 'btn ico ico-bag', type: 'button', text: '背包', title: '背包（E）', onclick: () => open('bag') }),
-    h('button', { class: 'btn ico ico-map', type: 'button', text: '地圖', title: '地圖（M）', onclick: () => open('map') }),
-    h('button', { class: 'btn ico ico-list', type: 'button', text: '目錄', title: '快速目錄（L）', onclick: () => open('list') }),
-    h('button', { class: 'btn ico ico-gear', type: 'button', text: '選單', title: '選單（Esc）', onclick: () => open('menu') })));
+  root.append(h('div', { class: 'hud' }, h('div', { class: 'hud-status' }, clockEl, coinEl), h('div', { class: 'hud-menu' },
+    h('button', { class: 'btn ico ico-bag', type: 'button', 'aria-label': '背包', text: '背包', title: '背包（E）', onclick: () => open('bag') }),
+    h('button', { class: 'btn ico ico-map', type: 'button', 'aria-label': '地圖', text: '地圖', title: '地圖（M）', onclick: () => open('map') }),
+    h('button', { class: 'btn ico ico-list', type: 'button', 'aria-label': '目錄', text: '目錄', title: '快速目錄（L）', onclick: () => open('list') }),
+    h('button', { class: 'btn ico ico-gear', type: 'button', 'aria-label': '選單', text: '選單', title: '選單（Esc）', onclick: () => open('menu') }))));
 
   /* 5. 世界 */
   const camera = createCamera(CONFIG.VIEW_MIN_W, CONFIG.VIEW_MIN_H);
@@ -158,11 +158,11 @@ function boot() {
 
   /* 6. 事件 → 通知 */
   bus.on('input:action', ({ action }) => { if (action === 'bag' || action === 'list' || action === 'menu' || action === 'map') open(action); });
-  bus.on('inv:changed', ({ id, delta }) => { if (delta > 0) ui.toast(`獲得 ${reg.itemById.get(id)?.name ?? id} ×${delta}`); });
-  bus.on('ach:unlocked', ({ achievement }) => ui.toast(`成就解鎖：${achievement.name}`));
+  bus.on('inv:changed', ({ id, delta }) => { if (delta > 0) ui.toast(`${reg.itemById.get(id)?.name ?? id} ×${delta}`, `item.${id}`); });
+  bus.on('ach:unlocked', ({ achievement }) => ui.toast(`成就：${achievement.name}`, 'trophy.cup'));
   bus.on('card:summoned', ({ first, card }) => { if (first) ui.toast(`新卡片：${card.name}`); });
   bus.on('save:failed', () => ui.toast('進度無法保存到這個瀏覽器'));
-  bus.on('coins:changed', ({ delta, reason }) => { if (delta > 0 && reason !== 'casino') ui.toast(`+${delta} 金幣`); });
+  bus.on('coins:changed', ({ delta, reason }) => { if (delta > 0 && reason !== 'casino') ui.toast(`+${delta} 金幣`, 'ui.coin'); });
 
   /* 7. 新手禮（只發一次） */
   if (progress.setFlag('starter')) { inv.add('seed_turnip', 2); inv.add('feed', 1); }
@@ -186,7 +186,7 @@ function boot() {
   /* 8.5 背景預先載入：地圖畫好之後，趁空閒把各畫面的背景、卡背、許願樹大圖先下載好，
      點右上角按鈕或進入畫面時就不用等圖片 */
   const preload = () => {
-    for (const k of assets.keys()) if (/^(scene|card\.back|tree|fx|room|trophy|item|fish)\./.test(k)) assets.image(k);
+    for (const k of assets.keys()) if (/^(scene|card\.back|tree|fx|room|trophy|item|fish|ent|bg|ui)\./.test(k)) assets.image(k);
   };
   if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 1500 }); else setTimeout(preload, 600);
 

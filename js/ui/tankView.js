@@ -1,5 +1,5 @@
 /* 魚缸：養釣到的魚。魚在缸裡游來游去；餵過飼料的魚比較活潑、會冒泡泡。規則在 systems/tank.js。
-   有素材時：背景 scene.tank、魚 fish.<物品id>（沒有就退回 item.<物品id>，再沒有就畫佔位的魚）。 */
+   魚的圖是 fish.<物品id>（沒有就退回 item.<物品id>，再沒有就畫佔位的魚）；石頭用地圖上的 ent.rock1～3。 */
 import { h } from './dom.js';
 
 const COLORS = ['#ffb36b', '#ff7a90', '#8fd3ff', '#b7f0a0', '#e0b3ff'];
@@ -38,51 +38,55 @@ export function tankView(game) {
     if (i >= 0) act(tank.remove(list[i].index), '撈回背包了');
   }
 
+  /* 畫布用低解析度畫、再由 CSS 放大，所有東西的像素才會一樣大 */
+  const BANDS = ['#3fa6b4', '#37979f', '#2c8592', '#2a7a90', '#256a82', '#205a73'];
+  const PLANTS = [[0.07, 34], [0.12, 22], [0.3, 26], [0.36, 40], [0.62, 24], [0.78, 38], [0.84, 26], [0.95, 32]];
   function frame(now) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+    const r = cv.getBoundingClientRect(), scale = r.width > 700 ? 3 : 2;
+    const W = Math.max(1, Math.ceil(r.width / scale)), H = Math.max(1, Math.ceil(r.height / scale));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+    const R = (x, y, w, hh, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(hh)); };
+    g.imageSmoothingEnabled = false;
 
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2f8fb8'); bg.addColorStop(1, '#0d3554');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#c9b27a'; g.fillRect(0, H * 0.92, W, H * 0.08);                         // 底砂
-    g.strokeStyle = '#3fa66a'; g.lineWidth = Math.max(3, W / 200); g.lineCap = 'round';    // 水草
-    for (let i = 0; i < 7; i++) { const x = W * (0.08 + i * 0.14); g.beginPath(); g.moveTo(x, H * 0.93); g.quadraticCurveTo(x + Math.sin(t * 1.2 + i) * W * 0.02, H * 0.8, x + Math.sin(t * 0.9 + i * 2) * W * 0.03, H * (0.66 + (i % 3) * 0.04)); g.stroke(); }
+    BANDS.forEach((c, i) => {                               // 水：一層一層變深，交界是波浪
+      const y = (i / BANDS.length) * H;
+      R(0, y, W, H - y, c);
+      if (i) for (let x = 0; x < W; x += 4) R(x, y - 1 - Math.round(Math.sin(x * 0.12 + t * 0.7 + i * 2) + 1), 4, 3, c);
+    });
+    for (let i = 0; i < 4; i++) {                           // 從水面斜射下來的光
+      const x = W * (0.1 + i * 0.26) + Math.sin(t * 0.3 + i) * 8;
+      for (let y = 0; y < H * 0.7; y += 2) R(x - y * 0.35, y, 12 + i * 3, 2, `rgba(190,240,235,${0.13 * (1 - y / (H * 0.7))})`);
+    }
+    for (let x = 0; x < W; x += 3) R(x, 1 + Math.round(Math.sin(x * 0.2 + t * 2)), 3, 1, 'rgba(220,250,245,.8)');
+    const sand = H - 14;                                    // 底砂、石頭、水草
+    for (let x = 0; x < W; x += 2) { const y = sand + Math.round(Math.sin(x * 0.05) * 2); R(x, y, 2, H - y, '#d9b777'); R(x, y, 2, 1, '#f4dda6'); if ((x * 7) % 26 === 0) R(x, y + 5, 2, 1, '#b58f55'); }
+    for (const [key, fx, dy] of [['ent.rock2', 0.16, 26], ['ent.rock1', 0.66, 58], ['ent.rock3', 0.5, 25]]) { const im = assets?.image(key); if (im) g.drawImage(im, Math.round(W * fx), H - dy); }
+    PLANTS.forEach(([fx, len], i) => {
+      for (let k = 0; k < 3; k++) for (let y = 0; y < len - k * 6; y += 2) {
+        const x = W * fx + k * 4 + Math.sin(t * 1.1 + i + k + y * 0.09) * (y / len) * 5;
+        R(x, sand + 2 - y, 3, 2, '#1d5c4a'); R(x, sand + 2 - y, 2, 2, (i + k) % 2 ? '#4a9a4e' : '#6ab04c');
+      }
+    });
 
-    const size = Math.min(W, H) * 0.075;
     for (const f of swimmers) {
       const speed = f.happy ? 0.11 : 0.045;                                                // 吃飽的魚游得快
       f.x += f.dir * speed * dt;
       if (f.x > 0.92) { f.x = 0.92; f.dir = -1; } else if (f.x < 0.08) { f.x = 0.08; f.dir = 1; }
-      const px = f.x * W, py = (f.y + Math.sin(t * (f.happy ? 1.6 : 0.8) + f.phase) * 0.03) * H * 0.85 + H * 0.04;
-      const key = assets?.has(`fish.${f.id}`) ? `fish.${f.id}` : `item.${f.id}`;
-      const img = assets?.image(key);
-      g.save(); g.translate(px, py); g.scale(f.dir, 1);
-      if (img && img.width > img.height) {                  // 像素魚（36×18）：整數倍放大、不平滑
-        const sc = Math.max(2, Math.round((size * 2.6) / img.width)), w = img.width * sc, hh = img.height * sc;
-        g.imageSmoothingEnabled = false;
-        g.rotate(Math.sin(t * (f.happy ? 6 : 3) + f.phase) * 0.05);
-        g.drawImage(img, Math.round(-w / 2), Math.round(-hh / 2), w, hh);
-      } else if (img) { g.imageSmoothingEnabled = false; g.drawImage(img, -size, -size, size * 2, size * 2); }
-      else {
-        g.fillStyle = f.color; g.beginPath(); g.ellipse(0, 0, size, size * 0.5, 0, 0, Math.PI * 2); g.fill();
-        const wag = Math.sin(t * (f.happy ? 9 : 4) + f.phase) * size * 0.25;
-        g.beginPath(); g.moveTo(-size * 0.9, 0); g.lineTo(-size * 1.5, -size * 0.45 + wag); g.lineTo(-size * 1.5, size * 0.45 + wag); g.closePath(); g.fill();
-        g.fillStyle = '#10141c'; g.beginPath(); g.arc(size * 0.55, -size * 0.12, size * 0.08, 0, Math.PI * 2); g.fill();
-      }
+      const X = Math.round(f.x * W), Y = Math.round((f.y + Math.sin(t * (f.happy ? 1.6 : 0.8) + f.phase) * 0.03) * H * 0.8 + H * 0.02);
+      const img = assets?.image(assets.has(`fish.${f.id}`) ? `fish.${f.id}` : `item.${f.id}`);
+      g.save(); g.translate(X, Y); g.scale(f.dir, 1);
+      if (img) g.drawImage(img, Math.round(-img.width / 2), Math.round(-img.height / 2));
+      else { g.fillStyle = f.color; g.fillRect(-12, -5, 20, 10); g.fillRect(-18, -7, 6, 14); }
       g.restore();
-      if (f.happy) {                                                                       // 泡泡
-        g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1.5;
-        for (let b = 0; b < 2; b++) { const k = ((t * 0.5 + f.phase + b * 0.5) % 1); g.beginPath(); g.arc(px + f.dir * size, py - k * H * 0.25, 2 + k * 5, 0, Math.PI * 2); g.stroke(); }
-      }
+      if (f.happy) for (let b = 0; b < 3; b++) { const k = (t * 0.45 + f.phase + b * 0.33) % 1, s2 = k > 0.5 ? 3 : 2; R(X + f.dir * 18 + Math.sin(k * 9) * 2, Y - k * 40, s2, s2, `rgba(225,250,250,${0.8 * (1 - k)})`); }   // 泡泡
     }
   }
 
   sync();
-  const p = ui.panel({ title: '魚缸', scene: 'tank', cls: 'full', body: h('div', { class: 'tank' }, cv, h('div', { class: 'tank-ui' }, info, bar)),
+  const p = ui.panel({ title: '魚缸', scene: 'tank', cls: 'wide', board: true, body: h('div', { class: 'tank' }, cv, info, bar),
     onClose: () => { alive = false; if (raf !== null) cancelAnimationFrame(raf); } });
   raf = requestAnimationFrame(frame);
   return p.closed;

@@ -35,8 +35,8 @@ export const ART = Object.freeze({
   fishspot: { x: 0, y: -0.5, w: 1, h: 1.5 },
   offering: { x: 0, y: -0.5, w: 1, h: 1.5 },
   pond: { x: -0.25, y: 0, w: 1.5, h: 1 },
-  market: { x: 0, y: -1, w: 4, h: 3 },
-  casino: { x: 0, y: -1, w: 4, h: 3 },
+  market: { x: 0, y: -3, w: 5, h: 5 },
+  casino: { x: -0.25, y: -4.25, w: 6.5, h: 6.25 },
 });
 
 export function createEntity(def, game) {
@@ -60,6 +60,12 @@ function forage(game, key, cdMs, tableName) {
   const id = rollLoot(game.reg.lootTables[tableName], { rng: game.rng, phase: game.clock.phase() });
   if (!id) return 'nothing';
   return game.inv.add(id, 1) > 0 ? id : 'nothing';
+}
+
+/* 房子：黃昏之後窗戶亮燈（換成 .night 的圖；沒有那張圖就用白天的） */
+function lampLit(game, key) {
+  const dark = ['dusk', 'night'].includes(game.clock.phase()) && game.assets?.has(`${key}.night`);
+  return dark ? `${key}.night` : key;
 }
 
 /* ---------- 公告欄 ---------- */
@@ -269,6 +275,7 @@ register('lantern', (def, game) => {
 /* ---------- 成就小屋 ---------- */
 register('hut', (def, game) => ({
   color: () => '#d7a86e', label: () => '成就小屋',
+  sprite: () => lampLit(game, 'ent.hut'), glow: () => 2.2,
   prompt: () => '進入小屋',
   interact: () => game.ui.show('hut'),
 }));
@@ -318,6 +325,7 @@ register('bugspot', (def, game) => {
 /* ---------- 商店 ---------- */
 register('market', (def, game) => ({
   color: () => '#e0a458', label: () => '商店',
+  sprite: () => lampLit(game, 'ent.market'), glow: () => 2.5,
   prompt: () => '逛商店',
   interact: () => game.ui.show('market'),
 }));
@@ -325,7 +333,7 @@ register('market', (def, game) => ({
 /* ---------- 小賭場 ---------- */
 register('casino', (def, game) => ({
   color: () => '#c0392b', label: () => '賭場',
-  glow: () => 2.5,
+  sprite: () => lampLit(game, 'ent.casino'), glow: () => 3.5,
   prompt: () => (game.casino ? '進小賭場' : null),
   interact: () => game.ui.show('casino'),
 }));

@@ -37,14 +37,18 @@ export const TEMPLE_STAIRS = [19, 20];
 for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {   // 石台正面：P 正下方不是 P 的那一格
   if (g[y - 1][x] === 'P' && g[y][x] !== 'P') g[y][x] = TEMPLE_STAIRS.includes(x) ? 'S' : 'F';
 }
-rect(31, 1, 34, 28, '~'); rect(31, 14, 34, 15, '=');             // 溪流（4 格寬）與木橋（2 格寬，外觀是物件 bridge）
-rect(35, 20, 48, 20, 'r');                                       // 蘆葦叢：看起來擋路，其實走得過去（秘密入口）
-rect(40, 23, 44, 26, '~');                                       // 隱藏池塘
+// 溪流：主要 4 格寬，岸線有寬有窄。水岸的圖畫在水格的內側（見 tools/make_lpc_map.py），所以凸出去的地方至少要 2 格長才看得到
+rect(31, 0, 34, H - 1, '~');
+rect(30, 3, 30, 5, '~'); rect(35, 6, 35, 11, '~'); rect(30, 23, 30, 26, '~'); rect(35, 23, 35, 27, '~');
+rect(31, 14, 34, 15, '=');                                       // 木橋（2 格寬，外觀是物件 bridge）
+rect(35, 20, 48, 20, 'r');                                       // 高草叢：看起來擋路，其實走得過去（秘密入口）
+rect(41, 23, 43, 26, 'o'); rect(40, 24, 45, 25, 'o'); rect(42, 22, 44, 23, 'o'); rect(42, 26, 44, 27, 'o');   // 隱藏池塘
 rect(3, 5, 8, 8, 'H'); rect(5, 8, 6, 8, 'd');                    // 成就小屋與門口
+rect(3, 5, 3, 8, '.'); rect(8, 5, 8, 8, '.');                    // 房子的圖比 6 格窄，兩側留草地
 
 /* 小路（只是外觀，不影響碰撞）：每條是一串折線點（格座標）。
    dirt：西邊的泥土路，斷斷續續、寬窄不一；stone：東邊的石頭小徑，一路連續、石塊大小不規則。
-   tools/make_pixel_town.py 讀這張表畫成佈景圖 decor.paths（改了要重跑那支程式） */
+   tools/make_lpc_map.py 讀這張表畫進整張地面圖 decor.ground（改了要重跑那支程式） */
 export const PATHS = [
   // PATHS-BEGIN
   ['dirt', [[20.5, 25.5], [20.5, 22]]],
@@ -53,13 +57,29 @@ export const PATHS = [
   ['dirt', [[19.8, 12.5], [20, 15.5]]],
   ['dirt', [[21.5, 21], [25, 17.5], [28, 15.5], [30.5, 14.8]]],
   ['dirt', [[10.6, 8.4], [10.5, 12]]],
-  ['stone', [[35.2, 14.8], [38, 14.5], [41, 12.5], [42, 9], [42, 6.4]]],
-  ['stone', [[42, 7.4], [39, 6.2]]],
-  ['stone', [[42, 7.4], [45, 6.2]]],
+  ['stone', [[35.2, 14.8], [38, 14.5], [41, 12.5], [42, 10], [42, 8.4]]],
+  ['stone', [[42, 9.2], [38.6, 7.8]]],
+  ['stone', [[42, 9.2], [43.8, 7.6]]],
   ['stone', [[41, 13], [44, 15.5], [45, 18.4]]],
   ['stone', [[38, 14.6], [37.5, 18], [37, 19.4]]],
   // PATHS-END
 ];
+
+/* 點綴：[種類, x, y]。樹和岩石擋路（佔 1 格），花叢走得過去。種類對應素材 ent.<種類>，大小寫在 SCENERY_ART */
+const SCENERY_ART = {
+  tree1: { x: -1, y: -3, w: 3, h: 4 }, tree2: { x: -1, y: -3, w: 3, h: 4 }, pine: { x: -1, y: -3, w: 3, h: 4 }, stump: { x: -0.5, y: -0.5, w: 2, h: 1.5 },
+  rock1: { x: -0.5, y: -1, w: 2, h: 2 }, rock2: { x: -0.5, y: 0, w: 2, h: 1 }, rock3: { x: 0, y: 0, w: 1, h: 1 },
+  rose1: null, rose2: null, rose3: null, rose4: null, fern: null, barrel: { x: 0, y: -0.5, w: 1, h: 1.5 }, crate: { x: 0, y: -0.5, w: 1, h: 1.5 }, planter: { x: 0, y: -1, w: 1, h: 2 },
+};
+const WALKABLE = new Set(['rose1', 'rose2', 'rose3', 'rose4', 'fern']);
+const SCENERY = [
+  ['tree1', 2, 12], ['tree2', 4, 15], ['tree1', 14, 15], ['tree1', 28, 22], ['tree2', 26, 27], ['tree1', 16, 27], ['pine', 1, 16],
+  ['tree1', 41, 17], ['tree2', 47, 17], ['tree1', 46, 13], ['pine', 38, 10], ['pine', 47, 9], ['tree1', 47, 25], ['tree2', 46, 28], ['tree1', 1, 5],
+  ['stump', 24, 19], ['rock1', 29, 25], ['rock2', 39, 12], ['rock3', 29, 13], ['rock2', 39, 27], ['rock3', 40, 22], ['rock1', 46, 22], ['rock3', 8, 16], ['rock2', 24, 13],
+  ['rose1', 3, 9], ['rose2', 4, 9], ['rose1', 7, 9], ['rose3', 8, 9], ['rose4', 24, 23], ['rose2', 17, 21], ['rose3', 23, 20], ['rose1', 36, 7], ['rose4', 41, 7], ['rose2', 45, 7], ['rose3', 47, 7],
+  ['rose2', 39, 22], ['rose4', 45, 23], ['fern', 45, 27], ['fern', 2, 14], ['fern', 29, 9], ['fern', 13, 17], ['fern', 38, 21], ['fern', 48, 22],
+  ['barrel', 41, 4], ['crate', 40, 8], ['planter', 48, 8], ['planter', 41, 8],
+].map(([kind, x, y], i) => ({ id: `scenery${i}`, type: 'deco', sprite: `ent.${kind}`, x, y, solid: !WALKABLE.has(kind), ...(SCENERY_ART[kind] ? { art: SCENERY_ART[kind] } : {}) }));
 
 export const town = {
   id: 'town',
@@ -75,15 +95,18 @@ export const town = {
     '=': { key: 'bridge', solid: false, color: '#a47148', name: '橋' },
     'r': { key: 'grass', solid: false, color: '#3a6b45', name: '蘆葦' },   // 外觀是 decor.paths 裡亂亂的一叢叢蘆葦
     'H': { key: 'grass', solid: true, color: '#b5651d', name: '小屋' },   // 外觀是 decor.hut（屋頂兩側是斜的，底下露出草地）
+    'o': { key: 'pond', solid: true, color: '#4f8fc0', name: '池塘' },
     'd': { key: 'door', solid: false, color: '#5d4037', name: '門口' },
   },
   rows: g.map((r) => r.join('')),
   spawn: { x: 20.5, y: 24.5 },
   /* 大型佈景：蓋在圖塊上的整張圖（建築外觀等），只是裝飾、不影響碰撞。sprite 對應素材鍵 */
+  /* 地圖外面再多畫幾格樹林，鏡頭走到邊緣時才有深度（只是畫面，走不出去） */
+  pad: 4,
   decor: [
-    { id: 'paths', x: 0, y: 0, w: 50, h: 30, sprite: 'decor.paths' },   // 小路（最底層）
-    { id: 'hut', x: 3, y: 5, w: 6, h: 4, sprite: 'decor.hut' },
-    { id: 'temple', x: 9, y: 0, w: 22, h: 14, sprite: 'decor.temple' },   // 召喚神殿遺跡的地板與斷牆
+    { id: 'ground', x: -4, y: -4, w: 58, h: 38, sprite: 'decor.ground' },   // 整張地面：草地、小路、水岸、花草、外圍樹林（tools/make_lpc_map.py）
+    { id: 'temple', x: 9, y: 0, w: 22, h: 14, sprite: 'decor.temple' },     // 召喚神殿遺跡的地板與斷牆
+    { id: 'canopy', x: -4, y: -4, w: 58, h: 38, sprite: 'decor.canopy', over: true },   // 南邊樹林的樹冠：蓋在人物上面
   ],
   /* 傳送地圖上的地點。secret 是要先達成的旗標（沒達成就不顯示） */
   landmarks: [
@@ -93,7 +116,7 @@ export const town = {
     { id: 'hut', name: '成就小屋', x: 6, y: 9.5 },
     { id: 'farm', name: '農田', x: 8, y: 25.6 },
     { id: 'stream', name: '溪邊釣點', x: 30.5, y: 20.5 },
-    { id: 'market', name: '商店與小賭場', x: 42, y: 6 },
+    { id: 'market', name: '商店與小賭場', x: 42.6, y: 8.6 },
     { id: 'pond', name: '魚魚的池塘', x: 38.5, y: 25.5, secret: 'fishFound' },
   ],
   objects: [
@@ -119,13 +142,13 @@ export const town = {
     { id: 'bush2', type: 'bush', x: 14, y: 25 },
     { id: 'bush3', type: 'bush', x: 26, y: 22 },
     { id: 'bush4', type: 'bush', x: 46, y: 10 },
-    { id: 'bush5', type: 'bush', x: 36, y: 27 },
+    { id: 'bush5', type: 'bush', x: 37, y: 27 },
 
     { id: 'dig1', type: 'dig', x: 4, y: 26 },
     { id: 'dig2', type: 'dig', x: 25, y: 14 },
-    { id: 'dig3', type: 'dig', x: 44, y: 16 },
+    { id: 'dig3', type: 'dig', x: 46, y: 16 },
 
-    { id: 'hut', type: 'hut', x: 5, y: 8, w: 2, h: 1, solid: true },
+    { id: 'hut', type: 'hut', x: 5, y: 8, w: 2, h: 1, solid: true, art: { x: -1.81, y: -5, w: 4.5, h: 6 } },   // 整棟房子的圖
     { id: 'offering', type: 'offering', x: 14, y: 4, solid: true },
 
     { id: 'bug1', type: 'bugspot', x: 10, y: 16 },
@@ -133,8 +156,8 @@ export const town = {
     { id: 'bug3', type: 'bugspot', x: 47, y: 13 },
     { id: 'bug4', type: 'bugspot', x: 15, y: 13 },
 
-    { id: 'market', type: 'market', x: 37, y: 3, w: 4, h: 2, solid: true },   // 圖 4×3 格（屋頂往上多一格）
-    { id: 'casino', type: 'casino', x: 43, y: 3, w: 4, h: 2, solid: true },
+    { id: 'market', type: 'market', x: 36, y: 5, w: 5, h: 2, solid: true },   // 房子的圖比佔地高（types.js 的 ART）
+    { id: 'casino', type: 'casino', x: 42, y: 5, w: 6, h: 2, solid: true },
     { id: 'tank', type: 'tank', x: 9, y: 7, w: 2, h: 1, solid: true },
 
     // 石燈籠：沿著路擺，和遺跡保持一點距離
@@ -143,5 +166,14 @@ export const town = {
     { id: 'lantern3', type: 'lantern', x: 11, y: 27, solid: true },
     { id: 'lantern4', type: 'lantern', x: 29, y: 18, solid: true },
     { id: 'lantern5', type: 'lantern', x: 37, y: 12, solid: true },
+
+    // 高草叢（秘密入口）：和人物一起排前後，走進去會被草遮住
+    { id: 'reeds', type: 'deco', sprite: 'ent.reeds', x: 35, y: 20, w: 14, h: 1, art: { x: 0, y: -1.5, w: 14, h: 2.5 } },
+
+    // 農田北邊的木柵欄（東邊留了出入口）
+    { id: 'fence', type: 'deco', sprite: 'ent.fence', x: 1, y: 18, w: 10, h: 1, solid: true },
+
+    // 散在草地上的樹、岩石、花叢（SCENERY 表）
+    ...SCENERY,
   ],
 };

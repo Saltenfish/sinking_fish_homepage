@@ -116,7 +116,7 @@ export function ringView(game) {
   const btn = (text, fn) => h('button', { class: 'btn', type: 'button', text, onclick: fn });
   const faceBtn = btn('顯示已收集', () => { showFaces = !showFaces; faceBtn.textContent = showFaces ? '全部蓋回' : '顯示已收集'; });
   const body = h('div', { class: 'ring' }, counter, stage, title,
-    h('div', { class: 'row' }, btn('◀', () => model.nudge(-1)), btn('召喚這張', summonFront), btn('▶', () => model.nudge(1))),
+    h('div', { class: 'row' }, btn('◀', () => model.nudge(-1)), h('button', { class: 'btn go', type: 'button', text: '召喚這張', onclick: summonFront }), btn('▶', () => model.nudge(1))),
     h('div', { class: 'row' }, btn('命運輪盤', randomSpin), faceBtn),
     h('div', { class: 'hint kbd', text: '拖曳／滾輪／← → 轉動・Enter 召喚・R 隨機' }),
     h('div', { class: 'hint tap', text: '左右滑動轉動卡環・點正中央的卡召喚' }));

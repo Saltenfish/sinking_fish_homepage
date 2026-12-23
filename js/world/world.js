@@ -153,7 +153,7 @@ export function createWorld({ game, maps, input, camera }) {
   };
 
   world.followCamera = () => {
-    if (world.map) camera.follow(world.player.x * T, world.player.y * T, world.map.w * T, world.map.h * T);
+    if (world.map) camera.follow(world.player.x * T, world.player.y * T, world.map.w * T, world.map.h * T, world.map.pad * T);
   };
 
   return world;

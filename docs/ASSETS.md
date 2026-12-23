@@ -118,7 +118,7 @@ assets/scenes/    全螢幕畫面背景    assets/fx/        召喚特效
 
 `tools/make_pixel_assets.py` 會用程式畫出目前所有地圖圖塊、成就小屋、地圖物件；`tools/make_pixel_scenes.py` 畫出四種卡背（漩渦中浮出一隻鴨子）、許願樹大圖（中間一整根實心的樹幹，往上分成粗枝向外擴散，葉子在枝條末端，背景透明）、各個全螢幕畫面的背景。兩支都輸出到 `assets/`，並已填進 `js/data/assets.js`。
 
-`tools/make_pixel_town.py` 畫出小鎮上大部分的東西（人物、燈籠、告示牌、草叢、商店、賭場、水、橋…），全部是 1 格 = 32px 的同一個比例。自己畫的時候請照同樣大小：人物 32×48、石燈籠 32×64、告示牌 64×48、商店 128×96。
+地面、樹、水岸、花草、房子、人物現在由 `tools/make_lpc_map.py` 用 LPC Revised 組成（輸出到 `assets/lpc/`），畫面背景由 `tools/make_lpc_scenes.py` 組成；下面幾支程式產生的同名舊圖已不使用。`tools/make_pixel_town.py` 目前仍在用的是燈籠、告示牌、挖掘點、釣點牌、供奉石、菜圃、魚缸、木橋，全部是 1 格 = 32px 的同一個比例。自己畫的時候請照同樣大小：人物 32×48、石燈籠 32×64、告示牌 64×48、商店 128×96。
 
 `tools/make_pixel_temple.py` 畫出召喚神殿遺跡：零散的石板地面（不規則石板平鋪在草地上，有青苔、缺塊露出泥土）與斷牆是一張 704×448 的佈景圖（`decor.temple`，蓋在地圖 (9, 0)），加上大理石柱、斷柱、中央召喚台。換成自己的遺跡圖時，地板和斷牆的位置要對齊 `js/data/maps/town.js` 的 `RUINS` 表。
 
@@ -184,6 +184,10 @@ assets/scenes/    全螢幕畫面背景    assets/fx/        召喚特效
 建議的起步方式：用 Piskel 或 Pixelorama，先到 Lospec 挑一組 16–32 色的調色盤，全部素材都只用這組顏色。
 
 ## 四、免費的現成素材
+
+> **目前網站用的就是 [LPC Revised](https://github.com/ElizaWy/LPC)**（OGA-BY 3.0，要標示作者；名單在 `assets/lpc/CREDITS.md`）。
+> 要加東西先從這包找，風格才會一致：它也有春秋冬三季的草地與樹、更多房子、家具、衣服和髮型。
+
 
 | 來源 | 授權 | 說明 |
 |---|---|---|
