@@ -80,7 +80,7 @@ npm test                       # 跑邏輯測試（需要 Node 20 以上，沒�
 
 ## 字型、素材與授權
 
-地圖、房子、樹木、人物與畫面背景取自 [LPC Revised](https://github.com/ElizaWy/LPC)（OGA-BY 3.0），經過裁切、拼接與改色。作者名單在 [assets/lpc/CREDITS.md](assets/lpc/CREDITS.md)，**使用時必須保留**。
+地圖、房子、樹木與畫面背景取自 [LPC Revised](https://github.com/ElizaWy/LPC)（OGA-BY 3.0），經過裁切、拼接與改色。角色、頭像與賭場小物取自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。完整來源與作者在 [assets/CREDITS.md](assets/CREDITS.md)，**使用時必須保留**。
 
 介面字型是俐方體 11 號（Cubic 11，作者 ACh-K），以 SIL Open Font License 1.1 授權，原檔未經修改放在 `assets/fonts/`，授權全文見 `assets/fonts/OFL.txt`。
 

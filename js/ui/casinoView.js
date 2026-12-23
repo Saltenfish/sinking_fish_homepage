@@ -140,7 +140,7 @@ export function casinoView(game) {
       bg: L.bg, back: hall,
       build: () => {
         coinsTag();
-        const bubble = room.add(h('div', { class: 'speech', text: '要來一局嗎？選好籌碼，按「發牌」。' }), L.bubble.x, L.bubble.y, 170);
+        const bubble = room.add(h('div', { class: 'speech', text: '要來一局嗎？選好籌碼，按「發牌」。' }), L.bubble.x, L.bubble.y, L.bubble.w);
         const say = (t) => { bubble.textContent = t; };
         const chipBar = chips(L.chips.x, L.chips.y);
         const dealBtn = room.add(h('button', { class: 'btn table-btn', type: 'button', text: '發牌' }), 202, 236, 76, 24);

@@ -51,9 +51,11 @@
   - 整站只有一套：木框＋羊皮紙。顏色只用 `:root` 的變數（`--ink --paper --cream --gold --green --red`…），字只有 `--big --mid --small` 三種大小，不要另外加。
   - 框、按鈕、格子是 9 宮格像素圖（`assets/ui/frame、btn、btn-go、btn-no、btn-dark、btn-off、btn-magic、slot、plate、pick.png`，由 `tools/make_lpc_scenes.py` 產生），用 `border-image` 套，1 像素固定放大 2 倍。
   - 按鈕：一般 `.btn`、主要動作 `.btn.go`（綠）、危險 `.btn.no`（紅）、選中 `.btn.on`。物品格用 `ui/icon.js` 的 `itemSlot()`；清單牌用 `.entry`；兩欄用 `.split`＋`.details`。
-- **地圖的美術**：地面、水岸、樹林、花草、房子、人物都來自開源的 [LPC Revised](https://github.com/ElizaWy/LPC)（OGA-BY 3.0，**一定要標示作者**：`assets/lpc/CREDITS.md` 與選單裡的「素材來源」都不可以拿掉；用了新的檔案要補進名單）。
+- **地圖的美術**：地面、水岸、樹林、花草、房子都來自開源的 [LPC Revised](https://github.com/ElizaWy/LPC)（OGA-BY 3.0，**一定要標示作者**：`assets/CREDITS.md`、`assets/lpc/CREDITS.md` 與選單裡的「素材來源」都不可以拿掉；用了新的檔案要補進名單）。
   - `tools/make_lpc_map.py` 讀 `town.js` 組出整張地面圖 `decor.ground`（含地圖外 `pad` 格的樹林）、`decor.canopy`（蓋在人物上的樹冠）與所有物件；`tools/make_lpc_scenes.py` 組出各畫面的背景。**改了地圖格子或 PATHS 就要重跑**（需要先 clone LPC，用 `LPC_DIR` 指過去）。
   - 水岸是「四個角」拼接：水格四個角都是水才會畫成整格水，所以岸邊那半格畫在水格內側，走得到的地方不會被水蓋到。溪流往外凸的地方至少要 2 格長。
+  - **角色是平面的 Q 版像素小人**（使用者指定，不要用有立體光影的人物），來自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。外觀清單在 `js/data/skins.js`，玩家可在選單「換角色」；圖由 `tools/make_wish_tree.py` 的 `SKINS` 產生（`SUPERPOWERS_DIR` 指到 clone）。
+  - `tools/make_wish_tree.py` 還畫許願樹（地圖上一棵、許願畫面一棵，樹葉一片一片疊亮）與祭壇上公轉的小卡 `ui.minicards`；`tools/make_open_rooms.py` 畫賭場、成就小屋的房間圖。**這兩支取代 `make_pixel_rooms.py`、`make_pixel_scenes.py` 裡的同名圖，不要再跑舊的，會蓋掉新圖**（舊程式只留給獎盃、物品圖示、卡背參考）。
   - 點綴用的樹、岩石、花叢寫在 `town.js` 的 `SCENERY` 表；房子黃昏後換成 `ent.*.night`（窗戶亮燈）。
 - 介面圖示是 `assets/ui/` 的 16×16 像素圖，由 `tools/make_pixel_ui.py` 用字元畫產生；CSS 以相對路徑 `../assets/ui/名稱.png` 引用。
   時段圖示看 `.hud-clock[data-phase]`，骰子看 `.die[data-v]`，拉霸看 `.reel[data-v]`（對應 `data/casino.js` 的 id）。
@@ -61,9 +63,9 @@
   - 手機版面的規則都寫在 `css/ui.css` 最後兩段（直拿、橫拿）：橫拿時標題列變薄、地圖／許願樹／角色卡改成左右兩欄；直拿時狀態列排成一行（很窄時只留圖示）。
   - 互動提示：電腦版顯示「F　進入小屋」，手機只顯示「進入小屋」（提示本身可以點）。
 - **比例與畫法（地圖上所有東西都要遵守）**：1 格 = 32 像素，所有圖都是 1 倍像素密度（不要把 32px 的小圖放大成兩格）。
-  - 參考大小：人物約 1×1.5 格（行走圖每格 64×64，四周留空）、石燈籠 1×2、告示牌 2×1.5、草叢 1.5×1.25、樹 3×4、小屋 4.5×6、商店 5×5、賭場 6.5×6、許願樹 6×6。
+  - 參考大小：人物 1×1 格、石燈籠 1×2、告示牌 2×1.5、草叢 1.5×1.25、樹 3×4、小屋 4.5×6、商店 5×5、賭場 6.5×6、許願樹 6×6。
   - 圖比佔地大時的範圍寫在 `js/world/types.js` 的 `ART`（圖的底部對齊佔地那一格的底部）；地圖資料裡寫了 `art` 的以地圖為準。
-  - 玩家行走圖四列依序 上、左、下、右（LPC 標準），每列 8 格；renderer 依 frameW/frameH 照比例畫、腳底對齊。
+  - 角色行走圖每格 48×48（人物 32×32），四列依序 上、左、下、右，每列 4 格；renderer 依 frameW/frameH 照比例畫、腳底對齊。
   - 斜俯視：光從左上來，頂面亮、正面暗；站著的東西有一圈深色外框；影子是深綠色、落在腳下偏右下。
   - 小路：`js/data/maps/town.js` 的 `PATHS` 是折線點，`dirt` 是西邊斷續的泥土路、`stone` 是東邊連續的石頭小徑，畫在 `decor.ground` 裡。改了要重跑 `tools/make_lpc_map.py`。
   - 地圖 50×30 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
@@ -72,12 +74,14 @@
   - 石台（`P`）、散落的石塊（`m`）、斷牆（`R`）寫在 `js/data/maps/town.js` 的 `RUINS` 表（`RUINS-BEGIN`～`RUINS-END`）。石台南邊露出的那一格自動變成石牆（`F`，擋路），`TEMPLE_STAIRS` 那兩格是台階（`S`）。
   - 外觀是一整張佈景圖 `decor.temple`，由 `tools/make_pixel_temple.py` 讀同一張表畫出來；**改了表要重跑那支程式**。
 tools/make_pixel_town.py    產生小鎮的斜俯視素材：玩家行走圖、石燈籠、告示牌、草叢、挖掘點、釣點牌、供奉石、池邊石、螢火蟲、魚缸、農田、商店、賭場、樹牆、水、橋、蘆葦（make_pixel_assets.py 跑完會自動呼叫）
-tools/make_lpc_map.py       用 LPC Revised 組出地面、樹林、水岸、房子、花草、許願樹、人物（要先 clone LPC，LPC_DIR 指過去）
+tools/make_lpc_map.py       用 LPC Revised 組出地面、樹林、水岸、房子、花草（要先 clone LPC，LPC_DIR 指過去）
+tools/make_wish_tree.py     許願樹、祭壇小卡、角色外觀
+tools/make_open_rooms.py    賭場、成就小屋的房間圖、許願樹畫面的背景
 tools/make_lpc_scenes.py    用 LPC Revised 組出各畫面背景，並畫出介面的木框、按鈕、格子
   - 畫法規則（新畫的物件請照做）：光從左上來；頂面亮、正面暗；外面一圈深色外框；影子是深綠色、落在正下方和右邊。
-  - 召喚台上的光芒與飄起的紫色、金色亮點，以及繞著召喚台公轉的卡片，都畫在 `world/types.js` 的 `altar.drawOver`。
+  - 召喚台上的光芒與飄起的紫色、金色亮點，以及繞著召喚台公轉的卡片（蓋著是卡背、召喚過的露出正面、波浪輪流翻面），都畫在 `world/types.js` 的 `altar.drawOver`。
 - **走進去的房間**（`js/ui/room.js`）：賭場和成就小屋不是彈窗，是一個 480×270 的房間舞台，整個用 transform 放大填滿螢幕。
-  - 房間裡的座標一律是「房間像素」，和背景圖（`assets/rooms/*.png`）一一對應；版位寫在 `js/data/rooms.js`，要和 `tools/make_pixel_rooms.py` 畫的位置一致。
+  - 房間裡的座標一律是「房間像素」，和背景圖（`assets/rooms/*.png`）一一對應；版位寫在 `js/data/rooms.js`，要和 `tools/make_open_rooms.py` 畫的位置一致。
   - `openRoom()` 給 `room.show({bg, back, build, focus})` 換畫面、`room.hotspot()` 放可以點的東西（滑鼠移過去發光、顯示名字）、`coinTray()` 出幣口、`winBurst()` 中獎特效。
   - 直向手機時房間至少放大 1.6 倍、左右可捲；`focus` 是一開始捲到的位置，「返回」和金幣會自動貼在看得到的角落。
   - 賭場四種遊戲：拉霸、21 點、骰子、幸運轉盤。贏的錢先放進 `save.data.casinoTray`（出幣口），點一下才收進錢包；離開房間時自動收走，不會不見。

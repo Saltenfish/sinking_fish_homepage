@@ -24,7 +24,7 @@ export function blankSave(now) {
     coins: 0,                     // 金幣
     casinoTray: 0,                // 賭場出幣口裡還沒收的金幣
     tank: [],                     // 魚缸裡的魚 [{item, at, fedAt}]
-    settings: { cardBack: 'default' },   // 外觀設定
+    settings: { cardBack: 'default', skin: 'default' },   // 外觀設定
     upgrades: {},                 // 永久升級 {升級id: 等級}
   };
 }
@@ -100,6 +100,7 @@ export function normalize(raw, now) {
   }
   out.upgrades = numMap(raw.upgrades, (v) => Number.isInteger(v) && v >= 0 && v <= 99);
   if (isObj(raw.settings) && safeKey(raw.settings.cardBack)) out.settings.cardBack = raw.settings.cardBack;
+  if (isObj(raw.settings) && safeKey(raw.settings.skin)) out.settings.skin = raw.settings.skin;
   if (Array.isArray(raw.wishes)) {
     out.wishes = raw.wishes.filter((w) => typeof w === 'string' && w.trim()).slice(0, 10).map((w) => w.trim().slice(0, 30));
   }

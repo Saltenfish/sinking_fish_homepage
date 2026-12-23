@@ -10,7 +10,7 @@
 輸入：js/data/maps/town.js（格子、PATHS、pad）。改了地圖就重跑這支，畫面和碰撞才會一致。
 輸出：assets/lpc/ground.png   整張地面（含地圖外 pad 格的樹林）
       assets/lpc/canopy.png   南邊樹林的樹冠，蓋在人物上面
-      assets/lpc/*.png        房子、樹、岩石、花叢、柵欄、高草叢、許願樹、人物、水流動畫
+      assets/lpc/*.png        房子、樹、岩石、花叢、柵欄、高草叢、水流動畫
 
 自動拼接的原理（跟大部分像素遊戲一樣）：每個格子看四個角是哪一種地面，挑對應的那一塊圖。
 """
@@ -535,63 +535,7 @@ cwin = [(114, 128, 142, 160), (178, 96, 206, 126)]
 for n, im in (('casino', cs), ('casino-night', light_up(cs, cwin))):
     save(im.crop((24, 0, 232, 200)), n + '.png')
 
-# ── 許願樹：LPC 的樹冠染成粉、紫、青、金，疊成一棵大樹 ──
-RAMP = {'pink': '4a1f3d 8a2f5c c9517f ee86a4 ffc2cf', 'purple': '2c1f52 51388c 7d5cc0 a98ae0 d8c4f7', 'teal': '123a4a 1f6670 37978f 72c9b0 bdeed3', 'gold': '5a2f1c 97581f d18a2b f0bb4e fbe7a0'}
-
-
-def tint(im, ramp):
-    cols = [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in RAMP[ramp].split()]
-    o = im.copy()
-    px = o.load()
-    for y in range(o.height):
-        for x in range(o.width):
-            c = px[x, y]
-            if c[3]:
-                l = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 150
-                l = max(0, min(.999, l)) * 4
-                i = int(l)
-                k = round((l - i) * 2) / 2
-                px[x, y] = tuple(int(cols[i][n] + (cols[i + 1][n] - cols[i][n]) * k) for n in range(3)) + (c[3],)
-    return o
-
-
-puff = sheet(TREES).crop((416, 0, 512, 96)); puff = puff.crop(puff.getbbox())      # 只有樹冠、沒有樹幹
-small = puff.resize((70, 58), Image.NEAREST)
-wt = new(192, 192)
-sh = SHADOW.resize((150, 60), Image.NEAREST); paste(wt, sh, 21, 134)
-trunk = sheet(TREES).crop((256, 0, 320, 0)) if False else None
-tk = sheet(TREES).crop((24, 426, 72, 470)); tk = tk.crop(tk.getbbox())             # 粗樹根
-bark = sheet(TREES).crop((40, 490, 56, 540))
-for yy in range(92, 156, 2):                               # 樹幹：把樹皮橫向接寬，往上越細
-    w = 40 - (156 - yy) // 8
-    seg = new(w, 2)
-    for x in range(0, w):
-        seg.paste(bark.crop(((0 if x == 0 else 15 if x == w - 1 else 1 + x % 14), (yy - 92) % 48, (1 if x == 0 else 16 if x == w - 1 else 2 + x % 14), (yy - 92) % 48 + 2)), (x, 0))
-    paste(wt, seg, 96 - w // 2, yy)
-tk2 = tk.resize((round(tk.width * 1.5), round(tk.height * 1.2)), Image.NEAREST)
-paste(wt, tk2, 96 - tk2.width // 2, 184 - tk2.height)
-for x, y, c, big in ((48, -2, 'purple', 1), (6, 20, 'teal', 1), (92, 16, 'gold', 1), (50, 24, 'pink', 1), (0, 52, 'pink', 1), (98, 50, 'purple', 1), (26, 62, 'gold', 0), (100, 74, 'teal', 0), (60, 60, 'teal', 1), (44, 86, 'purple', 0), (86, 84, 'pink', 0)):
-    paste(wt, tint(puff if big else small, c), x, y)
-dd = ImageDraw.Draw(wt)
-for i, (x, y, l) in enumerate(((22, 122, 12), (42, 134, 14), (64, 142, 10), (128, 140, 12), (150, 130, 14), (172, 124, 10))):   # 垂掛的許願牌
-    dd.line((x, y, x, y + l), fill=INK)
-    dd.rectangle((x - 4, y + l, x + 4, y + l + 11), fill=INK)
-    dd.rectangle((x - 3, y + l + 1, x + 3, y + l + 10), fill=[(0xff, 0xe4, 0xec, 255), (0xe9, 0xdf, 0xff, 255), (0xff, 0xf3, 0xcf, 255), (0xd9, 0xf5, 0xea, 255)][i % 4])
-    dd.line((x - 2, y + l + 4, x + 2, y + l + 4), fill=(0x9a, 0x80, 0x90, 255)); dd.line((x - 2, y + l + 7, x + 1, y + l + 7), fill=(0x9a, 0x80, 0x90, 255))
-save(wt, 'wish-tree.png')
-
-# ── 人物：身體、鞋、褲、襯衫、背心外套、頭、頭髮一層一層疊起來（LPC 的紙娃娃系統） ──
-C_, M_ = 'Characters/', 'Characters/Clothing/Masculine, Thin/'
-hero = new(512, 256)
-for f in (C_ + 'Body/Body 02 - Masculine, Thin/Ivory', M_ + 'Feet/Shoes 01 - Shoes/Leather', M_ + 'Legs/Pants 03 - Pants/Charcoal', M_ + 'Torso/Shirt 01 - Longsleeve Shirt/White',
-          M_ + 'Torso 2/Sweater 01 - Cardigan/Denim', C_ + 'Head/Head 02 - Masculine/Ivory', C_ + 'Hair/Short 04 - Cowlick/Raven'):
-    hero.alpha_composite(sheet(f + '/Walk.png'))
-foot = new(512, 256)                                       # 腳下的影子
-for r in range(4):
-    for c in range(8):
-        ImageDraw.Draw(foot).ellipse((c * 64 + 20, r * 64 + 55, c * 64 + 44, r * 64 + 63), fill=(20, 26, 40, 90))
-foot.alpha_composite(hero)
-save(foot, 'hero.png')
+# 許願樹、人物、祭壇上的小卡片在 make_wish_tree.py
 
 # ── 水流：半透明的水光，往下流（溪）或原地閃（池塘） ──
 flow, pond = new(256, 32), new(256, 32)

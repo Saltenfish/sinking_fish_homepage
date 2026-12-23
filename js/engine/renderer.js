@@ -1,5 +1,5 @@
 /* 繪製：有素材就畫素材（data/assets.js），沒有就畫佔位色塊。
-   素材鍵：圖塊 tile.<legend 的 key>、物件 ent.<類型>（或物件自己的 sprite()）、玩家 player。
+   素材鍵：圖塊 tile.<legend 的 key>、物件 ent.<類型>（或物件自己的 sprite()）、玩家 skin.<外觀>（data/skins.js）。
    ・不會動的地面先畫成一張底圖，每幀只貼上鏡頭範圍
    ・物件只畫鏡頭內的
    ・天色依現實時間連續變化；會發光的物件（點亮的石燈、螢火蟲、卡環）在夜色之上再畫一層光 */
@@ -61,7 +61,7 @@ export function createRenderer({ canvas, tile, assets }) {
     /* 圖塊素材載入完成後呼叫：下一幀重畫底圖 */
     invalidateGround() { groundFor = null; },
 
-    draw({ map, entities, player, camera, tint, time }) {
+    draw({ map, entities, player, camera, tint, time, playerKey = 'player' }) {
       const viewW = canvas.width, viewH = canvas.height;
       if (groundFor !== map) buildGround(map);
       ctx.imageSmoothingEnabled = false;          // 畫布改變大小後這個設定會被重置，所以每幀設一次
@@ -110,10 +110,10 @@ export function createRenderer({ canvas, tile, assets }) {
         const r = player.half * tile;
         const cx = player.x * tile - camera.x, cy = player.y * tile - camera.y;
         // 行走圖照原本的比例畫（例如 32×48 → 1×1.5 格），腳底對齊人物站的位置
-        const m = assets?.image('player') ? assets.meta('player') : null;
+        const m = assets?.image(playerKey) ? assets.meta(playerKey) : null;
         const dw = m ? (m.frameW / 32) * tile : tile, dh = m ? (m.frameH / 32) * tile : tile;
         const feet = cy + r;
-        if (!sprite('player', time, Math.round(cx - dw / 2), Math.round(feet - dh + tile * 0.2), dw, dh, faceRow(player.face), player.speed > 0)) {
+        if (!sprite(playerKey, time, Math.round(cx - dw / 2), Math.round(feet - dh + tile * 0.1), dw, dh, faceRow(player.face), player.speed > 0)) {
           ctx.fillStyle = '#f6c453';
           ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
           ctx.fillStyle = '#3a2a10';                                  // 面向標記

@@ -74,7 +74,7 @@ export function fishingView(game) {
 
     // 浮標：拋竿時飛過去，之後隨水波起伏；咬鉤時下沉抖動
     const rest = { x: Math.min(W - 40, X + Math.max(90, Math.min(210, W * 0.34))), y: Y - 26 };
-    const hand = { x: X + 9, y: Y - 22 }, tug = phase === 'bite' ? 6 + Math.sin(now / 45) * 3 : 0;
+    const hand = { x: X + 9, y: Y - 12 }, tug = phase === 'bite' ? 6 + Math.sin(now / 45) * 3 : 0;
     const tip = { x: X + 42 + Math.sin(t * 1.3), y: Y - 58 + Math.sin(t * 1.7) + tug };
     let bob = { x: rest.x, y: rest.y + Math.sin(t * 2.1) * 1.5 }, showBob = phase !== 'idle';
     if (phase === 'cast') {
@@ -91,8 +91,8 @@ export function fishingView(game) {
     if (phase === 'bite') fx('fx.splash', 12, rest.x, rest.y, (now % 420) / 420);
 
     // 人物：面向右邊（行走圖第四列第一格）
-    const hero = assets?.image('player');
-    if (hero) g.drawImage(hero, 0, 192, 64, 64, X - 32, Y - 56, 64, 64);
+    const skin = `skin.${game.skins.current()}`, hero = assets?.image(skin), hm = hero ? assets.meta(skin) : null;
+    if (hero) g.drawImage(hero, 0, hm.frameH * 3, hm.frameW, hm.frameH, X - hm.frameW / 2, Y - hm.frameH + 6, hm.frameW, hm.frameH);
 
     // 釣竿與釣線：一格一格的像素線，不用平滑的曲線
     const curve = (p0, p1, p2, n, size, col) => { for (let i = 0; i <= n; i++) { const k = i / n, a = (1 - k) * (1 - k), b = 2 * k * (1 - k), c = k * k; R(a * p0.x + b * p1.x + c * p2.x, a * p0.y + b * p1.y + c * p2.y, size, size, col); } };

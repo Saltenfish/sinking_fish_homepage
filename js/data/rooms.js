@@ -1,7 +1,7 @@
 /* ============================================================
    可以走進去的房間：背景圖、房間裡可以點的東西放在哪裡
    座標都以 480 × 270 的房間圖為準（像素），網頁會整張等比例放大。
-   圖檔的素材鍵在 data/assets.js（room.* 與 trophy.*），由 tools/make_pixel_rooms.py 產生。
+   圖檔的素材鍵在 data/assets.js（room.* 與 trophy.*），由 tools/make_open_rooms.py 產生。
 ============================================================ */
 
 /* 賭場大廳：四種遊戲。x, y, w, h 是那張家具圖在房間裡的位置與大小 */
@@ -23,7 +23,7 @@ export const SLOT = {
 };
 export const BLACKJACK = {
   bg: 'room.bj', shoe: { x: 46, y: 122 }, dealerRow: { x: 186, y: 120 }, playerRow: { x: 186, y: 178 }, card: { w: 30, h: 42, step: 34 },
-  bubble: { x: 280, y: 22 }, chips: { x: 40, y: 212 }, actions: { x: 312, y: 206 }, tray: { x: 392, y: 212, w: 66, h: 34 },
+  bubble: { x: 282, y: 30, w: 78 }, chips: { x: 40, y: 212 }, actions: { x: 312, y: 206 }, tray: { x: 392, y: 212, w: 66, h: 34 },
 };
 export const DICE = {
   bg: 'room.dice', cup: { x: 192, y: 40, w: 96, h: 100 }, dice: [{ x: 210, y: 92 }, { x: 242, y: 100 }],

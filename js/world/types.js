@@ -137,19 +137,31 @@ register('altar', (def, game) => ({
       }
     }
     ctx.restore();
-    // 地圖上的卡環：依卡片數自動分圈，交替反向公轉（卡片樣式和以前一樣，只是放大）
-    const rings = splitRings(game.reg.characters.length, CONFIG.RING_PER_RING);
-    rings.forEach((count, ri) => {
-      const radius = tile * (2.5 + ri * 1.0), dir = ri % 2 ? -1 : 1;
-      for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + dir * time * 0.25;
-        const x = Math.round(cx + Math.cos(a) * radius - 6), y = Math.round(cy + Math.sin(a) * radius * 0.65 - 10 + Math.sin(time * 2 + i) * 2);
-        ctx.fillStyle = 'rgba(20,16,40,0.25)'; ctx.fillRect(x + 2, y + 20, 10, 3);   // 影子
-        ctx.fillStyle = '#9d8cff'; ctx.fillRect(x, y, 14, 18);                       // 卡背：亮框、深底、中間一點光
-        ctx.fillStyle = '#2d2a4a'; ctx.fillRect(x + 2, y + 2, 10, 14);
-        ctx.fillStyle = '#6c5ce7'; ctx.fillRect(x + 5, y + 6, 4, 6);
+    // 地圖上的卡環：依卡片數自動分圈，交替反向公轉。蓋著的是卡背，召喚過的露出正面；一道波浪輪流把卡片翻過去
+    const img = game.assets?.image('ui.minicards');
+    const CW = 20, CH = 28, ROWS = { back: 0, N: 1, R: 2, SR: 3, SSR: 4 };
+    const chars = game.reg.characters;
+    const draw = [];
+    let n = 0;
+    splitRings(chars.length, CONFIG.RING_PER_RING).forEach((count, ri) => {
+      const radius = tile * (3.0 + ri * 1.1), dir = ri % 2 ? -1 : 1;
+      for (let i = 0; i < count; i++, n++) {
+        const a = (i / count) * Math.PI * 2 + dir * time * 0.2;
+        const wave = ((time * 0.35 - i / count) % 1 + 1) % 1;                       // 0～1：翻轉的波浪走到哪裡
+        const turn = wave < 0.22 ? Math.cos((wave / 0.22) * Math.PI * 2) : 1;        // 只有波浪經過時轉一圈
+        draw.push({ c: chars[n], turn, x: cx + Math.cos(a) * radius, y: cy + 2 + Math.sin(a) * radius * 0.62, bob: Math.round(Math.sin(time * 1.8 + i * 0.9) * 2) });
       }
     });
+    draw.sort((p, q) => p.y - q.y);                                                // 後面的先畫
+    for (const d of draw) {
+      const x = Math.round(d.x), y = Math.round(d.y);
+      ctx.fillStyle = 'rgba(30,18,50,0.28)'; ctx.fillRect(x - 7, y + 13, 14, 3); ctx.fillRect(x - 5, y + 12, 10, 5);
+      const col = Math.min(4, Math.round((1 - Math.abs(d.turn)) * 4)), up = game.cards.has(d.c.id) && d.turn > 0;
+      const top = y - 18 + d.bob;
+      if (img) ctx.drawImage(img, col * CW, (up ? ROWS[d.c.rarity] ?? 1 : 0) * CH, CW, CH, x - CW / 2, top, CW, CH);
+      else { ctx.fillStyle = '#f2b84b'; ctx.fillRect(x - 8, top, 16, 24); ctx.fillStyle = '#35206b'; ctx.fillRect(x - 6, top + 2, 12, 20); }
+      if (d.turn < 0.2 && d.turn > -0.2) { ctx.fillStyle = '#fff6d0'; ctx.fillRect(x - 1, top - 4, 2, 2); ctx.fillRect(x + 6, top + 6, 2, 2); }   // 翻面時的小閃光
+    }
   },
 }));
 
