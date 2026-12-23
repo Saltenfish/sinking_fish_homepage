@@ -29,10 +29,20 @@ const TALL_ANCHORS = Object.freeze([
   { x: 38, y: 552, len: 14 }, { x: 270, y: 420, len: 14 },
 ]);
 
+/* 訪客的願望多的時候，再加的掛點（只掛紙籤）。跑 tools/make_wish_tree.py 會印出來 */
+const WIDE_MORE = Object.freeze([
+  { x: 814, y: 290, len: 30 }, { x: 682, y: 224, len: 32 }, { x: 766, y: 304, len: 26 }, { x: 780, y: 128, len: 10 }, { x: 140, y: 44, len: 24 },
+  { x: 114, y: 284, len: 16 }, { x: 20, y: 272, len: 10 }, { x: 718, y: 320, len: 12 }, { x: 152, y: 290, len: 30 }, { x: 348, y: 248, len: 10 },
+]);
+const TALL_MORE = Object.freeze([
+  { x: 352, y: 62, len: 16 }, { x: 234, y: 252, len: 10 }, { x: 378, y: 620, len: 30 }, { x: 170, y: 622, len: 10 }, { x: 500, y: 574, len: 32 },
+  { x: 306, y: 326, len: 20 }, { x: 334, y: 436, len: 18 }, { x: 198, y: 10, len: 16 },
+]);
+
 /* 兩種版面。bleed：樹圖比掛牌範圍多出來的部分 {左右, 上, 下}（同一個座標單位） */
 export const TREE_LAYOUTS = Object.freeze({
-  wide: Object.freeze({ id: 'wide', w: TREE_W, h: TREE_H, anchors: ANCHORS, bleed: { x: 380, top: 340, bottom: 32 } }),
-  tall: Object.freeze({ id: 'tall', w: 540, h: 860, anchors: TALL_ANCHORS, bleed: { x: 300, top: 440, bottom: 32 } }),
+  wide: Object.freeze({ id: 'wide', w: TREE_W, h: TREE_H, anchors: Object.freeze([...ANCHORS, ...WIDE_MORE]), bleed: { x: 380, top: 340, bottom: 32 } }),
+  tall: Object.freeze({ id: 'tall', w: 540, h: 860, anchors: Object.freeze([...TALL_ANCHORS, ...TALL_MORE]), bleed: { x: 300, top: 440, bottom: 32 } }),
 });
 
 /* 第 i 塊牌掛在哪裡。掛點用完後會往旁邊錯開、繩子稍微加長，再繞一輪 */

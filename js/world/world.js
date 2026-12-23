@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { createTilemap } from '../engine/tilemap.js';
 import { boxBlocked, moveBox, distToRect } from '../engine/collision.js';
 import { findPath } from '../engine/pathfind.js';
-import { createEntity } from './types.js';
+import { createEntity, playAct } from './types.js';
 
 export function createWorld({ game, maps, input, camera }) {
   const { save, bus, ui } = game;
@@ -56,7 +56,9 @@ export function createWorld({ game, maps, input, camera }) {
   function runInteract(e) {
     if (busy) return;
     busy = true;
-    Promise.resolve()
+    // 先播互動的小動畫（world/types.js 的 ACT），會打開畫面的物件等一下再打開，才看得到
+    const wait = game.fx ? playAct(game, e) : 0;
+    (wait > 0 ? new Promise((r) => setTimeout(r, wait)) : Promise.resolve())
       .then(() => e.interact())
       .catch((err) => console.error(`[world] 與「${e.id}」互動時出錯`, err))
       .finally(() => { busy = false; });
@@ -90,6 +92,7 @@ export function createWorld({ game, maps, input, camera }) {
 
   world.update = (dt) => {
     world.time += dt;
+    game.fx?.update(dt);
     if (!world.map) return;
     const p = world.player;
     if (ui.isBlocking()) { wantInteract = false; p.speed = 0; return; }

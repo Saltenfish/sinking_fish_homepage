@@ -27,7 +27,7 @@
    只有「改變既有欄位的意義或結構」才把 `SAVE_VERSION` 加一並在 `MIGRATIONS` 補一條轉換函式。
    角色、物品、成就的 `id` 上線後**不可以改名**。
 6. **所有角色卡從一開始就能召喚、所有網站連結隨時可達。** 收集玩法只影響紀錄與外觀，不可以把連結鎖在進度後面。
-   「快速目錄」（L 鍵）必須永遠列出全部連結。
+   「快速目錄」（L 鍵）必須永遠列出全部**網站**（使用者指定只放網站）；角色卡在召喚卡殿看。
 7. **壞資料不可以讓網站掛掉。** 資料由 `core/registry.js` 在開機時檢查，不合格的項目略過並在主控台說明原因。
    新增資料種類時，要一併在 registry 加檢查。
 8. **安全。** 顯示文字只用 `textContent`（透過 `ui/dom.js` 的 `h()`），不使用 `innerHTML`。
@@ -54,9 +54,12 @@
 - **地圖的美術**：地面、水岸、樹林、花草、房子都來自開源的 [LPC Revised](https://github.com/ElizaWy/LPC)（OGA-BY 3.0，**一定要標示作者**：`assets/CREDITS.md`、`assets/lpc/CREDITS.md` 與選單裡的「素材來源」都不可以拿掉；用了新的檔案要補進名單）。
   - `tools/make_lpc_map.py` 讀 `town.js` 組出整張地面圖 `decor.ground`（含地圖外 `pad` 格的樹林）、`decor.canopy`（蓋在人物上的樹冠）與所有物件；`tools/make_lpc_scenes.py` 組出各畫面的背景。**改了地圖格子或 PATHS 就要重跑**（需要先 clone LPC，用 `LPC_DIR` 指過去）。
   - 水岸是「四個角」拼接：水格四個角都是水才會畫成整格水，所以岸邊那半格畫在水格內側，走得到的地方不會被水蓋到。溪流往外凸的地方至少要 2 格長。
-  - **角色是平面的 Q 版像素小人**（使用者指定，不要用有立體光影的人物），來自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。外觀清單在 `js/data/skins.js`，玩家可在選單「換角色」；圖由 `tools/make_wish_tree.py` 的 `SKINS` 產生（`SUPERPOWERS_DIR` 指到 clone）。
+  - **角色是平面的 Q 版像素小人**（使用者指定，不要用有立體光影的人物），來自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。現成角色清單在 `js/data/skins.js`；圖由 `tools/make_wish_tree.py` 的 `SKINS` 產生（`SUPERPOWERS_DIR` 指到 clone）。
   - `tools/make_wish_tree.py` 還畫許願樹（地圖上一棵、許願畫面一棵，樹葉一片一片疊亮）與祭壇上公轉的小卡 `ui.minicards`；`tools/make_open_rooms.py` 畫賭場、成就小屋的房間圖。`tools/make_open_temple.py` 畫遺跡、祭壇、地圖上的小物件（輸出到 `assets/open/`）、物品圖示與獎盃。
   - 點綴用的樹、岩石、花叢寫在 `town.js` 的 `SCENERY` 表；房子黃昏後換成 `ent.*.night`（窗戶亮燈）。
+- **換裝**：衣櫃（`js/ui/wardrobeView.js`，從選單或成就小屋的鏡子進去）。自訂角色由 `js/systems/avatarArt.js` 一層一層用程式畫（髮型、衣服、配件、顏色），登記成素材 `skin.custom`；選項在 `js/data/avatar.js`，新增選項要兩個檔一起改。存在 `settings.look`。
+- **許願樹的願望**：大家共用，存在 Firebase Realtime Database（`js/systems/wishBoard.js`，網址填在 `js/data/backend.js`，設定見 `docs/WISHES.md`）。沒填網址時只存在自己的瀏覽器。
+- **手機打字**：鍵盤彈出時 `ui.js` 不重新排版，只加上 `.typing` 和 `--kb`（鍵盤高度），輸入框用它移到鍵盤上面。觸控裝置的輸入框字級不可以小於 16px（iPhone 會自動放大整頁）。
 - 介面圖示是 `assets/ui/` 的 16×16 像素圖，由 `tools/make_pixel_ui.py` 用字元畫產生；CSS 以相對路徑 `../assets/ui/名稱.png` 引用。
   時段圖示看 `.hud-clock[data-phase]`，骰子看 `.die[data-v]`，拉霸看 `.reel[data-v]`（對應 `data/casino.js` 的 id）。
 - **手機直式／橫式**：`ui.js` 依目前畫面大小在 `<html>` 加上 `vp-portrait`／`vp-landscape`、`vp-narrow`（寬 ≤ 560，直拿）、`vp-short`（高 ≤ 520，橫拿），並設定 `--app-h`；手機自動旋轉、網址列縮放時會重新判斷，並送出 `view:resize`。
@@ -69,7 +72,8 @@
   - 斜俯視：光從左上來，頂面亮、正面暗；站著的東西有一圈深色外框；影子是深綠色、落在腳下偏右下。
   - 小路：`js/data/maps/town.js` 的 `PATHS` 是折線點，`dirt` 是西邊斷續的泥土路、`stone` 是東邊連續的石頭小徑，畫在 `decor.ground` 裡。改了要重跑 `tools/make_lpc_map.py`。
   - 地圖 50×30 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
-  - 水面的流光是 `tile.water`／`tile.pond`（半透明動畫），renderer 只疊在四周都是水的格子上。
+  - **風和水**（`js/engine/nature.js`）：水流、白浪、魚影、搖草、飄葉、風的線條都是依時間即時算的，沒有素材。水的範圍從地面圖的顏色判斷（`isWaterColor`），換水的顏色要一起改。會被風吹的物件列在 `SWAY` 表。
+  - **互動小動畫**（`js/engine/fx.js`）：每種物件的動畫在 `world/types.js` 的 `ACT` 表（噴什麼粒子、晃多少、等多久再開畫面）；農田的在 `main.js` 聽 `farm:changed`。
 - **召喚神殿遺跡（地圖上抽卡的地方）**：斜俯視（3/4 視角）的 2D 畫法，看得到東西的頂面和正面。中間是一座墊高的石台（正面石牆＋台階），召喚台在上面；四周是倒塌散落在草地上的石塊與碎石、幾段斷牆、四根柱子。
   - 石台（`P`）、散落的石塊（`m`）、斷牆（`R`）寫在 `js/data/maps/town.js` 的 `RUINS` 表（`RUINS-BEGIN`～`RUINS-END`）。石台南邊露出的那一格自動變成石牆（`F`，擋路），`TEMPLE_STAIRS` 那兩格是台階（`S`）。
   - 外觀是一整張佈景圖 `decor.temple`，由 `tools/make_open_temple.py` 讀同一張表，用 LPC 的石磚、石牆、台階、石板組成；**改了表要重跑那支程式**。
@@ -82,8 +86,9 @@ tools/make_lpc_scenes.py    用 LPC Revised 組出各畫面背景，並畫出介
   - 召喚台上的光芒與飄起的紫色、金色亮點，以及繞著召喚台公轉的卡片（蓋著是卡背、召喚過的露出正面、波浪輪流翻面），都畫在 `world/types.js` 的 `altar.drawOver`。
 - **走進去的房間**（`js/ui/room.js`）：賭場和成就小屋不是彈窗，是一個 480×270 的房間舞台，整個用 transform 放大填滿螢幕。
   - 房間裡的座標一律是「房間像素」，和背景圖（`assets/rooms/*.png`）一一對應；版位寫在 `js/data/rooms.js`，要和 `tools/make_open_rooms.py` 畫的位置一致。
-  - `openRoom()` 給 `room.show({bg, back, build, focus})` 換畫面、`room.hotspot()` 放可以點的東西（滑鼠移過去發光、顯示名字）、`coinTray()` 出幣口、`winBurst()` 中獎特效。
-  - 直向手機時房間至少放大 1.6 倍、左右可捲；`focus` 是一開始捲到的位置，「返回」和金幣會自動貼在看得到的角落。
+  - `openRoom()` 給 `room.show({views 或 bg＋size, back, build, arrange})` 換畫面、`room.move()` 擺位置、`room.hotspot()` 放可以點的東西、`coinTray()` 出幣口、`winBurst()` 中獎特效。
+  - 房間一律整間放進畫面，**不可以左右捲動**。
+  - 賭場用 `dock: true`：返回、金幣、關閉在房間外面的標題列，押注和按鈕在 `room.dock` 操作區（一般大小，不跟房間縮放）。三種排法 `wide`（電腦）／`side`（手機橫拿）／`tall`（手機直拿）的位置都在 `js/data/rooms.js` 的 `views`，由 `roomMode()` 決定；新增遊戲三種都要給。轉向時只重新擺位置（`arrange`），牌局不會中斷。
   - 賭場四種遊戲：拉霸、21 點、骰子、幸運轉盤。贏的錢先放進 `save.data.casinoTray`（出幣口），點一下才收進錢包；離開房間時自動收走，不會不見。
   - 成就小屋：左邊書架放成就獎盃、右邊放收藏過的道具；沒拿到的是黑影，拿到才點亮。
   - 房間可以換大小：`room.show({ size: {w, h} })`。成就小屋在手機直拿時用直式的 `HUT_TALL`（270×480，兩座書架上下疊，一頁看完），轉向時自動切換；直式房間一律整間放進畫面、不捲動。
@@ -216,7 +221,8 @@ stats       {統計: 數值}              例：cardsSummoned、harvests、catch
                                           casinoPlays、casinoWins、tankAdded、coinsEarned、treeShakes
 achievements {成就id: 解鎖時間}
 fish        {visits, feeds, msgs, lastAt}
-wishes      [文字]                    settings {cardBack}
+wishes      [文字]（只在自己瀏覽器的）  myWishes {id: {key, at}}（掛在共用樹上的）
+settings    {cardBack, skin, look}
 upgrades    {升級id: 等級}
 ```
 
