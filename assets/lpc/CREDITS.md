@@ -2,7 +2,7 @@
 
 `assets/lpc/` 裡的圖，都是用 **LPC Revised**（<https://github.com/ElizaWy/LPC>）的素材裁切、拼接、改色而成。
 授權：**OGA-BY 3.0**（<https://static.opengameart.org/OGA-BY-3.0.txt>；原包同時提供 CC-BY 3.0）。可以使用、修改、散布，**但一定要保留這份作者名單**。
-組圖程式：`tools/make_lpc_map.py`、`tools/make_lpc_scenes.py`、`tools/make_open_rooms.py`（賭場與成就小屋的房間圖在 `assets/rooms/`，也用到這套素材）。
+組圖程式：`tools/make_lpc_map.py`、`tools/make_lpc_scenes.py`、`tools/make_open_rooms.py`、`tools/make_open_temple.py`（`assets/rooms/`、`assets/open/` 也用到這套素材）。
 
 | 用到的素材 | 作者 | 原始來源 |
 |---|---|---|
@@ -204,3 +204,33 @@
 - SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
 - LICENSE: OGA-BY 3.0
 - DETAILS: Original by Lanea Zimmerman. Blue and yellow glow and emission map by Eliza Wyatt. Recolors by Eliza Wyatt.
+
+### Structure/Floor — Diamond Tile C
+- ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+- SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+- LICENSE: OGA-BY 3.0
+- DETAILS: Original by Lanea Zimmerman. Recolors by Eliza Wyatt.
+
+### Structure/Floor — Diamond Tile B
+- ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+- SOURCE: https://opengameart.org/content/lpc-dungeon-elements
+- LICENSE: OGA-BY 3.0
+- DETAILS: Original by Lanea Zimmerman. Recolors by Eliza Wyatt.
+
+### Structure/Stairs — Short Steps A
+- ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+- SOURCE: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+- LICENSE: OGA-BY 3.0
+- DETAILS: Original by Lanea Zimmerman. Recolors by Eliza Wyatt.
+
+### Objects/Furniture — Stone Slabs
+- ARTIST(S): BlueCarrot16
+- SOURCE: https://opengameart.org/content/lpc-blacksmith
+- LICENSE: OGA-BY 3.0
+- DETAILS: Original by BlueCarrot. Recolored by Eliza Wyatt.
+
+### Objects/Furniture — Lighting, Outdoors
+- ARTIST(S): Lanea Zimmerman (Sharm), Eliza Wyatt (DeathsDarling)
+- SOURCE: https://opengameart.org/content/lpc-modified-base-tiles
+- LICENSE: OGA-BY 3.0
+- DETAILS: Original by Lanea Zimmerman. Recolors by Eliza Wyatt. Inactive version added by Eliza Wyatt.

@@ -26,16 +26,17 @@ export function register(name, factory) {
 
 /* 依地圖資料建立物件；資料有問題時回傳 null 並印出原因 */
 /* 各類物件的圖比佔地大時，圖的範圍（相對於物件左上角，單位是格）。
-   所有圖都是 1 倍像素密度（1 格 = 32px），比例一致：人物 1×1.5 格、石燈籠 1×2、告示牌 2×1.5、草叢 1.5×1.25…
-   圖的底部對齊佔地那一格的底部（tools/make_pixel_town.py 畫圖時也照這個對齊）。地圖資料裡寫了 art 的以地圖為準 */
+   所有圖都是 1 倍像素密度（1 格 = 32px），比例一致：人物 1×1.5 格、路燈 1×3、告示牌 2×1.5、草叢 1.5×1.25…
+   圖的底部對齊佔地那一格的底部（tools/make_open_temple.py 畫圖時也照這個對齊）。地圖資料裡寫了 art 的以地圖為準 */
 export const ART = Object.freeze({
-  lantern: { x: 0, y: -1, w: 1, h: 2 },
+  lantern: { x: 0, y: -2, w: 1, h: 3 },
   board: { x: -0.5, y: -0.5, w: 2, h: 1.5 },
   bush: { x: -0.25, y: -0.25, w: 1.5, h: 1.25 },
   fishspot: { x: 0, y: -0.5, w: 1, h: 1.5 },
   offering: { x: 0, y: -0.5, w: 1, h: 1.5 },
   pond: { x: -0.25, y: 0, w: 1.5, h: 1 },
   market: { x: 0, y: -3, w: 5, h: 5 },
+  tank: { x: -0.25, y: -1.75, w: 3.5, h: 2.75 },
   casino: { x: -0.25, y: -4.25, w: 6.5, h: 6.25 },
 });
 
@@ -264,7 +265,7 @@ register('dig', (def, game) => {
   };
 });
 
-/* ---------- 石燈 ---------- */
+/* ---------- 路燈 ---------- */
 register('lantern', (def, game) => {
   const key = `lit:${def.id}`;
   const lit = () => game.progress.flag(key);
@@ -278,7 +279,7 @@ register('lantern', (def, game) => {
       game.progress.setFlag(key);
       const all = game.world.entities.filter((e) => e.type === 'lantern');
       if (all.length && all.every((e) => game.progress.flag(`lit:${e.id}`))) {
-        if (game.progress.setFlag('lanternsAll')) game.ui.toast('所有石燈都亮了');
+        if (game.progress.setFlag('lanternsAll')) game.ui.toast('所有路燈都亮了');
       }
     },
   };

@@ -1,74 +1,54 @@
-/* 許願樹畫面：一棵大樹，許願牌用繩子垂掛在枝條上、隨風輕晃。
-   ・每個網站一塊牌（data/sites.js），點一下在下方顯示說明與連結
-   ・訪客自己的願望是較小的牌，只存在自己的瀏覽器
-   ・掛點位置在 systems/treeLayout.js；樹本身目前是佔位線稿，之後換成正式美術 */
+/* 許願樹畫面：人就站在樹前面。樹佔滿整個畫面，枝葉伸到畫面外，許願牌用繩子垂掛在枝條上。
+   ・一陣一陣的風從左邊吹過來：牌子依位置先後被吹歪、再慢慢盪回來，同時有幾片葉子飄過去（動畫都在 css/ui.css）
+   ・每個網站一塊木頭繪馬（data/sites.js），點一下，那塊牌拿到眼前來看說明與連結；點旁邊放回去
+   ・訪客自己的願望是直式紙籤，只存在自己的瀏覽器
+   ・電腦與手機橫拿用寬的樹，手機直拿用高的樹；掛點位置在 systems/treeLayout.js */
 import { h, extLink } from './dom.js';
 import { safeUrl } from '../core/util.js';
-import { cssUrl } from './icon.js';
-import { TREE_W, TREE_H, PLAQUE_W, PLAQUE_H, plaqueSpot } from '../systems/treeLayout.js';
+import { TREE_LAYOUTS, plaqueSpot } from '../systems/treeLayout.js';
 
 const MAX_WISHES = 10, MAX_LEN = 30;
-const NS = 'http://www.w3.org/2000/svg';
-const svg = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k of Object.keys(attrs)) el.setAttribute(k, attrs[k]); return el; };
-
-/* 混色樹冠：四種顏色的葉團交錯（固定位置，不用亂數，每次看到的樹都一樣） */
-const LEAF_COLORS = ['#f7a8c4', '#b9a5e8', '#7fd1c1', '#f3d37a'];
-const LEAVES = [[90, 150, 90], [190, 80, 95], [300, 40, 85], [420, 20, 90], [540, 30, 85], [650, 20, 80], [760, 60, 90], [850, 130, 85],
-  [140, 230, 70], [250, 160, 75], [370, 110, 70], [480, 90, 65], [600, 110, 70], [720, 150, 70], [820, 220, 65], [50, 60, 70],
-  [330, 200, 55], [560, 190, 55], [680, 250, 50], [880, 40, 60], [220, 20, 60], [470, 170, 50]];
-/* 樹幹（填色）與枝條（粗線） */
-const TRUNK = 'M360 540 C360 440 330 360 250 300 L270 270 C340 300 400 330 440 300 C450 240 450 160 480 90 L505 95 C490 170 500 250 520 300 C560 320 620 300 650 230 C670 180 700 130 740 95 L760 110 C720 160 700 220 690 290 C680 380 690 460 700 540 Z';
-const BRANCHES = [['M262 286 C200 262 140 250 88 242', 14], ['M300 290 C330 220 340 150 285 92', 13], ['M200 262 C170 220 150 170 135 128', 9],
-  ['M520 300 C550 220 580 150 628 106', 13], ['M628 106 C645 80 655 55 668 34', 8], ['M745 105 C775 112 800 116 822 108', 9],
-  ['M700 250 C760 215 810 200 846 186', 10], ['M480 92 C470 70 440 62 400 60', 8], ['M492 92 C505 74 512 66 522 58', 7],
-  ['M690 290 C720 300 750 300 772 298', 8], ['M330 180 C336 174 340 170 342 168', 6]];
-
-function buildTree() {
-  const root = svg('svg', { viewBox: `0 0 ${TREE_W} ${TREE_H}`, class: 'tree-svg', 'aria-hidden': 'true', preserveAspectRatio: 'xMidYMid meet' });
-  LEAVES.forEach(([cx, cy, r], i) => root.append(svg('circle', { cx, cy, r, fill: LEAF_COLORS[i % LEAF_COLORS.length], opacity: '0.5' })));
-  root.append(svg('path', { d: TRUNK, fill: '#6b4a34' }));
-  for (const [d, w] of BRANCHES) root.append(svg('path', { d, fill: 'none', stroke: '#6b4a34', 'stroke-width': w, 'stroke-linecap': 'round' }));
-  LEAVES.slice(0, 10).forEach(([cx, cy, r], i) => root.append(svg('circle', { cx: cx + 30, cy: cy - 10, r: r * 0.45, fill: LEAF_COLORS[(i + 2) % LEAF_COLORS.length], opacity: '0.45' })));
-  return root;
-}
+const WIND_S = 7;        // 一陣風的週期（秒），跟 css 的 --wind 一致
+const pct = (v, total) => `${(v / total * 100).toFixed(3)}%`;
 
 export function plaquesView(game) {
-  const { reg, save, ui } = game;
-  const pct = (v, total) => `${(v / total * 100).toFixed(3)}%`;
+  const { reg, save, ui, assets, bus } = game;
+  const tree = h('img', { class: 'tree-img', alt: '', decoding: 'async', draggable: false });
   const layer = h('div', { class: 'tree-hang' });
-  const bgUrl = game.assets?.url('tree.bg');                   // 有提供整張樹的圖檔就用圖檔，否則用佔位線稿
-  const tree = bgUrl ? h('img', { class: 'tree-svg', src: bgUrl, alt: '', decoding: 'async' }) : buildTree();
   const stage = h('div', { class: 'tree-stage' }, tree, layer);
-  const plaqueUrl = game.assets?.url('tree.plaque');
-  if (plaqueUrl) { stage.style.setProperty('--plaque-img', cssUrl(plaqueUrl)); stage.classList.add('has-plaque-img'); }
-  const detail = h('div', { class: 'tree-detail', role: 'status', 'aria-live': 'polite' }, h('p', { class: 'hint', text: '點一下樹上的許願牌看看。' }));
-  const input = h('input', { type: 'text', maxLength: MAX_LEN, placeholder: '寫下你的願望，掛到樹上…', 'aria-label': '願望' });
+  const held = h('div', { class: 'held', hidden: true, onclick: (e) => { if (e.target === held) putBack(); } });   // 拿在眼前的牌
+  const input = h('input', { type: 'text', maxLength: MAX_LEN, placeholder: '寫下願望，掛到樹上…', 'aria-label': '願望' });
+  let L = null;
 
-  /* 一塊垂掛的牌：上半是繩子，下半是牌子；整組以綁點為軸輕輕擺動 */
-  function hang(i, cls, text, onPick) {
-    const spot = plaqueSpot(i);
-    const total = spot.len + PLAQUE_H;
-    const wrap = h('div', { class: 'hang' },
+  /* 一塊垂掛的牌：上半是繩子，下半是牌子；整組以綁點為軸擺動。kind：site 繪馬／wish 紙籤（不顯示文字，點開才看得到） */
+  function hang(i, kind, text, onPick) {
+    const spot = plaqueSpot(i, L, kind);
+    const total = spot.len + spot.h, site = kind === 'site';
+    const wrap = h('div', { class: `hang k${i % 4} ${kind}` },
       h('div', { class: 'hang-string', style: `flex-basis:${pct(spot.len, total)}` }),
-      h('button', { class: `plaque ${cls} c${i % 5}`, type: 'button', text, onclick: onPick }));
-    Object.assign(wrap.style, {
-      left: pct(spot.x - PLAQUE_W / 2, TREE_W), top: pct(spot.y, TREE_H), width: pct(PLAQUE_W, TREE_W), height: pct(total, TREE_H),
-      animationDuration: `${3.2 + (i * 37 % 17) / 10}s`, animationDelay: `${-(i * 53 % 29) / 10}s`,
-    });
+      h('button', { class: `plaque ${kind}`, type: 'button', text: site ? text : '', title: text, 'aria-label': site ? text : `願望：${text}`, onclick: onPick }));
+    Object.assign(wrap.style, { left: pct(spot.x - spot.w / 2, L.w), top: pct(spot.y, L.h), width: pct(spot.w, L.w), height: pct(total, L.h) });
+    wrap.style.setProperty('--gust', `${(-WIND_S + (spot.x / L.w) * 1.3 + (i * 37 % 10) / 30).toFixed(2)}s`);      // 風從左到右：越右邊越晚被吹到
+    wrap.style.setProperty('--amp', `${((site ? 3.6 : 7) * (0.85 + (i * 53 % 10) / 30)).toFixed(1)}deg`);             // 紙籤輕，擺得比木牌大
     return wrap;
   }
 
-  function showSite(s) {
-    const url = safeUrl(s.url);
-    detail.replaceChildren(h('b', { text: s.name }), h('p', { text: s.desc || '' }), url ? extLink(url, '前往這個網站', 'btn go link') : null);
+  function hold(i, ...kids) {
+    held.replaceChildren(h('div', { class: `held-card k${i % 4}`, role: 'status' }, h('i', { class: 'held-rope' }), h('i', { class: 'held-bow' }), kids, h('button', { class: 'btn', type: 'button', text: '放回樹上', onclick: putBack })));
+    held.hidden = false;
   }
-  function showWish(i) {
-    detail.replaceChildren(h('b', { text: '我的願望' }), h('p', { text: save.data.wishes[i] }),
-      h('button', { class: 'btn', type: 'button', text: '取下這塊牌', onclick: () => { save.data.wishes.splice(i, 1); save.commit(); render(); detail.replaceChildren(h('p', { class: 'hint', text: '牌子取下了。' })); } }));
+  function putBack() { held.hidden = true; held.replaceChildren(); }
+  function showSite(s, i) {
+    const url = safeUrl(s.url);
+    hold(i, h('b', { text: s.name }), h('p', { text: s.desc || '' }), url ? extLink(url, '前往這個網站', 'btn go link') : null);
+  }
+  function showWish(j, i) {
+    hold(i, h('b', { text: '我的願望' }), h('p', { text: save.data.wishes[j] }),
+      h('button', { class: 'btn no', type: 'button', text: '取下這塊牌', onclick: () => { save.data.wishes.splice(j, 1); save.commit(); putBack(); render(); } }));
   }
   function render() {
-    const nodes = reg.sites.map((s, i) => hang(i, 'site', s.name, () => showSite(s)));
-    save.data.wishes.forEach((w, j) => nodes.push(hang(reg.sites.length + j, 'wish', w, () => showWish(j))));
+    const nodes = reg.sites.map((s, i) => hang(i, 'site', s.name, () => showSite(s, i)));
+    save.data.wishes.forEach((w, j) => { const i = reg.sites.length + j; nodes.push(hang(i, 'wish', w, () => showWish(j, i))); });
     layer.replaceChildren(...nodes);
   }
   function add() {
@@ -77,11 +57,30 @@ export function plaquesView(game) {
     if (save.data.wishes.length >= MAX_WISHES) { ui.toast('樹枝掛滿了，先取下一塊吧'); return; }
     save.data.wishes.push(text); save.commit();
     input.value = ''; render();
+    ui.toast('掛上去了');
   }
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add(); } });
-  render();
 
-  const body = h('div', { class: 'tree' }, h('div', { class: 'tree-scroll' }, stage), detail,
-    h('div', { class: 'row' }, input, h('button', { class: 'btn go', type: 'button', text: '掛上去', onclick: add })));
-  return ui.panel({ title: '許願樹', body, cls: 'xl', scene: 'tree' }).closed;
+  /* 依畫面方向換樹；打字時手機鍵盤會讓畫面變矮，那時候不換 */
+  function layout() {
+    if (document.activeElement === input && L) return;
+    const next = window.innerHeight > window.innerWidth ? TREE_LAYOUTS.tall : TREE_LAYOUTS.wide;
+    if (next === L) return;
+    L = next;
+    const { x, top, bottom } = L.bleed;
+    tree.src = assets?.url(`tree.${L.id}`) || '';
+    Object.assign(tree.style, { left: pct(-x, L.w), top: pct(-top, L.h), width: pct(L.w + x * 2, L.w), height: pct(L.h + top + bottom, L.h) });
+    stage.style.setProperty('--cols', String(L.w / 2));      // 樹的圖一個像素＝座標 2 單位
+    stage.style.setProperty('--ratio', String(L.w / L.h));
+    stage.dataset.tree = L.id;
+    render();
+  }
+  layout();
+  const off = bus?.on?.('view:resize', layout);
+
+  /* 跟著風飄過去的葉子 */
+  const leaves = h('div', { class: 'wind-leaves', 'aria-hidden': 'true' }, Array.from({ length: 9 }, (_, i) => h('i', { style: `--y:${8 + (i * 29 % 62)}%;--d:${(i * 0.23 - WIND_S).toFixed(2)}s;--fall:${12 + (i * 17 % 22)}vh;--leaf:${i % 4}` })));
+  const body = h('div', { class: 'tree' }, stage, leaves, h('div', { class: 'tree-bar' }, input, h('button', { class: 'btn go', type: 'button', text: '掛上去', onclick: add })), held);
+  return ui.panel({ title: '許願樹', body, cls: 'full', scene: 'tree', onClose: () => off?.(),
+    onKey: (e) => { if (e.code === 'Escape' && !held.hidden) { putBack(); return true; } return false; } }).closed;
 }

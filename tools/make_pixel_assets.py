@@ -954,46 +954,4 @@ def ent_tank():
 
 # ───────────────────────── 輸出 ─────────────────────────
 
-def main():
-    out = {}
-    # 草地 8 款：大多是素的，只有一款有花、兩款有高草，鋪開來才不會變成整齊的圓點花紋
-    out['tile.grass'] = save(strip([tile_grass(1), tile_grass(2), tile_grass(3, tufts=1), tile_grass(4), tile_grass(5), tile_grass(6, flowers=1), tile_grass(7), tile_grass(8, tufts=2)]), 'tiles', 'grass.png')
-    out['tile.wall'] = save(strip([tile_forest(1), tile_forest(2), tile_forest(3)]), 'tiles', 'forest.png')
-    out['tile.stone'] = save(strip([tile_stone(1), tile_stone(2), tile_stone(3, crack=True)]), 'tiles', 'stone.png')
-    out['tile.hallwall'] = save(strip([tile_hallwall(1), tile_hallwall(2)]), 'tiles', 'hallwall.png')
-    out['tile.water'] = save(tiles_water(), 'tiles', 'water.png')
-    out['tile.bridge'] = save(tile_bridge(), 'tiles', 'bridge.png')
-    out['tile.reed'] = save(strip([tile_reed(1), tile_reed(2)]), 'tiles', 'reed.png')
-    out['tile.hut'] = save(tile_roof(), 'tiles', 'roof.png')
-    out['tile.door'] = save(tile_door(), 'tiles', 'door.png')
-    out['decor.hut'] = save(volumize(decor_hut()), 'decor', 'hut.png')
-    out['ent.hut'] = save(ent_hut_door(), 'sprites', 'hut-door.png')
-    out['ent.board'] = save(ent_board(), 'sprites', 'board.png')
-    out['ent.bush'] = save(volumize(ent_bush(), sides=False), 'sprites', 'bush.png')
-    out['ent.dig'] = save(ent_dig(False), 'sprites', 'dig.png')
-    out['ent.dig.used'] = save(ent_dig(True), 'sprites', 'dig-used.png')
-    out['ent.lantern'] = save(ent_lantern(False), 'sprites', 'lantern.png')
-    out['ent.lantern.lit'] = save(ent_lantern(True), 'sprites', 'lantern-lit.png')
-    for stage in ('empty', 'growing', 'ripe'):
-        out[f'ent.plot.{stage}'] = save(ent_plot(stage), 'sprites', f'plot-{stage}.png')
-    out['ent.fishspot'] = save(volumize(ent_fishspot()), 'sprites', 'fishspot.png')
-    out['ent.pond'] = save(volumize(ent_pond(False)), 'sprites', 'pond.png')
-    out['ent.pond.found'] = save(ent_pond(True), 'sprites', 'pond-found.png')
-    out['ent.offering'] = save(ent_offering(), 'sprites', 'offering.png')
-    out['ent.bugspot'] = save(ents_bug(), 'sprites', 'bug.png')
-    out['ent.tree'] = save(volumize(ent_tree(), sides=False, cast=False, keep_alpha=True), 'sprites', 'wish-tree.png')
-    # ent.altar 改由 tools/make_pixel_temple.py 產生（白色大理石召喚台）
-    out['ent.pillar'] = save(ent_pillar(), 'sprites', 'pillar.png')
-    out['ent.banner'] = save(ent_banner(), 'sprites', 'banner.png')
-    out['ent.market'] = save(volumize(ent_market()), 'sprites', 'market.png')
-    out['ent.casino'] = save(volumize(ent_casino()), 'sprites', 'casino.png')
-    out['ent.tank'] = save(volumize(ent_tank()), 'sprites', 'tank.png')
-    for key, path in out.items():
-        print(f'{key:18s} {os.path.relpath(path, os.path.join(ROOT, ".."))}')
-
-
-    import make_pixel_town                         # 小鎮的斜俯視素材（人物、物件、建築）會蓋掉上面同名的舊圖
-    make_pixel_town.main()
-
-if __name__ == '__main__':
-    main()
+# 這支現在只提供共用的小函式（new、px、rect、save…）給 make_pixel_scenes / ui / fish 使用；地圖素材已改由 make_lpc_map.py、make_open_temple.py 產生

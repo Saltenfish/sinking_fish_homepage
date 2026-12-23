@@ -35,7 +35,7 @@ export const WHEEL = {
   spin: { x: 206, y: 236, w: 68, h: 24 }, chips: { x: 24, y: 200 }, tray: { x: 392, y: 212, w: 66, h: 34 },
 };
 
-/* 成就小屋：兩座書架（和 tools/make_pixel_rooms.py 的 CASES、SHELF_TOPS 一致） */
+/* 成就小屋：兩座書架（和 tools/make_open_rooms.py 的 hut_room 一致） */
 export const HUT = {
   bg: 'room.hut',
   size: { w: 480, h: 270 },

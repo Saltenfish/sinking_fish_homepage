@@ -16,8 +16,7 @@
      ent.<類型>         地圖物件。類型見 js/world/types.js（board / tree / altar / plot / fishspot / pond / bush / dig / lantern / hut / offering / bugspot / market / casino / tank）
                         有狀態的物件另有：ent.plot.empty|growing|ripe、ent.lantern.lit、ent.dig.used、ent.pond.found
      skin.<外觀>        角色行走圖。四列依序是 上、左、下、右，每列 frames 格（清單在 data/skins.js）
-     tree.bg            許願樹畫面的整張底圖（比例 900:540）
-     tree.plaque        許願牌的圖
+     tree.wide / tree.tall  許願樹畫面的大樹（橫的／直的），掛點在 systems/treeLayout.js
      card.back.<花色>   卡背。花色：default / sakura / tide / star
      item.<物品id>      物品小圖示（背包、商店用）
      fish.<物品id>      魚缸與釣魚畫面裡的魚（沒填會退回 item.<物品id>）
@@ -34,17 +33,9 @@ export const ASSET_BASE = '';
 export const assets = {
   /* ── 以下由 tools/make_pixel_assets.py 產生的暫用像素圖（重新執行該程式會覆蓋這些檔案）──
      換成自己的圖：把路徑改成你的檔案即可。variants: true 代表橫排的是「變化款」而不是動畫 */
-  'tile.grass': { src: 'assets/tiles/grass.png', frameW: 32, frameH: 32, frames: 6, variants: true },
-  'tile.wall': { src: 'assets/tiles/forest.png', frameW: 32, frameH: 32, frames: 3, variants: true },
-  'tile.stone': { src: 'assets/tiles/stone.png', frameW: 32, frameH: 32, frames: 3, variants: true },
-  'tile.hallwall': { src: 'assets/tiles/hallwall.png', frameW: 32, frameH: 32, frames: 2, variants: true },
   'tile.water': { src: 'assets/lpc/flow.png', frameW: 32, frameH: 32, frames: 8, fps: 7 },   // 半透明的水光，由上往下流，疊在地面圖上
   'tile.pond': { src: 'assets/lpc/ripple.png', frameW: 32, frameH: 32, frames: 8, fps: 4 },
-  'tile.bridge': 'assets/tiles/bridge.png',
-  'tile.reed': { src: 'assets/tiles/reed.png', frameW: 32, frameH: 32, frames: 2, variants: true },
-  'tile.hut': 'assets/tiles/roof.png',
-  'tile.door': 'assets/tiles/door.png',
-  'decor.temple': 'assets/decor/temple.png',
+  'decor.temple': 'assets/open/temple.png',
   /* ── 地面、樹、花草、房子、人物：LPC Revised（OGA-BY 3.0，作者見 assets/lpc/CREDITS.md），由 tools/make_lpc_map.py 組成 ── */
   'decor.ground': 'assets/lpc/ground.png',   // 58×38 格（地圖外多 4 格樹林）
   'decor.canopy': 'assets/lpc/canopy.png',
@@ -68,51 +59,50 @@ export const assets = {
   'ent.hut': 'assets/lpc/hut.png', 'ent.hut.night': 'assets/lpc/hut-night.png',
   'ent.market': 'assets/lpc/market.png', 'ent.market.night': 'assets/lpc/market-night.png',
   'ent.casino': 'assets/lpc/casino.png', 'ent.casino.night': 'assets/lpc/casino-night.png',
-  'ent.bridge': 'assets/sprites/bridge.png',   // 6×3.5 格的木橋
-  // 角色行走圖：每格 48×48，四列依序 上、左、下、右，每列 4 格。外觀清單在 data/skins.js（Pixel-boy，CC0）
-  'skin.default': { src: 'assets/superpowers/hero-default.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.scarf': { src: 'assets/superpowers/hero-scarf.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.plain': { src: 'assets/superpowers/hero-plain.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.hat': { src: 'assets/superpowers/hero-hat.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.red': { src: 'assets/superpowers/hero-red.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.elder': { src: 'assets/superpowers/hero-elder.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.mask': { src: 'assets/superpowers/hero-mask.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.boss': { src: 'assets/superpowers/hero-boss.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.panda': { src: 'assets/superpowers/hero-panda.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.blonde': { src: 'assets/superpowers/hero-blonde.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.ice': { src: 'assets/superpowers/hero-ice.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.bones': { src: 'assets/superpowers/hero-bones.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.ninja': { src: 'assets/superpowers/hero-ninja.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
-  'skin.dark': { src: 'assets/superpowers/hero-dark.png', frameW: 48, frameH: 48, frames: 4, fps: 8 },
+  'ent.bridge': 'assets/open/bridge.png',   // 6×3.5 格的木橋
+  // 角色行走圖：每格 48×56，四列依序 上、左、下、右，每列 4 格。外觀清單在 data/skins.js（Pixel-boy，CC0）
+  'skin.default': { src: 'assets/superpowers/hero-default.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.scarf': { src: 'assets/superpowers/hero-scarf.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.plain': { src: 'assets/superpowers/hero-plain.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.hat': { src: 'assets/superpowers/hero-hat.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.red': { src: 'assets/superpowers/hero-red.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.elder': { src: 'assets/superpowers/hero-elder.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.mask': { src: 'assets/superpowers/hero-mask.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.boss': { src: 'assets/superpowers/hero-boss.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.panda': { src: 'assets/superpowers/hero-panda.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.blonde': { src: 'assets/superpowers/hero-blonde.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.ice': { src: 'assets/superpowers/hero-ice.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.bones': { src: 'assets/superpowers/hero-bones.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.ninja': { src: 'assets/superpowers/hero-ninja.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
+  'skin.dark': { src: 'assets/superpowers/hero-dark.png', frameW: 48, frameH: 56, frames: 4, fps: 8 },
   'ent.tree': 'assets/lpc/wish-tree.png',
-  'ent.altar': 'assets/sprites/altar.png',
-  'ent.pillar': 'assets/sprites/pillar.png',
-  'ent.column': 'assets/sprites/column.png',
-  'ent.column.broken': 'assets/sprites/column-broken.png',
-  'ent.banner': 'assets/sprites/banner.png',
-  'ent.tank': 'assets/sprites/tank.png',
-  'ent.board': 'assets/sprites/board.png',
+  'ent.altar': 'assets/open/altar.png',
+  'ent.column': 'assets/open/column.png',
+  'ent.column.broken': 'assets/open/column-broken.png',
+  'ent.tank': { src: 'assets/open/tank.png', frameW: 112, frameH: 88, frames: 6, fps: 5 },
+  'ent.board': 'assets/open/board.png',
   'ent.bush': 'assets/lpc/bush.png',
-  'ent.dig': 'assets/sprites/dig.png',
-  'ent.dig.used': 'assets/sprites/dig-used.png',
-  'ent.lantern': 'assets/sprites/lantern.png',
-  'ent.lantern.lit': 'assets/sprites/lantern-lit.png',
-  'ent.plot.empty': 'assets/sprites/plot-empty.png',
-  'ent.plot.growing': 'assets/sprites/plot-growing.png',
-  'ent.plot.ripe': 'assets/sprites/plot-ripe.png',
-  'ent.fishspot': 'assets/sprites/fishspot.png',
-  'ent.pond': 'assets/sprites/pond.png',
-  'ent.pond.found': 'assets/sprites/pond-found.png',
-  'ent.offering': 'assets/sprites/offering.png',
-  'ent.bugspot': { src: 'assets/sprites/bug.png', frameW: 32, frameH: 32, frames: 4, fps: 5 },
+  'ent.dig': 'assets/open/dig.png',
+  'ent.dig.used': 'assets/open/dig-used.png',
+  'ent.lantern': 'assets/open/lamp.png',
+  'ent.lantern.lit': 'assets/open/lamp-lit.png',
+  'ent.plot.empty': 'assets/open/plot-empty.png',
+  'ent.plot.growing': 'assets/open/plot-growing.png',
+  'ent.plot.ripe': 'assets/open/plot-ripe.png',
+  'ent.fishspot': 'assets/open/fish-sign.png',
+  'ent.pond': 'assets/open/pond.png',
+  'ent.pond.found': 'assets/open/pond-found.png',
+  'ent.offering': 'assets/open/offering.png',
+  'ent.bugspot': { src: 'assets/open/bug.png', frameW: 32, frameH: 32, frames: 4, fps: 5 },
 
   /* ── 以下由 tools/make_pixel_scenes.py 產生 ── */
   'card.back.default': 'assets/cards/back-default.png',
   'card.back.sakura': 'assets/cards/back-sakura.png',
   'card.back.tide': 'assets/cards/back-tide.png',
   'card.back.star': 'assets/cards/back-star.png',
-  'tree.bg': 'assets/lpc/wish-tree-big.png',
-  'scene.ring': 'assets/scenes/ring.png',
+  'tree.wide': 'assets/lpc/tree-wide.png',   // 許願畫面的大樹：橫的／直的（手機直拿）
+  'tree.tall': 'assets/lpc/tree-tall.png',
+  'scene.ring': 'assets/open/scene-ring.png',
   'scene.card': 'assets/scenes/card.png',
   'scene.tree': 'assets/lpc/scene-tree.png',
   'scene.tank': 'assets/lpc/scene-study.png',
@@ -128,7 +118,7 @@ export const assets = {
   'scene.menu': 'assets/lpc/scene-study.png',
   'scene.fishchat': 'assets/lpc/scene-pond.png',
 
-  /* ── 以下由 tools/make_pixel_rooms.py 產生：房間、家具、遊戲近景、獎盃、物品圖示 ── */
+  /* ── 以下由 tools/make_open_rooms.py、make_open_temple.py 產生：房間、家具、遊戲近景、獎盃、物品圖示 ── */
   'ui.coin': 'assets/ui/coin.png',
   'room.casino': 'assets/rooms/casino-hall.png',
   'room.casino.slots': 'assets/rooms/slots.png',
@@ -175,8 +165,5 @@ export const assets = {
   'item.shell': 'assets/items/shell.png',
 
   // 範例（把前面的 // 拿掉並放入圖檔即可生效）：
-  // 'tile.grass': 'assets/tiles/grass.png',
-  // 'tile.water': { src: 'assets/tiles/water.png', frameW: 32, frameH: 32, frames: 8, fps: 6 },
-  // 'tree.bg': 'assets/lpc/wish-tree-big.png',
   // 'card.back.default': 'assets/cards/back-default.png',
 };

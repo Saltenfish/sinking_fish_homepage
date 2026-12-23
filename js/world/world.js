@@ -63,6 +63,7 @@ export function createWorld({ game, maps, input, camera }) {
   }
 
   bus.on('input:action', ({ action }) => { if (action === 'interact') wantInteract = true; });
+  bus.on('input:stick', () => { path = null; tapTarget = null; });      // 開始推搖桿：取消還沒走完的「點擊移動」
   bus.on('input:tap', ({ x, y }) => {
     if (!world.map) return;
     const tx = Math.floor((x + camera.x) / T), ty = Math.floor((y + camera.y) / T);
