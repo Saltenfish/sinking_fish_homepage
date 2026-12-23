@@ -105,10 +105,11 @@ test('供奉：材料不足不扣、足夠一次扣完、不能重複換、卡�
 });
 
 test('存檔：舊存檔沒有 settings 也能讀；不合法的 settings 會被修正', () => {
-  assert.deepEqual(normalize({ v: 1 }, 1).settings, { cardBack: 'default' });
-  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star' } }, 1).settings, { cardBack: 'star' });
-  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 5 } }, 1).settings, { cardBack: 'default' });
-  assert.deepEqual(normalize({ v: 1, settings: 'x' }, 1).settings, { cardBack: 'default' });
+  assert.deepEqual(normalize({ v: 1 }, 1).settings, { cardBack: 'default', skin: 'default' });
+  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star' } }, 1).settings, { cardBack: 'star', skin: 'default' });
+  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star', skin: 'red' } }, 1).settings, { cardBack: 'star', skin: 'red' });
+  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 5 } }, 1).settings, { cardBack: 'default', skin: 'default' });
+  assert.deepEqual(normalize({ v: 1, settings: 'x' }, 1).settings, { cardBack: 'default', skin: 'default' });
 });
 
 test('資料：供奉資料通過檢查；寫錯的會被略過', () => {
@@ -143,4 +144,20 @@ test('地圖：每個傳送地點都站得上去', () => {
     assert.equal(boxBlocked(map, solids, l.x, l.y, CONFIG.PLAYER_HALF), false, `${l.name} 被擋住`);
   }
   assert.ok(town.landmarks.find((l) => l.id === 'pond').secret);
+});
+
+test('角色外觀：預設、切換、壞資料回到預設、每一款都有素材', async () => {
+  const { createSkins } = await import('../js/systems/skins.js');
+  const { skins } = await import('../js/data/skins.js');
+  const { assets } = await import('../js/data/assets.js');
+  const save = { data: { settings: { skin: '不存在' } }, commit() {} };
+  const events = [];
+  const s = createSkins({ save, bus: { emit: (t, d) => events.push([t, d]) }, skins });
+  assert.equal(s.current(), skins[0].id);
+  assert.equal(s.set('沒有這個'), false);
+  assert.equal(s.set(skins[1].id), true);
+  assert.equal(s.current(), skins[1].id);
+  assert.deepEqual(events, [['skin:changed', { id: skins[1].id }]]);
+  assert.equal(new Set(skins.map((k) => k.id)).size, skins.length);
+  for (const k of skins) assert.ok(assets[`skin.${k.id}`], `缺少素材 skin.${k.id}`);
 });

@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 with contextlib.redirect_stdout(io.StringIO()):
     from make_lpc_map import *  # noqa: F401,F403,E402
-    from make_lpc_map import BANK, C_, M_, FL, GRASS_FILL, INK, PLANTS, RO, TREE, WATER_FILL, cut, hero, new, paste, rnd, sheet, save  # noqa: E402
+    from make_lpc_map import BANK, FL, GRASS_FILL, INK, PLANTS, RO, TREE, WATER_FILL, cut, new, paste, rnd, sheet, save  # noqa: E402
 UI = os.path.join(ROOT, 'assets', 'ui')
 W1, H1 = 640, 400
 
@@ -160,11 +160,6 @@ def fishing():
 st_, sh_ = study(), shop()
 shade(st_, 0, 0, W1, H1, 95); shade(sh_, 0, 0, W1, H1, 60)      # 壓暗一點，前面的木框才跳得出來
 save(st_, 'scene-study.png'); save(sh_, 'scene-shop.png'); save(shrine(), 'scene-shrine.png'); save(pond(), 'scene-pond.png'); save(fishing(), 'scene-fishing.png')
-keeper = new(64, 64)
-for f in (C_ + 'Body/Body 02 - Masculine, Thin/Ivory', M_ + 'Legs/Pants 03 - Pants/Charcoal', M_ + 'Torso/Shirt 01 - Longsleeve Shirt/White', M_ + 'Torso 2/Sweater 01 - Cardigan/Garnet', C_ + 'Head/Head 02 - Masculine/Ivory', C_ + 'Hair/Medium 07 - Bob, Side Part/Chestnut'):
-    keeper.alpha_composite(sheet(f + '/Walk.png').crop((0, 128, 64, 192)))
-save(keeper.crop((16, 8, 48, 56)), 'keeper.png')
-sp = new(256, 32)
 rp = sheet('FX/WaterRipple.png'); print('ripple', rp.size, sheet('FX/Splash.png').size)
 save(sheet('FX/Splash.png'), 'fx-splash.png'); save(rp, 'fx-ripple.png')
 

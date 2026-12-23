@@ -63,7 +63,7 @@ export function hutView(game) {
           onClick: () => showNote(done ? [a.name, a.desc || '', `達成：${date(unlockedAt)}`] : ['還沒達成', a.desc || '繼續探索看看。'], s.x),
         });
       });
-      room.add(h('div', { class: 'shelf-count', text: `${list.filter((e) => e.unlockedAt !== null).length} / ${list.length}` }), left.x1 - 52, left.y0 - 11, 46);
+      room.add(h('div', { class: 'shelf-count', text: `${list.filter((e) => e.unlockedAt !== null).length} / ${list.length}` }), left.x1 - 52, left.y0 - 16, 46);
 
       // 右邊：收藏品
       const items = reg.items.filter((it) => HUT.collectCats.includes(it.cat));
@@ -76,7 +76,7 @@ export function hutView(game) {
           onClick: () => showNote(seen ? [it.name, it.desc || '', `背包裡有 ${inv.count(it.id)} 個`] : ['還沒拿到過', '到處走走，也許會遇到。'], s.x),
         });
       });
-      room.add(h('div', { class: 'shelf-count', text: `${items.filter((it) => inv.seen(it.id)).length} / ${items.length}` }), right.x1 - 52, right.y0 - 11, 46);
+      room.add(h('div', { class: 'shelf-count', text: `${items.filter((it) => inv.seen(it.id)).length} / ${items.length}` }), right.x1 - 52, right.y0 - 16, 46);
 
       // 桌上的筆記本：紀錄
       room.hotspot({ ...L.notebook, label: '紀錄', cls: 'notebook', onClick: () => showNote(['紀錄',

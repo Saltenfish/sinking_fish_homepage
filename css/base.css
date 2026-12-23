@@ -186,7 +186,7 @@ img,canvas{image-rendering:pixelated}
 .reel-cell[data-v=fish]{background-image:url(../assets/ui/slot-fish.png)}.reel-cell[data-v=clover]{background-image:url(../assets/ui/slot-clover.png)}
 .reel-cell[data-v=star]{background-image:url(../assets/ui/slot-star.png)}.reel-cell[data-v=bell]{background-image:url(../assets/ui/slot-bell.png)}
 .reel-cell[data-v=seven]{background-image:url(../assets/ui/slot-seven.png)}
-.machine-btn{background:transparent;border:0;padding:0;font:inherit;font-size:7px;color:#1a1222;cursor:pointer;box-shadow:none!important}
+.machine-btn{background:transparent;border:0;padding:0;font:inherit;font-size:8px;color:#fff8e0;text-shadow:0 1px 0 #1a1222,1px 0 0 #1a1222,-1px 0 0 #1a1222,0 -1px 0 #1a1222;cursor:pointer;box-shadow:none!important}
 .machine-btn.on,.machine-btn:hover{box-shadow:0 0 0 1px #fff0a8,0 0 5px #fff0a8!important}
 .machine-btn.go{color:#fff;font-size:8px}
 .lever{background:none;border:0;padding:0;cursor:grab;box-shadow:none!important;touch-action:none}
@@ -226,7 +226,7 @@ img,canvas{image-rendering:pixelated}
 .spin-btn{font-size:11px!important}
 /* 成就小屋 */
 .case-title{font-size:8px;text-align:center;color:#4a3524;line-height:11px}
-.shelf-count{font-size:8px;text-align:right;color:#4a3524;line-height:11px;pointer-events:none}
+.shelf-count{font-size:8px;text-align:right;color:#fff3d6;text-shadow:0 1px 0 #2a1722,1px 0 0 #2a1722,-1px 0 0 #2a1722,0 -1px 0 #2a1722;line-height:11px;pointer-events:none}
 .shelf-item.dark img{filter:brightness(0) opacity(.45)}
 .shelf-item.dark:hover img{filter:brightness(0) opacity(.6) drop-shadow(0 0 2px #fff0a8)}
 .shelf-item.lit img{animation:litGlow 2.6s ease-in-out infinite}

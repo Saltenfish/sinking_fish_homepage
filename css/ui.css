@@ -114,7 +114,7 @@ button.slot{cursor:pointer}button.slot:hover{filter:brightness(1.07)}
 .shop-list{display:flex;flex-direction:column;gap:10px}
 .shop-price{font-size:var(--mid);min-width:74px;color:var(--ink)}
 .keeper{display:flex;align-items:flex-end;gap:16px}
-.keeper-img{width:64px;height:96px;object-fit:cover;object-position:0 0;margin:-6px 0 -14px 14px}
+.keeper-img{width:76px;height:76px;margin:0 0 0 10px;align-self:flex-end;image-rendering:pixelated}
 .keeper{border-bottom:12px solid #8a4f34;box-shadow:0 4px 0 var(--line),0 -4px 0 #0000;padding-bottom:0;min-height:80px}
 .bubble{background:var(--cream);padding:8px 16px;margin-bottom:22px;box-shadow:0 0 0 3px var(--line);position:relative}
 .bubble::before{content:'';position:absolute;left:-12px;bottom:10px;width:9px;height:9px;background:var(--line);box-shadow:3px 0 0 var(--line)}
@@ -168,6 +168,10 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 .credits{font-size:var(--small);color:var(--ink2);line-height:1.6}
 .menu>.warn,.menu>.note{grid-column:1/-1}.menu>.note:empty{display:none}
 
+.skins{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:8px;justify-content:start}
+.skin-face{width:64px;height:64px;margin:-8px;background-size:256px 256px;background-position:0 -128px;image-rendering:pixelated}      /* 行走圖 192×192 放大，取第三列（面向下）第一格 */
+.vp-short .skin-face{transform:scale(.85)}.vp-short .skins{grid-template-columns:repeat(auto-fill,54px)}
+
 /* ── 魚魚 ── */
 .chatty .board{height:min(100%,680px)}
 .chatty .panel-body{display:flex;flex-direction:column}
@@ -192,7 +196,7 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 /* ── 許願樹 ── */
 .tree{display:flex;flex-direction:column;gap:12px;align-items:center;max-width:1100px}
 .tree-scroll{width:min(100%,calc((var(--app-h,100dvh) - 270px) * 5 / 3));overflow:visible}
-.tree-stage{min-width:0;border:4px solid var(--line);outline:6px solid #8a4f34;box-shadow:0 0 0 10px var(--line),0 16px 0 rgba(40,60,40,.35);background:linear-gradient(#a8dcf0 0 22%,#c3e6ee 22% 44%,#dcefe6 44% 66%,#f6ecd2 66% 82%,#8fc46a 82% 90%,#6faa4e 90%)}
+.tree-stage{min-width:0;border:4px solid var(--line);outline:6px solid #8a4f34;box-shadow:0 0 0 10px var(--line),0 16px 0 rgba(20,50,20,.35);background:url(../assets/lpc/tree-window.png) 0 0/100% 100%;image-rendering:pixelated}
 .tree-scroll{padding:10px}
 .tree-detail,.tree>.row{width:100%;max-width:760px}
 .tree-detail{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:84px;justify-content:center;color:var(--ink);padding:6px 14px 8px;border:8px solid transparent;border-image:url(../assets/ui/plate.png) 4 fill/8px;image-rendering:pixelated}

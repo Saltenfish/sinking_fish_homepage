@@ -20,6 +20,7 @@ import { goods } from './data/market.js';
 import { casino as casinoCfg } from './data/casino.js';
 import { summonFx } from './data/summonFx.js';
 import { assets as assetManifest, ASSET_BASE } from './data/assets.js';
+import { skins as skinData } from './data/skins.js';
 import { town } from './data/maps/town.js';
 
 import { createProgress } from './systems/progress.js';
@@ -30,6 +31,7 @@ import { createFishing } from './systems/fishing.js';
 import { createAchievements } from './systems/achievements.js';
 import { createClock } from './systems/clock.js';
 import { createShop } from './systems/shop.js';
+import { createSkins } from './systems/skins.js';
 import { createWallet } from './systems/wallet.js';
 import { createMarket } from './systems/market.js';
 import { createCasino } from './systems/casino.js';
@@ -105,6 +107,7 @@ function boot() {
   const fishing = createFishing({ reg, inv, progress, clock, bus, rng, waitMs: CONFIG.FISH_WAIT_MS, biteMs: CONFIG.FISH_BITE_MS, baitRate: CONFIG.BAIT_WAIT_RATE });
   const ach = createAchievements({ save, reg, bus, inv, progress });
   const shop = createShop({ save, reg, inv, progress, bus });
+  const skins = createSkins({ save, bus, skins: skinData });
   const wallet = createWallet({ save, bus, progress, cap: CONFIG.COIN_CAP });
   const market = createMarket({ reg, inv, wallet, progress, bus, cap: CONFIG.ITEM_CAP });
   const casino = reg.casino ? createCasino({ cfg: reg.casino, wallet, progress, bus, save, rng }) : null;   // 設定有問題時停用
@@ -115,7 +118,7 @@ function boot() {
 
   /* 4. 介面 */
   const ui = createUI({ root, bus, assets, animMs: CONFIG.SCENE_ANIM_MS });
-  const game = { bus, reg, save, storage, assets, rng, clock, progress, inv, cards, farm, fishing, ach, shop, wallet, market, casino, tank, upgrades, fish, ui, world: null };
+  const game = { bus, reg, save, storage, assets, rng, clock, progress, inv, cards, farm, fishing, ach, shop, skins, wallet, market, casino, tank, upgrades, fish, ui, world: null };
   ui.register('ring', () => ringView(game));
   ui.register('card', (args) => cardView(game, args));
   ui.register('plaques', () => plaquesView(game));
@@ -178,7 +181,7 @@ function boot() {
     update: (dt) => world.update(dt),
     render: () => {
       world.followCamera();
-      renderer.draw({ map: world.map, entities: world.entities, player: world.player, camera, tint: clock.tint(), time: world.time });
+      renderer.draw({ map: world.map, entities: world.entities, player: world.player, camera, tint: clock.tint(), time: world.time, playerKey: `skin.${skins.current()}` });
     },
   });
   loop.start();
@@ -186,7 +189,7 @@ function boot() {
   /* 8.5 背景預先載入：地圖畫好之後，趁空閒把各畫面的背景、卡背、許願樹大圖先下載好，
      點右上角按鈕或進入畫面時就不用等圖片 */
   const preload = () => {
-    for (const k of assets.keys()) if (/^(scene|card\.back|tree|fx|room|trophy|item|fish|ent|bg|ui)\./.test(k)) assets.image(k);
+    for (const k of assets.keys()) if (/^(scene|card\.back|tree|fx|room|trophy|item|fish|ent|bg|ui|skin)\./.test(k)) assets.image(k);
   };
   if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 1500 }); else setTimeout(preload, 600);
 
