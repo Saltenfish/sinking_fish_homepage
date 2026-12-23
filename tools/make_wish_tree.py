@@ -219,13 +219,117 @@ def map_tree():
     for i, (x, y, l) in enumerate(((20, 104, 14), (40, 116, 15), (62, 118, 13), (132, 118, 14), (152, 114, 16), (174, 102, 13))):
         d.line((x, y, x, y + l), fill=INK)
         y += l
-        d.rectangle((x - 5, y, x + 5, y + 13), fill=INK)
-        d.rectangle((x - 4, y + 1, x + 4, y + 12), fill=[(0xff, 0xdd, 0xe8, 255), (0xe6, 0xda, 0xff, 255), (0xff, 0xf0, 0xc4, 255), (0xd2, 0xf3, 0xe5, 255)][i % 4])
-        d.line((x - 4, y + 12, x + 4, y + 12), fill=(0xb0, 0x90, 0xa0, 255))
-        for k in (4, 7):
-            d.line((x - 2, y + k, x + (2 if k == 4 else 1), y + k), fill=(0x8a, 0x6a, 0x7c, 255))
-        d.point((x, y + 2), fill=INK)
+        c = RGBS[COLORS[i % 4]]
+        if i % 3 != 2:                                       # 木頭繪馬：屋頂形的上緣、彩色繩結
+            d.polygon([(x - 6, y + 4), (x, y), (x + 6, y + 4), (x + 6, y + 13), (x - 6, y + 13)], fill=INK)
+            d.polygon([(x - 5, y + 5), (x, y + 2), (x + 5, y + 5), (x + 5, y + 12), (x - 5, y + 12)], fill=PLANK[4])
+            d.line((x - 5, y + 4, x, y + 1), fill=PLANK[1]); d.line((x, y + 1, x + 5, y + 4), fill=PLANK[1]); d.line((x - 5, y + 12, x + 5, y + 12), fill=PLANK[2])
+            d.line((x - 3, y + 7, x + 2, y + 7), fill=PLANK[1]); d.line((x - 3, y + 9, x + 3, y + 9), fill=PLANK[1])
+            d.rectangle((x - 1, y, x + 1, y + 2), fill=c[2])
+        else:                                                # 紙籤：直的色紙
+            d.rectangle((x - 4, y, x + 4, y + 15), fill=INK); d.rectangle((x - 3, y + 1, x + 3, y + 14), fill=c[4]); d.line((x - 3, y + 14, x + 3, y + 14), fill=c[2]); d.line((x - 3, y + 1, x + 3, y + 1), fill=c[3]); d.line((x, y + 4, x, y + 11), fill=c[1])
     return im
+
+
+# ───────── 許願牌：網站是木頭繪馬（屋頂形的木牌），訪客的願望是直式紙籤；繩子、繩結和一小撮葉子把它綁在枝條上 ─────────
+EMA = (44, 48)            # 繪馬的大小（樹的像素），跟 systems/treeLayout.js 的 PLAQUE_W/H（× 2）一致
+SLIP = (24, 48)
+
+
+def grain(w, h, seed, base=.62):
+    """木板的面：橫向的年輪紋"""
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    rs = np.random.RandomState(seed)
+    n = ndi.zoom(rs.rand(h // 2 + 2, w // 9 + 2), (2, 9), order=1)[:h, :w]
+    v = base + (n - .5) * .22 + .05 * np.sin(yy * 1.1 + np.sin(xx * .12 + seed) * 1.6) - yy / h * .06
+    return Image.fromarray(np.array(PLANK, 'uint8')[np.clip(v * 6, 0, 5).astype(int)], 'RGBA')
+
+
+def flower(im, x, y, c):
+    """別在牌子頂端的一朵小花：五片花瓣、金色花心，旁邊兩片綠葉"""
+    d = ImageDraw.Draw(im)
+    lf = [(0x23, 0x5c, 0x34, 255), (0x55, 0x9a, 0x44, 255), (0x9c, 0xcc, 0x5c, 255)]
+    for sg in (-1, 1):
+        d.polygon([(x + sg * 3, y + 1), (x + sg * 7, y - 2), (x + sg * 11, y + 1), (x + sg * 7, y + 4)], fill=lf[1], outline=INK); d.line((x + sg * 4, y + 1, x + sg * 9, y + 1), fill=lf[2] if sg < 0 else lf[0])
+    P = [(0, -4), (4, -1), (3, 4), (-3, 4), (-4, -1)]
+    for dx, dy in P: d.ellipse((x + dx - 3, y + dy - 3, x + dx + 3, y + dy + 3), fill=INK)
+    for dx, dy in P: d.ellipse((x + dx - 2, y + dy - 2, x + dx + 2, y + dy + 2), fill=c[3])
+    for dx, dy in P: d.rectangle((x + dx - 1, y + dy - 1, x + dx, y + dy), fill=c[4])
+    d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=GOLDS[2]); d.point((x + 1, y + 1), fill=GOLDS[1])
+
+
+def ema(col):
+    w, h = EMA
+    im = new(w, h)
+    c = RGBS[col]
+    out = [(1, 12), (w // 2 - 1, 2), (w // 2, 2), (w - 2, 12), (w - 2, h - 3), (1, h - 3)]
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).polygon(out, fill=255)
+    im.paste(grain(w, h, COLORS.index(col) + 3 if col in COLORS else 9), (0, 0), m)
+    d = ImageDraw.Draw(im)
+    for x0, y0, x1, y1 in ((1, 12, w // 2 - 1, 2), (w // 2, 2, w - 2, 12)):      # 屋簷：深色木條，上緣有光
+        for k, cc in ((0, PLANK[2]), (1, PLANK[1]), (2, PLANK[1]), (3, PLANK[0])):
+            d.line((x0, y0 + k, x1, y1 + k), fill=cc)
+    d.line((2, 16, 2, h - 5), fill=PLANK[5]); d.line((w - 3, 16, w - 3, h - 5), fill=PLANK[2]); d.line((2, h - 5, w - 3, h - 5), fill=PLANK[2]); d.line((2, h - 4, w - 3, h - 4), fill=PLANK[1])
+    d.rectangle((5, 18, w - 6, h - 8), fill=PLANK[5], outline=c[2])               # 寫字的地方：刨平的淺色木面、彩色細框
+    for i in range(9):
+        x, y = 7 + int(rnd('eg', col, i) * 24), 20 + int(rnd('ef', col, i) * 19); d.line((x, y, x + 3 + int(rnd('el', col, i) * 5), y), fill=(0xf5, 0xda, 0xab, 255))
+    for x in (5, w - 6):
+        for y in (18, h - 8): d.point((x, y), fill=c[4])
+    a = np.array(im); op = a[..., 3] > 0; ring = ndi.binary_dilation(op) & ~op; a[ring] = INK; im = Image.fromarray(a, 'RGBA').copy()
+    d = ImageDraw.Draw(im)
+    flower(im, w // 2 - 1, 8, c)
+    return im
+
+
+def slip(col):
+    w, h = SLIP
+    im = new(w, h); d = ImageDraw.Draw(im)
+    c = RGBS[col]
+    light = tuple(int(v + (255 - v) * .45) for v in c[4][:3]) + (255,)
+    d.rectangle((1, 3, w - 2, h - 1), fill=INK); d.rectangle((2, 4, w - 3, h - 2), fill=light)
+    rs = np.random.RandomState(COLORS.index(col))
+    for i in range(26):                                                           # 和紙的纖維
+        x, y = rs.randint(3, w - 5), rs.randint(8, h - 4); d.line((x, y, x + rs.randint(1, 3), y), fill=c[4])
+    d.rectangle((2, 4, w - 3, 8), fill=c[3]); d.line((2, 9, w - 3, 9), fill=GOLDS[1]); d.line((2, h - 4, w - 3, h - 4), fill=GOLDS[1]); d.rectangle((2, h - 3, w - 3, h - 2), fill=c[2])
+    d.line((w - 3, 4, w - 3, h - 2), fill=c[3]); d.line((2, 4, 2, h - 2), fill='#ffffff')
+    d.ellipse((w // 2 - 3, 3, w // 2 + 2, 8), fill=INK); d.ellipse((w // 2 - 2, 4, w // 2 + 1, 7), fill=GOLDS[2])
+    return im
+
+
+GOLDS = [(0xa8, 0x69, 0x1f, 255), (0xd9, 0x95, 0x2f, 255), (0xff, 0xe0, 0x8a, 255)]
+PLANK = [tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) + (255,) for v in '6a3f2c 8f5a3c b98255 dcae78 efcd99 fbe6bd'.split()]
+
+
+def plaques():
+    U = os.path.join(ROOT, 'assets', 'open')
+    os.makedirs(U, exist_ok=True)
+    cols = ['pink', 'purple', 'teal', 'gold']
+    for i in range(4):
+        ema(cols[i]).save(os.path.join(U, f'ema-{i}.png')); slip(cols[i]).save(os.path.join(U, f'slip-{i}.png'))
+        k = new(20, 12); d = ImageDraw.Draw(k)                                    # 綁在枝條上的繩結
+        for y in (2, 5): d.line((4, y + 1, 15, y), fill=INK, width=3); d.line((4, y + 1, 15, y), fill=ROPE[2]); d.point((8, y), fill=ROPE[3])
+        d.rectangle((8, 4, 11, 9), fill=INK); d.rectangle((9, 5, 10, 8), fill=ROPE[3]); k.save(os.path.join(U, f'knot-{i}.png'))
+    r = new(4, 6); d = ImageDraw.Draw(r); d.rectangle((0, 0, 3, 5), fill=INK)      # 麻繩：斜斜的捻紋，上下可以一直接
+    for y in range(6): r.putpixel((1, y), ROPE[3] if y % 3 == 0 else ROPE[2]); r.putpixel((2, y), ROPE[2] if y % 3 == 1 else ROPE[1])
+    r.save(os.path.join(U, 'rope.png'))
+    # 拿在眼前的大木牌：上緣、中間（可以往下重複）、下緣
+    W = 168
+    g = grain(W, 96, 21); face = new(W, 96); face.paste(g, (0, 0)); face.alpha_composite(Image.new('RGBA', (W, 96), PLANK[4][:3] + (120,))); d = ImageDraw.Draw(face)
+    for x, c in ((0, INK), (1, PLANK[5]), (2, PLANK[4]), (W - 3, PLANK[2]), (W - 2, PLANK[1]), (W - 1, INK)): d.line((x, 0, x, 96), fill=c)
+    face.save(os.path.join(U, 'held-mid.png'))
+    top = new(W + 12, 44); m = Image.new('L', top.size, 0); mid = (W + 12) // 2
+    ImageDraw.Draw(m).polygon([(6, 34), (mid, 8), (W + 5, 34), (W + 5, 44), (6, 44)], fill=255); tg = new(W + 12, 44); tg.paste(grain(W + 12, 44, 22), (0, 0)); top.paste(tg, (0, 0), m); d = ImageDraw.Draw(top)
+    for x0, y0, x1, y1 in ((0, 34, mid, 6), (mid, 6, W + 11, 34)):
+        for k, c in enumerate((INK, PLANK[3], PLANK[2], PLANK[1], PLANK[1], PLANK[0], INK)): d.line((x0, y0 + k, x1, y1 + k), fill=c)
+    d.line((6, 40, 6, 44), fill=INK); d.line((W + 5, 40, W + 5, 44), fill=INK)
+    top.save(os.path.join(U, 'held-top.png'))
+    b = new(W, 7); d = ImageDraw.Draw(b)
+    for y, c in enumerate((PLANK[2], PLANK[1], PLANK[1], PLANK[0], INK)): d.line((0, y, W, y), fill=c)
+    d.rectangle((0, 0, 0, 4), fill=INK); d.rectangle((W - 1, 0, W - 1, 4), fill=INK); d.line((3, 5, W - 4, 5), fill=(30, 12, 30, 90)); d.line((3, 6, W - 4, 6), fill=(30, 12, 30, 90))
+    b.save(os.path.join(U, 'held-bottom.png'))
+
+
+ROPE = [(0x6b, 0x45, 0x2c, 255), (0x9a, 0x6a, 0x40, 255), (0xc9, 0x9a, 0x5e, 255), (0xf0, 0xcf, 0x94, 255)]
 
 
 # ───────── 祭壇上公轉的小卡片：每款 5 個寬度（正面 → 側面），翻轉用 ─────────
@@ -376,5 +480,5 @@ def face(n, name, pal=None):
 
 if __name__ == '__main__':
     L.save(map_tree(), 'wish-tree.png')
-    big_trees()
+    big_trees(); plaques()
     cards(); skins(); face(6, 'face-keeper'); face(13, 'face-dealer')

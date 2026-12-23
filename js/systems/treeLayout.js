@@ -1,7 +1,7 @@
 /* 許願樹上的掛點。橫的樹（assets/lpc/tree-wide.png）的座標範圍是 900 × 540，直的（tree-tall.png，手機直拿）是 540 × 860。
    樹的圖比這個範圍大，多出來的枝葉會延伸到畫面外（bleed，跟 tools/make_wish_tree.py 的 big_trees 一致）。
    x, y 是繩子綁在枝條上的位置，len 是繩長。換樹的美術時，只要調整這張表。 */
-export const TREE_W = 900, TREE_H = 540, PLAQUE_W = 72, PLAQUE_H = 100;
+export const TREE_W = 900, TREE_H = 540, PLAQUE_W = 88, PLAQUE_H = 96;
 
 export const ANCHORS = Object.freeze([
   // 掛在 tools/make_wish_tree.py 畫的枝條下緣；換了樹的圖要重新調整
@@ -26,7 +26,7 @@ const TALL_ANCHORS = Object.freeze([
   { x: 152, y: 323, len: 12 }, { x: 412, y: 314, len: 12 }, { x: 140, y: 460, len: 14 }, { x: 416, y: 452, len: 14 },
   { x: 218, y: 142, len: 18 }, { x: 331, y: 177, len: 18 }, { x: 43, y: 216, len: 12 }, { x: 515, y: 222, len: 12 },
   { x: 118, y: 589, len: 14 }, { x: 440, y: 590, len: 14 }, { x: 42, y: 389, len: 12 }, { x: 514, y: 394, len: 12 },
-  { x: 38, y: 552, len: 14 }, { x: 502, y: 567, len: 14 },
+  { x: 38, y: 552, len: 14 }, { x: 270, y: 420, len: 14 },
 ]);
 
 /* 兩種版面。bleed：樹圖比掛牌範圍多出來的部分 {左右, 上, 下}（同一個座標單位） */

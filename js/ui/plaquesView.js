@@ -1,6 +1,6 @@
 /* 許願樹畫面：人就站在樹前面。樹佔滿整個畫面，枝葉伸到畫面外，許願牌用繩子垂掛在枝條上、隨風輕晃。
-   ・每個網站一塊牌（data/sites.js），點一下，那塊牌拿到眼前來看說明與連結；點旁邊放回去
-   ・訪客自己的願望是較小的牌，只存在自己的瀏覽器
+   ・每個網站一塊木頭繪馬（data/sites.js），點一下，那塊牌拿到眼前來看說明與連結；點旁邊放回去
+   ・訪客自己的願望是直式紙籤，只存在自己的瀏覽器
    ・電腦與手機橫拿用寬的樹，手機直拿用高的樹；掛點位置在 systems/treeLayout.js */
 import { h, extLink } from './dom.js';
 import { safeUrl } from '../core/util.js';
@@ -22,9 +22,9 @@ export function plaquesView(game) {
   function hang(i, cls, text, onPick) {
     const spot = plaqueSpot(i, L);
     const total = spot.len + PLAQUE_H;
-    const wrap = h('div', { class: 'hang' },
+    const wrap = h('div', { class: `hang k${i % 4}` },
       h('div', { class: 'hang-string', style: `flex-basis:${pct(spot.len, total)}` }),
-      h('button', { class: `plaque ${cls} c${i % 5}`, type: 'button', text, onclick: onPick }));
+      h('button', { class: `plaque ${cls}`, type: 'button', text, onclick: onPick }));
     Object.assign(wrap.style, {
       left: pct(spot.x - PLAQUE_W / 2, L.w), top: pct(spot.y, L.h), width: pct(PLAQUE_W, L.w), height: pct(total, L.h),
       animationDuration: `${3.2 + (i * 37 % 17) / 10}s`, animationDelay: `${-(i * 53 % 29) / 10}s`,
@@ -33,7 +33,7 @@ export function plaquesView(game) {
   }
 
   function hold(i, ...kids) {
-    held.replaceChildren(h('div', { class: `held-card c${i % 5}`, role: 'status' }, kids, h('button', { class: 'btn', type: 'button', text: '放回樹上', onclick: putBack })));
+    held.replaceChildren(h('div', { class: `held-card k${i % 4}`, role: 'status' }, h('i', { class: 'held-rope' }), h('i', { class: 'held-bow' }), kids, h('button', { class: 'btn', type: 'button', text: '放回樹上', onclick: putBack })));
     held.hidden = false;
   }
   function putBack() { held.hidden = true; held.replaceChildren(); }
@@ -47,7 +47,7 @@ export function plaquesView(game) {
   }
   function render() {
     const nodes = reg.sites.map((s, i) => hang(i, 'site', s.name, () => showSite(s, i)));
-    save.data.wishes.forEach((w, j) => { const i = reg.sites.length + j; nodes.push(hang(i, 'wish', w, () => showWish(j, i))); });
+    save.data.wishes.forEach((w, j) => { const i = reg.sites.length + j; nodes.push(hang(i, 'wish', [...w].length > 8 ? `${[...w].slice(0, 7).join('')}…` : w, () => showWish(j, i))); });
     layer.replaceChildren(...nodes);
   }
   function add() {
@@ -69,6 +69,7 @@ export function plaquesView(game) {
     const { x, top, bottom } = L.bleed;
     tree.src = assets?.url(`tree.${L.id}`) || '';
     Object.assign(tree.style, { left: pct(-x, L.w), top: pct(-top, L.h), width: pct(L.w + x * 2, L.w), height: pct(L.h + top + bottom, L.h) });
+    stage.style.setProperty('--cols', String(L.w / 2));      // 樹的圖一個像素＝座標 2 單位
     stage.style.setProperty('--ratio', String(L.w / L.h));
     stage.dataset.tree = L.id;
     render();

@@ -198,21 +198,33 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 .tree{position:relative;flex:1;min-height:0;overflow:hidden;--bar:88px}
 .tree-stage{position:absolute;left:50%;bottom:var(--bar);transform:translateX(-50%);width:min(100%,calc((var(--app-h,100dvh) - var(--bar) - 64px) * var(--ratio)));aspect-ratio:var(--ratio);container-type:inline-size}
 .tree-img{position:absolute;max-width:none;image-rendering:pixelated;pointer-events:none;user-select:none}
-.tree-hang{position:absolute;inset:0}
-.plaque{font-weight:400;font-size:clamp(9px,1.7cqw,18px)}
-.tree-stage[data-tree=tall] .plaque{font-size:clamp(9px,2.9cqw,17px);padding:3% 2%}
+.tree-hang{position:absolute;inset:0;--px:calc(100cqw / var(--cols))}      /* --px：樹的一個像素在螢幕上多大，牌子和繩子都用它，像素大小才會跟樹一樣 */
+/* 一塊掛著的牌：枝條上的繩結 → 麻繩 → 牌子。網站是木頭繪馬，願望是直式紙籤 */
+.hang{position:absolute;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
+.hang::before{content:'';position:absolute;left:50%;top:calc(-6*var(--px));width:calc(20*var(--px));height:calc(12*var(--px));margin-left:calc(-10*var(--px));background:var(--knot) 0 0/100% 100%;image-rendering:pixelated;z-index:1}
+.hang-string{flex:0 0 auto;width:calc(4*var(--px));margin-bottom:calc(-3*var(--px));background:url(../assets/open/rope.png) 50% 0/100% calc(6*var(--px));image-rendering:pixelated}
+.k0{--ema:url(../assets/open/ema-0.png);--slip:url(../assets/open/slip-0.png);--knot:url(../assets/open/knot-0.png)}.k1{--ema:url(../assets/open/ema-1.png);--slip:url(../assets/open/slip-1.png);--knot:url(../assets/open/knot-1.png)}
+.k2{--ema:url(../assets/open/ema-2.png);--slip:url(../assets/open/slip-2.png);--knot:url(../assets/open/knot-2.png)}.k3{--ema:url(../assets/open/ema-3.png);--slip:url(../assets/open/slip-3.png);--knot:url(../assets/open/knot-3.png)}
+.plaque{position:relative;flex:1 1 0;min-height:0;width:100%;margin:0;border:0;cursor:pointer;font:inherit;color:#4a2618;background:var(--ema) 0 0/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(calc(2*var(--px)) calc(3*var(--px)) 0 rgba(28,12,36,.35));
+  display:grid;place-items:center;text-align:center;overflow:hidden;word-break:break-word;line-height:1.2;text-wrap:balance;font-size:clamp(8px,calc(7*var(--px)),20px);padding:calc(19*var(--px)) calc(7*var(--px)) calc(8*var(--px))}
+.plaque.wish{width:calc(24*var(--px));background-image:var(--slip);writing-mode:vertical-rl;text-wrap:wrap;color:#3a2348;font-size:clamp(8px,calc(6.8*var(--px)),19px);padding:calc(10*var(--px)) calc(3*var(--px)) calc(5*var(--px));letter-spacing:0}
+.plaque:hover,.plaque:focus-visible{filter:brightness(1.09) drop-shadow(calc(2*var(--px)) calc(3*var(--px)) 0 rgba(28,12,36,.35)) drop-shadow(0 0 3px #ffe08a);outline:0}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+@media (prefers-reduced-motion:reduce){.hang{animation:none}}
 .tree-bar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;width:min(520px,calc(100% - 24px))}
 .tree-bar .btn{flex:none}
 .held{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:radial-gradient(circle at 50% 50%,rgba(30,20,50,.18),rgba(30,20,50,.5))}
-.held-card{position:relative;width:min(340px,calc(100% - 40px));display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:34px 22px 22px;color:#4a3a56;background:var(--pb,#fff6e8);box-shadow:0 0 0 4px var(--pc,#c98aa8),0 0 0 8px var(--line),0 18px 0 rgba(30,12,30,.35);animation:hold .22s steps(5) both;transform-origin:50% -200px}
-.held-card::before{content:'';position:absolute;left:50%;bottom:100%;width:4px;height:60vh;margin-left:-2px;background:var(--pc,#c98aa8)}
-.held-card::after{content:'';position:absolute;left:50%;top:10px;width:12px;height:12px;margin-left:-6px;background:var(--pc,#c98aa8);box-shadow:inset 0 0 0 3px #fff}
-.held-card.c0{--pc:#d98fb0;--pb:#fde4ee}.held-card.c1{--pc:#9f8fd6;--pb:#ece6fb}.held-card.c2{--pc:#6fb6cf;--pb:#e1f3f9}.held-card.c3{--pc:#73bc98;--pb:#e3f5ea}.held-card.c4{--pc:#d6ad52;--pb:#fbf1d6}
+.held-card{position:relative;width:336px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;margin-top:60px;padding:6px 24px 22px;color:#4a2618;background:url(../assets/open/held-mid.png) 0 0/336px 192px repeat-y;image-rendering:pixelated;animation:hold .22s steps(5) both;transform-origin:50% -300px}
+.held-card::before{content:'';position:absolute;left:-12px;bottom:calc(100% - 2px);width:360px;height:88px;background:url(../assets/open/held-top.png) 0 0/100% 100%;image-rendering:pixelated}
+.held-card::after{content:'';position:absolute;left:0;top:calc(100% - 2px);width:336px;height:14px;background:url(../assets/open/held-bottom.png) 0 0/100% 100%;image-rendering:pixelated}
+.held-rope{position:absolute;left:50%;bottom:calc(100% + 40px);width:8px;height:70vh;margin-left:-4px;background:url(../assets/open/rope.png) 0 100%/8px 12px;image-rendering:pixelated}
+.held-bow{position:absolute;left:50%;bottom:calc(100% + 12px);width:88px;height:44px;margin-left:-44px;background:var(--ema) 0 0/88px 96px;clip-path:inset(0 18% 20% 18%);image-rendering:pixelated;z-index:1}
+.held-card>*{z-index:1}
 .held-card b{font-weight:400;font-size:var(--big)}
 @keyframes hold{from{transform:translateY(-60px) rotate(-5deg);opacity:0}}
 .vp-short .tree{--bar:52px}.vp-short .tree-bar{bottom:calc(6px + env(safe-area-inset-bottom))}
 .vp-short .tree-stage{width:min(100%,calc((var(--app-h,100dvh) - var(--bar) - 8px) * var(--ratio)))}
-.vp-short .held-card{padding:22px 16px 12px;gap:6px}
+.vp-short .held-card{margin-top:70px;padding:0 20px 10px;gap:6px}
 
 .sfx{background:url(../assets/scenes/card.png) 50% 50%/cover;image-rendering:pixelated}
 .sfx-circle{border:0;box-shadow:none;background:url(../assets/open/sigil.png) center/100% 100%;image-rendering:pixelated}

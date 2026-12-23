@@ -27,19 +27,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .rcard.owned{box-shadow:0 0 14px 1px var(--rare,#8a93a8)}
 .rcard.face{background:#e8e6f0;color:#1b2030;font-size:13px;padding:4px;text-align:center}
 .ring-title{min-height:1.6em;font-weight:700}
-/* 許願牌 */
-.hang{position:absolute;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
-.hang-string{flex:0 0 auto;width:1px;background:var(--pc,#e79ab8);box-shadow:1px 0 0 rgba(255,255,255,.5)}
-/* 淡色系的卡：每塊牌一種顏色，繩子用同色系深一點的顏色 */
-.hang:has(.c0){--pc:#d98fb0;--pb:#fde4ee}.hang:has(.c1){--pc:#9f8fd6;--pb:#ece6fb}.hang:has(.c2){--pc:#6fb6cf;--pb:#e1f3f9}.hang:has(.c3){--pc:#73bc98;--pb:#e3f5ea}.hang:has(.c4){--pc:#d6ad52;--pb:#fbf1d6}
-.plaque{flex:1 1 0;min-height:0;width:100%;border:2px solid var(--pc,#e79ab8);border-radius:6px;background:var(--pb,#fff);color:#4a4160;outline:1px dashed color-mix(in srgb,var(--pc) 55%,transparent);outline-offset:-6px;
-  font:inherit;font-weight:700;font-size:clamp(9px,1.55cqw,17px);line-height:1.25;padding:4% 3%;cursor:pointer;overflow:hidden;word-break:break-word;
-  display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 3px 6px rgba(60,40,80,.18)}
-.plaque.wish{font-weight:400}
-.plaque::before{content:'';position:absolute;top:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 1.5px #fff}  /* 穿繩的小孔 */
-.plaque{position:relative}
-.plaque:hover,.plaque:focus-visible{background:#fff;outline:2px solid var(--pc);outline-offset:2px}  /* 框跟樹圖一樣寬，枝條從框的邊緣伸進來；桌機上整棵樹與下方說明同時放得進畫面 */
-@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 /* 卡背花色（供奉石換到的） */
 .back-sakura .rcard:not(.face){background:repeating-linear-gradient(45deg,#f7a8c4,#f7a8c4 6px,#fbd3e1 6px,#fbd3e1 12px)}
 .back-tide .rcard:not(.face){background:repeating-linear-gradient(-45deg,#2f6f94,#2f6f94 6px,#58a7c9 6px,#58a7c9 12px)}
@@ -81,8 +68,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .has-back-img .rcard:not(.face){background:var(--back-img) center/100% 100% no-repeat;image-rendering:pixelated;border-color:transparent;color:transparent}
 .has-back-img .rcard.owned:not(.face){box-shadow:0 0 0 2px var(--rare),0 0 14px 1px var(--rare)}
 .sfx-card-back{background-image:var(--back-img,none)!important;background-size:100% 100%!important;image-rendering:pixelated}
-.has-plaque-img .plaque{background:var(--plaque-img) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:0 3px 0 rgba(60,40,30,.25);image-rendering:pixelated;padding:30% 12% 10%;color:#4a3524}
-.has-plaque-img .plaque:hover,.has-plaque-img .plaque:focus-visible{background:var(--plaque-img) center/100% 100% no-repeat;filter:brightness(1.08);outline:2px solid var(--pc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.hang,.panel,.panel.leaving{animation:none}}
 
 /* 字型：俐方體 11 號（Cubic 11，SIL OFL 1.1，檔案與授權在 assets/fonts/） */
@@ -91,10 +76,10 @@ html,body,button,input,textarea{font-family:'PixelTC',"Noto Sans TC",system-ui,s
 body{-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale;font-size:16px;letter-spacing:.02em}
 img,canvas{image-rendering:pixelated}
 *,*::before,*::after{border-radius:0!important}
-.plaque::before,.sfx-particles i{border-radius:50%!important}
+.sfx-particles i{border-radius:50%!important}
 
 /* 像素框：--pf 是框的顏色、--pd 是底下那道實心陰影的顏色 */
-.rcard,.plaque{
+.rcard{
   border:0!important;
   box-shadow:0 -3px 0 0 var(--pf,#2a1d1a),0 3px 0 0 var(--pf,#2a1d1a),-3px 0 0 0 var(--pf,#2a1d1a),3px 0 0 0 var(--pf,#2a1d1a),
     0 6px 0 0 var(--pd,rgba(0,0,0,.35))!important}
@@ -111,8 +96,6 @@ img,canvas{image-rendering:pixelated}
 .rcard{--pf:var(--rare,#8a93a8);--pd:rgba(0,0,0,.4)}
 .has-back-img .rcard:not(.face){box-shadow:0 -2px 0 0 #1b1530,0 2px 0 0 #1b1530,-2px 0 0 0 #1b1530,2px 0 0 0 #1b1530,0 5px 0 0 rgba(0,0,0,.4)!important}
 .has-back-img .rcard.owned:not(.face){box-shadow:0 -3px 0 0 var(--rare),0 3px 0 0 var(--rare),-3px 0 0 0 var(--rare),3px 0 0 0 var(--rare),0 6px 0 0 rgba(0,0,0,.4)!important}
-.plaque{--pf:var(--pc);--pd:rgba(60,40,80,.18);outline:0!important;background-image:linear-gradient(var(--pc),var(--pc));background-size:calc(100% - 12px) 2px;background-position:6px calc(100% - 8px);background-repeat:no-repeat}
-.hang-string{width:2px;box-shadow:none}
 
 /* ═════════════════ 可以走進去的房間（js/ui/room.js） ═════════════════
    房間裡的座標與尺寸都是「房間像素」（480 × 270），整個 .room-stage 再用 transform 放大 */

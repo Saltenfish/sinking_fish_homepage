@@ -93,7 +93,7 @@ tools/make_lpc_scenes.py    用 LPC Revised 組出各畫面背景，並畫出介
 
 全螢幕畫面用 `ui.panel({ title, icon, body, scene, board, tabs, extra })`，背景是 `scene.<名稱>` 整張場景圖，**不要用半透明灰底**。
 - `board: true`：內容放在場景裡的一塊木框告示板（背包、商店、地圖、目錄、選單、供奉、魚魚、魚缸）。`tabs` 是黏在內容上緣的分頁，`extra` 放標題列右邊的金幣。
-- 許願樹：沒有框，樹佔滿畫面、枝葉伸到畫面外。橫的 `tree.wide` 與直的 `tree.tall`（手機直拿）各有自己的掛點，都在 `systems/treeLayout.js` 的 `TREE_LAYOUTS`；點許願牌會「拿到眼前」（`.held`）。
+- 許願樹：沒有框，樹佔滿畫面、枝葉伸到畫面外。橫的 `tree.wide` 與直的 `tree.tall`（手機直拿）各有自己的掛點，都在 `systems/treeLayout.js` 的 `TREE_LAYOUTS`；點許願牌會「拿到眼前」（`.held`）。牌子的圖由 `make_wish_tree.py` 的 `plaques()` 產生：網站是木頭繪馬 `ema-*.png`、訪客願望是直式紙籤 `slip-*.png`，像素大小用 `--px` 跟樹對齊。
 - 沒有 `board`：內容直接擺在場景上（卡環、許願樹、角色卡、釣魚、房間）。
 - 釣魚與魚缸的畫布用低解析度畫、CSS 放大，新畫的東西座標取整數，像素大小才會一致。
 - 通知：地圖上出現在上方；木框畫面開著時出現在下方，不蓋住標題與分頁。
