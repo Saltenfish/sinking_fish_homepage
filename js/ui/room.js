@@ -43,7 +43,7 @@ export function openRoom(game, { title, scene = '', onClose, onKey, dock = false
   function layout() {
     if (dock && cur) {                                        // 橫拿：房間高度撐滿，剩下的寬度給操作區
       const W = frame.clientWidth, H = frame.clientHeight;
-      frame.style.setProperty('--side', `${Math.round(Math.max(236, Math.min(W * 0.52, W - RW * (H / RH))))}px`);
+      frame.style.setProperty('--side', `${Math.round(Math.max(256, Math.min(W * 0.52, W - RW * (H / RH))))}px`);
     }
     const vw = viewport.clientWidth, vh = viewport.clientHeight;
     if (!vw || !vh) return;

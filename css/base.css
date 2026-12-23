@@ -132,7 +132,7 @@ img,canvas{image-rendering:pixelated}
 .chip-0{background:#c0392b}.chip-1{background:#2f6f9e}.chip-2{background:#3f2a6e}
 .chip.on{transform:translateY(-3px);box-shadow:0 0 0 2px #fff0a8,0 5px 0 rgba(0,0,0,.45)!important}
 .chip:disabled{opacity:.45;cursor:default}
-.chip.placed{font-size:9px;pointer-events:none;transform:none}
+.chip.placed{display:grid;place-items:center;line-height:1;font-size:9px;pointer-events:none;transform:none}
 /* 出幣口與金幣 */
 .tray{background:#120a14;border:0;padding:0;cursor:pointer;box-shadow:0 -1px 0 0 #b8862b,0 1px 0 0 #b8862b,-1px 0 0 0 #b8862b,1px 0 0 0 #b8862b!important}
 .tray.has-coins{animation:trayGlow 1s steps(2) infinite}
