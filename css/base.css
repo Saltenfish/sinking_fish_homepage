@@ -68,7 +68,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .has-back-img .rcard:not(.face){background:var(--back-img) center/100% 100% no-repeat;image-rendering:pixelated;border-color:transparent;color:transparent}
 .has-back-img .rcard.owned:not(.face){box-shadow:0 0 0 2px var(--rare),0 0 14px 1px var(--rare)}
 .sfx-card-back{background-image:var(--back-img,none)!important;background-size:100% 100%!important;image-rendering:pixelated}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.hang,.panel,.panel.leaving{animation:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.panel,.panel.leaving{animation:none}}
 
 /* 字型：俐方體 11 號（Cubic 11，SIL OFL 1.1，檔案與授權在 assets/fonts/） */
 @font-face{font-family:'PixelTC';src:url(../assets/fonts/Cubic_11.woff2) format('woff2');font-display:swap}

@@ -1,7 +1,7 @@
 /* 許願樹上的掛點。橫的樹（assets/lpc/tree-wide.png）的座標範圍是 900 × 540，直的（tree-tall.png，手機直拿）是 540 × 860。
    樹的圖比這個範圍大，多出來的枝葉會延伸到畫面外（bleed，跟 tools/make_wish_tree.py 的 big_trees 一致）。
    x, y 是繩子綁在枝條上的位置，len 是繩長。換樹的美術時，只要調整這張表。 */
-export const TREE_W = 900, TREE_H = 540, PLAQUE_W = 88, PLAQUE_H = 96;
+export const TREE_W = 900, TREE_H = 540, EMA_W = 108, EMA_H = 116, SLIP_W = 24, SLIP_H = 76;   // 網站的繪馬、訪客願望的紙籤
 
 export const ANCHORS = Object.freeze([
   // 掛在 tools/make_wish_tree.py 畫的枝條下緣；換了樹的圖要重新調整
@@ -36,11 +36,12 @@ export const TREE_LAYOUTS = Object.freeze({
 });
 
 /* 第 i 塊牌掛在哪裡。掛點用完後會往旁邊錯開、繩子稍微加長，再繞一輪 */
-export function plaqueSpot(i, layout = TREE_LAYOUTS.wide) {
+export function plaqueSpot(i, layout = TREE_LAYOUTS.wide, kind = 'site') {
   const { w: W, h: H, anchors } = layout;
+  const [pw, ph] = kind === 'site' ? [EMA_W, EMA_H] : [SLIP_W, SLIP_H];
   const a = anchors[i % anchors.length];
   const lap = Math.floor(i / anchors.length);
-  const x = Math.min(W - PLAQUE_W / 2, Math.max(PLAQUE_W / 2, a.x + lap * 26));
-  const len = Math.min(a.len + lap * 16, H - PLAQUE_H - a.y);
-  return { x, y: a.y, len: Math.max(0, len) };
+  const x = Math.min(W - pw / 2, Math.max(pw / 2, a.x + lap * 26));
+  const len = Math.min(a.len + lap * 16, H - ph - a.y);
+  return { x, y: a.y, len: Math.max(0, len), w: pw, h: ph };
 }

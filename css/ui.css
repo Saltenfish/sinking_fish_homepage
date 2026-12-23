@@ -199,18 +199,39 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 .tree-stage{position:absolute;left:50%;bottom:var(--bar);transform:translateX(-50%);width:min(100%,calc((var(--app-h,100dvh) - var(--bar) - 64px) * var(--ratio)));aspect-ratio:var(--ratio);container-type:inline-size}
 .tree-img{position:absolute;max-width:none;image-rendering:pixelated;pointer-events:none;user-select:none}
 .tree-hang{position:absolute;inset:0;--px:calc(100cqw / var(--cols))}      /* --px：樹的一個像素在螢幕上多大，牌子和繩子都用它，像素大小才會跟樹一樣 */
-/* 一塊掛著的牌：枝條上的繩結 → 麻繩 → 牌子。網站是木頭繪馬，願望是直式紙籤 */
-.hang{position:absolute;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
-.hang::before{content:'';position:absolute;left:50%;top:calc(-6*var(--px));width:calc(20*var(--px));height:calc(12*var(--px));margin-left:calc(-10*var(--px));background:var(--knot) 0 0/100% 100%;image-rendering:pixelated;z-index:1}
+/* 一塊掛著的牌。網站是木頭繪馬（麻繩綁著），訪客的願望是細細的紙籤（一條細線吊著，不寫字，不搶風采） */
+.hang{position:absolute;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:wind var(--wind) ease-in-out var(--gust) infinite;will-change:transform}
+.hang.site{z-index:1}
+.hang.site::before{content:'';position:absolute;left:50%;top:calc(-6*var(--px));width:calc(20*var(--px));height:calc(12*var(--px));margin-left:calc(-10*var(--px));background:var(--knot) 0 0/100% 100%;image-rendering:pixelated;z-index:1}
 .hang-string{flex:0 0 auto;width:calc(4*var(--px));margin-bottom:calc(-3*var(--px));background:url(../assets/open/rope.png) 50% 0/100% calc(6*var(--px));image-rendering:pixelated}
+.wish .hang-string{width:var(--px);background:#8a5f45}
 .k0{--ema:url(../assets/open/ema-0.png);--slip:url(../assets/open/slip-0.png);--knot:url(../assets/open/knot-0.png)}.k1{--ema:url(../assets/open/ema-1.png);--slip:url(../assets/open/slip-1.png);--knot:url(../assets/open/knot-1.png)}
 .k2{--ema:url(../assets/open/ema-2.png);--slip:url(../assets/open/slip-2.png);--knot:url(../assets/open/knot-2.png)}.k3{--ema:url(../assets/open/ema-3.png);--slip:url(../assets/open/slip-3.png);--knot:url(../assets/open/knot-3.png)}
 .plaque{position:relative;flex:1 1 0;min-height:0;width:100%;margin:0;border:0;cursor:pointer;font:inherit;color:#4a2618;background:var(--ema) 0 0/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(calc(2*var(--px)) calc(3*var(--px)) 0 rgba(28,12,36,.35));
-  display:grid;place-items:center;text-align:center;overflow:hidden;word-break:break-word;line-height:1.2;text-wrap:balance;font-size:clamp(8px,calc(7*var(--px)),20px);padding:calc(19*var(--px)) calc(7*var(--px)) calc(8*var(--px))}
-.plaque.wish{width:calc(24*var(--px));background-image:var(--slip);writing-mode:vertical-rl;text-wrap:wrap;color:#3a2348;font-size:clamp(8px,calc(6.8*var(--px)),19px);padding:calc(10*var(--px)) calc(3*var(--px)) calc(5*var(--px));letter-spacing:0}
+  display:grid;place-items:center;text-align:center;word-break:break-word;line-height:1.2;text-wrap:balance;font-size:clamp(9px,calc(8*var(--px)),23px);padding:calc(19*var(--px)) calc(5*var(--px)) calc(5*var(--px));
+  transform-origin:50% 0;animation:dangle var(--wind) ease-in-out calc(var(--gust) + .22s) infinite}
+.plaque.wish{background-image:var(--slip);padding:0;filter:drop-shadow(var(--px) calc(2*var(--px)) 0 rgba(28,12,36,.22));animation-name:flutter}
+.plaque.wish::after{content:'';position:absolute;inset:-6px -14px}      /* 紙籤很細，手指點得到的範圍放大 */
 .plaque:hover,.plaque:focus-visible{filter:brightness(1.09) drop-shadow(calc(2*var(--px)) calc(3*var(--px)) 0 rgba(28,12,36,.35)) drop-shadow(0 0 3px #ffe08a);outline:0}
-@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
-@media (prefers-reduced-motion:reduce){.hang{animation:none}}
+/* 一陣風：平常輕輕晃 → 被吹向右邊、頂著風抖動 → 風停了左右盪幾下慢慢停。繩子（wind）先動，牌子（dangle／flutter）慢半拍跟上 */
+@keyframes wind{
+  0%,100%{transform:rotate(calc(var(--amp)*.16))}8%{transform:rotate(calc(var(--amp)*-.2))}17%{transform:rotate(calc(var(--amp)*.18))}26%{transform:rotate(calc(var(--amp)*-.12))}
+  37%{transform:rotate(calc(var(--amp)*-1))}43%{transform:rotate(calc(var(--amp)*-.62))}50%{transform:rotate(calc(var(--amp)*-1.12))}56%{transform:rotate(calc(var(--amp)*-.6))}
+  65%{transform:rotate(calc(var(--amp)*.62))}74%{transform:rotate(calc(var(--amp)*-.44))}83%{transform:rotate(calc(var(--amp)*.32))}92%{transform:rotate(calc(var(--amp)*-.2))}}
+@keyframes dangle{
+  0%,26%,100%{transform:rotate(0)}37%{transform:rotate(calc(var(--amp)*-.45))}43%{transform:rotate(calc(var(--amp)*.25))}50%{transform:rotate(calc(var(--amp)*-.5))}56%{transform:rotate(calc(var(--amp)*.2))}
+  65%{transform:rotate(calc(var(--amp)*.4))}74%{transform:rotate(calc(var(--amp)*-.3))}83%{transform:rotate(calc(var(--amp)*.2))}92%{transform:rotate(calc(var(--amp)*-.1))}}
+@keyframes flutter{
+  0%,100%{transform:rotate(0) skewX(1deg)}13%{transform:rotate(calc(var(--amp)*.2)) skewX(-2deg)}26%{transform:rotate(calc(var(--amp)*-.15)) skewX(2deg)}
+  35%{transform:rotate(calc(var(--amp)*-.7)) skewX(9deg)}40%{transform:rotate(calc(var(--amp)*-.2)) skewX(-7deg)}45%{transform:rotate(calc(var(--amp)*-.8)) skewX(10deg)}50%{transform:rotate(calc(var(--amp)*-.25)) skewX(-6deg)}56%{transform:rotate(calc(var(--amp)*-.6)) skewX(7deg)}
+  66%{transform:rotate(calc(var(--amp)*.5)) skewX(-5deg)}77%{transform:rotate(calc(var(--amp)*-.35)) skewX(4deg)}88%{transform:rotate(calc(var(--amp)*.2)) skewX(-2deg)}}
+.tree{--wind:7s}
+.wind-leaves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.wind-leaves i{position:absolute;left:0;top:var(--y);width:24px;height:24px;background:url(../assets/open/wind-leaves.png) calc(var(--leaf)*-24px) 0/96px 24px;image-rendering:pixelated;opacity:0;animation:blow var(--wind) linear var(--d) infinite}
+@keyframes blow{0%,28%{transform:translate(-40px,0) rotate(0);opacity:0}31%{opacity:1}42%{transform:translate(38vw,calc(var(--fall)*.15)) rotate(200deg)}52%{transform:translate(64vw,calc(var(--fall)*.7)) rotate(330deg)}64%{opacity:1}70%{transform:translate(104vw,var(--fall)) rotate(620deg);opacity:0}100%{transform:translate(104vw,var(--fall));opacity:0}}
+/* 系統開了「減少動態效果」：不飄葉子，牌子只留很小的晃動 */
+@media (prefers-reduced-motion:reduce){.wind-leaves{display:none}.plaque{animation:none}.hang{animation-name:breeze}}
+@keyframes breeze{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
 .tree-bar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;width:min(520px,calc(100% - 24px))}
 .tree-bar .btn{flex:none}
 .held{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:radial-gradient(circle at 50% 50%,rgba(30,20,50,.18),rgba(30,20,50,.5))}
@@ -218,7 +239,7 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 .held-card::before{content:'';position:absolute;left:-12px;bottom:calc(100% - 2px);width:360px;height:88px;background:url(../assets/open/held-top.png) 0 0/100% 100%;image-rendering:pixelated}
 .held-card::after{content:'';position:absolute;left:0;top:calc(100% - 2px);width:336px;height:14px;background:url(../assets/open/held-bottom.png) 0 0/100% 100%;image-rendering:pixelated}
 .held-rope{position:absolute;left:50%;bottom:calc(100% + 40px);width:8px;height:70vh;margin-left:-4px;background:url(../assets/open/rope.png) 0 100%/8px 12px;image-rendering:pixelated}
-.held-bow{position:absolute;left:50%;bottom:calc(100% + 12px);width:88px;height:44px;margin-left:-44px;background:var(--ema) 0 0/88px 96px;clip-path:inset(0 18% 20% 18%);image-rendering:pixelated;z-index:1}
+.held-bow{position:absolute;left:50%;bottom:calc(100% + 8px);width:108px;height:48px;margin-left:-54px;background:var(--ema) 0 0/108px 116px;clip-path:inset(0 24% 18% 24%);image-rendering:pixelated;z-index:1}
 .held-card>*{z-index:1}
 .held-card b{font-weight:400;font-size:var(--big)}
 @keyframes hold{from{transform:translateY(-60px) rotate(-5deg);opacity:0}}

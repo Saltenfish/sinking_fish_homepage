@@ -232,8 +232,8 @@ def map_tree():
 
 
 # ───────── 許願牌：網站是木頭繪馬（屋頂形的木牌），訪客的願望是直式紙籤；繩子、繩結和一小撮葉子把它綁在枝條上 ─────────
-EMA = (44, 48)            # 繪馬的大小（樹的像素），跟 systems/treeLayout.js 的 PLAQUE_W/H（× 2）一致
-SLIP = (24, 48)
+EMA = (54, 58)            # 繪馬、紙籤的大小（樹的像素），跟 systems/treeLayout.js 的 EMA_*、SLIP_*（× 2）一致
+SLIP = (12, 38)
 
 
 def grain(w, h, seed, base=.62):
@@ -262,37 +262,34 @@ def ema(col):
     w, h = EMA
     im = new(w, h)
     c = RGBS[col]
-    out = [(1, 12), (w // 2 - 1, 2), (w // 2, 2), (w - 2, 12), (w - 2, h - 3), (1, h - 3)]
-    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).polygon(out, fill=255)
-    im.paste(grain(w, h, COLORS.index(col) + 3 if col in COLORS else 9), (0, 0), m)
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).polygon([(1, 14), (w // 2 - 1, 2), (w // 2, 2), (w - 2, 14), (w - 2, h - 2), (1, h - 2)], fill=255)
+    im.paste(grain(w, h, COLORS.index(col) + 3), (0, 0), m)
     d = ImageDraw.Draw(im)
-    for x0, y0, x1, y1 in ((1, 12, w // 2 - 1, 2), (w // 2, 2, w - 2, 12)):      # 屋簷：深色木條，上緣有光
-        for k, cc in ((0, PLANK[2]), (1, PLANK[1]), (2, PLANK[1]), (3, PLANK[0])):
-            d.line((x0, y0 + k, x1, y1 + k), fill=cc)
-    d.line((2, 16, 2, h - 5), fill=PLANK[5]); d.line((w - 3, 16, w - 3, h - 5), fill=PLANK[2]); d.line((2, h - 5, w - 3, h - 5), fill=PLANK[2]); d.line((2, h - 4, w - 3, h - 4), fill=PLANK[1])
-    d.rectangle((5, 18, w - 6, h - 8), fill=PLANK[5], outline=c[2])               # 寫字的地方：刨平的淺色木面、彩色細框
-    for i in range(9):
-        x, y = 7 + int(rnd('eg', col, i) * 24), 20 + int(rnd('ef', col, i) * 19); d.line((x, y, x + 3 + int(rnd('el', col, i) * 5), y), fill=(0xf5, 0xda, 0xab, 255))
-    for x in (5, w - 6):
-        for y in (18, h - 8): d.point((x, y), fill=c[4])
+    for x0, y0, x1, y1 in ((1, 14, w // 2 - 1, 2), (w // 2, 2, w - 2, 14)):      # 屋簷：細細的深色木條
+        for k, cc in ((0, PLANK[2]), (1, PLANK[1])): d.line((x0, y0 + k, x1, y1 + k), fill=cc)
+    d.line((1, h - 2, w - 2, h - 2), fill=PLANK[2]); d.line((w - 2, 16, w - 2, h - 2), fill=PLANK[2]); d.line((1, 16, 1, h - 3), fill=PLANK[5])
+    d.rectangle((4, 19, w - 5, h - 5), fill=PLANK[5], outline=c[3])               # 寫字的地方：刨平的淺色木面、一圈細細的彩線
+    for i in range(12):
+        x, y = 6 + int(rnd('eg', col, i) * 36), 21 + int(rnd('ef', col, i) * 30); d.line((x, y, x + 3 + int(rnd('el', col, i) * 5), y), fill=(0xf5, 0xda, 0xab, 255))
     a = np.array(im); op = a[..., 3] > 0; ring = ndi.binary_dilation(op) & ~op; a[ring] = INK; im = Image.fromarray(a, 'RGBA').copy()
-    d = ImageDraw.Draw(im)
-    flower(im, w // 2 - 1, 8, c)
+    flower(im, w // 2 - 1, 9, c)
     return im
 
 
 def slip(col):
+    """訪客的願望：細長的紙籤，顏色淡、只有幾道墨痕，不搶繪馬的風采"""
     w, h = SLIP
     im = new(w, h); d = ImageDraw.Draw(im)
     c = RGBS[col]
-    light = tuple(int(v + (255 - v) * .45) for v in c[4][:3]) + (255,)
-    d.rectangle((1, 3, w - 2, h - 1), fill=INK); d.rectangle((2, 4, w - 3, h - 2), fill=light)
-    rs = np.random.RandomState(COLORS.index(col))
-    for i in range(26):                                                           # 和紙的纖維
-        x, y = rs.randint(3, w - 5), rs.randint(8, h - 4); d.line((x, y, x + rs.randint(1, 3), y), fill=c[4])
-    d.rectangle((2, 4, w - 3, 8), fill=c[3]); d.line((2, 9, w - 3, 9), fill=GOLDS[1]); d.line((2, h - 4, w - 3, h - 4), fill=GOLDS[1]); d.rectangle((2, h - 3, w - 3, h - 2), fill=c[2])
-    d.line((w - 3, 4, w - 3, h - 2), fill=c[3]); d.line((2, 4, 2, h - 2), fill='#ffffff')
-    d.ellipse((w // 2 - 3, 3, w // 2 + 2, 8), fill=INK); d.ellipse((w // 2 - 2, 4, w // 2 + 1, 7), fill=GOLDS[2])
+    mixc = lambda a_, k: tuple(int(v + (255 - v) * k) for v in a_[:3]) + (255,)
+    edge = tuple(int(v * .62) for v in c[2][:3]) + (255,)
+    d.rectangle((1, 2, w - 2, h - 1), fill=edge); d.rectangle((2, 3, w - 3, h - 2), fill=mixc(c[4], .25)); d.rectangle((2, 3, w - 3, 5), fill=c[3]); d.line((2, h - 2, w - 3, h - 2), fill=c[3]); d.line((w - 3, 6, w - 3, h - 3), fill=c[4])
+    y = 9
+    for i in range(9):                                                            # 遠看像字的墨痕
+        n = 1 + int(rnd('sl', col, i) * 3)
+        if y + n > h - 5: break
+        d.line((5, y, 5, y + n - 1), fill=mixc(c[1], .3)); d.point((6, y), fill=mixc(c[1], .45)); y += n + 1
+    d.point((w // 2 - 1, 3), fill=edge); d.point((w // 2, 3), fill=edge)
     return im
 
 
@@ -309,6 +306,12 @@ def plaques():
         k = new(20, 12); d = ImageDraw.Draw(k)                                    # 綁在枝條上的繩結
         for y in (2, 5): d.line((4, y + 1, 15, y), fill=INK, width=3); d.line((4, y + 1, 15, y), fill=ROPE[2]); d.point((8, y), fill=ROPE[3])
         d.rectangle((8, 4, 11, 9), fill=INK); d.rectangle((9, 5, 10, 8), fill=ROPE[3]); k.save(os.path.join(U, f'knot-{i}.png'))
+    lv = new(8 * 4, 8); d = ImageDraw.Draw(lv)                                    # 被風吹走的葉子
+    for i, col in enumerate(cols):
+        c = RGBS[col]; x = i * 8
+        for y, a_, b_ in ((1, 4, 6), (2, 3, 6), (3, 2, 6), (4, 2, 5), (5, 2, 4)): d.line((x + a_, y, x + b_, y), fill=c[3])
+        d.line((x + 3, 5, x + 6, 2), fill=c[2]); d.line((x + 3, 2, x + 4, 1), fill=c[4]); d.point((x + 1, 6), fill=c[1])
+    lv.save(os.path.join(U, 'wind-leaves.png'))
     r = new(4, 6); d = ImageDraw.Draw(r); d.rectangle((0, 0, 3, 5), fill=INK)      # 麻繩：斜斜的捻紋，上下可以一直接
     for y in range(6): r.putpixel((1, y), ROPE[3] if y % 3 == 0 else ROPE[2]); r.putpixel((2, y), ROPE[2] if y % 3 == 1 else ROPE[1])
     r.save(os.path.join(U, 'rope.png'))
