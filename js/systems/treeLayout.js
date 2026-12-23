@@ -1,9 +1,10 @@
-/* 許願樹上的掛點。座標對應 plaquesView 裡那棵樹的畫布（900 × 540）。
+/* 許願樹上的掛點。橫的樹（assets/lpc/tree-wide.png）的座標範圍是 900 × 540，直的（tree-tall.png，手機直拿）是 540 × 860。
+   樹的圖比這個範圍大，多出來的枝葉會延伸到畫面外（bleed，跟 tools/make_wish_tree.py 的 big_trees 一致）。
    x, y 是繩子綁在枝條上的位置，len 是繩長。換樹的美術時，只要調整這張表。 */
 export const TREE_W = 900, TREE_H = 540, PLAQUE_W = 72, PLAQUE_H = 100;
 
 export const ANCHORS = Object.freeze([
-  // 由 tools/make_pixel_scenes.py 依許願樹大圖的枝條下緣算出來；換了樹的圖要重新調整
+  // 掛在 tools/make_wish_tree.py 畫的枝條下緣；換了樹的圖要重新調整
   { x: 270, y: 188, len: 10 },
   { x: 856, y: 64, len: 22 },
   { x: 638, y: 366, len: 34 },
@@ -20,11 +21,26 @@ export const ANCHORS = Object.freeze([
   { x: 182, y: 98, len: 22 },
 ]);
 
+/* 直的那棵（跑 make_wish_tree.py 會印出枝條下緣的座標） */
+const TALL_ANCHORS = Object.freeze([
+  { x: 152, y: 323, len: 12 }, { x: 412, y: 314, len: 12 }, { x: 140, y: 460, len: 14 }, { x: 416, y: 452, len: 14 },
+  { x: 218, y: 142, len: 18 }, { x: 331, y: 177, len: 18 }, { x: 43, y: 216, len: 12 }, { x: 515, y: 222, len: 12 },
+  { x: 118, y: 589, len: 14 }, { x: 440, y: 590, len: 14 }, { x: 42, y: 389, len: 12 }, { x: 514, y: 394, len: 12 },
+  { x: 38, y: 552, len: 14 }, { x: 502, y: 567, len: 14 },
+]);
+
+/* 兩種版面。bleed：樹圖比掛牌範圍多出來的部分 {左右, 上, 下}（同一個座標單位） */
+export const TREE_LAYOUTS = Object.freeze({
+  wide: Object.freeze({ id: 'wide', w: TREE_W, h: TREE_H, anchors: ANCHORS, bleed: { x: 380, top: 340, bottom: 32 } }),
+  tall: Object.freeze({ id: 'tall', w: 540, h: 860, anchors: TALL_ANCHORS, bleed: { x: 300, top: 440, bottom: 32 } }),
+});
+
 /* 第 i 塊牌掛在哪裡。掛點用完後會往旁邊錯開、繩子稍微加長，再繞一輪 */
-export function plaqueSpot(i) {
-  const a = ANCHORS[i % ANCHORS.length];
-  const lap = Math.floor(i / ANCHORS.length);
-  const x = Math.min(TREE_W - PLAQUE_W / 2, Math.max(PLAQUE_W / 2, a.x + lap * 26));
-  const len = Math.min(a.len + lap * 16, TREE_H - PLAQUE_H - a.y);
+export function plaqueSpot(i, layout = TREE_LAYOUTS.wide) {
+  const { w: W, h: H, anchors } = layout;
+  const a = anchors[i % anchors.length];
+  const lap = Math.floor(i / anchors.length);
+  const x = Math.min(W - PLAQUE_W / 2, Math.max(PLAQUE_W / 2, a.x + lap * 26));
+  const len = Math.min(a.len + lap * 16, H - PLAQUE_H - a.y);
   return { x, y: a.y, len: Math.max(0, len) };
 }

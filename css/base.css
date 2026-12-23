@@ -28,9 +28,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .rcard.face{background:#e8e6f0;color:#1b2030;font-size:13px;padding:4px;text-align:center}
 .ring-title{min-height:1.6em;font-weight:700}
 /* 許願牌 */
-.tree-stage{position:relative;aspect-ratio:900/540;width:100%;min-width:620px;container-type:inline-size}
-.tree-svg{position:absolute;inset:0;width:100%;height:100%}
-.tree-hang{position:absolute;inset:0}
 .hang{position:absolute;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite alternate}
 .hang-string{flex:0 0 auto;width:1px;background:var(--pc,#e79ab8);box-shadow:1px 0 0 rgba(255,255,255,.5)}
 /* 淡色系的卡：每塊牌一種顏色，繩子用同色系深一點的顏色 */

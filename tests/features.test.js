@@ -8,7 +8,7 @@ import { stickToAxis } from '../js/engine/input.js';
 import { skyTint, createClock } from '../js/systems/clock.js';
 import { bugReaction } from '../js/systems/bugs.js';
 import { rollLoot } from '../js/systems/loot.js';
-import { ANCHORS, plaqueSpot, TREE_W, TREE_H, PLAQUE_W, PLAQUE_H } from '../js/systems/treeLayout.js';
+import { TREE_LAYOUTS, plaqueSpot, PLAQUE_W, PLAQUE_H } from '../js/systems/treeLayout.js';
 import { createTilemap } from '../js/engine/tilemap.js';
 import { boxBlocked } from '../js/engine/collision.js';
 import { town } from '../js/data/maps/town.js';
@@ -118,21 +118,23 @@ test('資料：供奉資料通過檢查；寫錯的會被略過', () => {
   assert.equal(bad.offerings.length, 1); assert.equal(bad.errors.length, 3);
 });
 
-test('許願樹：每塊牌都在畫面內、位置不重複；掛點用完後仍排得下', () => {
+test('許願樹：每塊牌都在畫面內、位置不重複；掛點用完後仍排得下（橫的、直的兩棵樹）', () => {
+ for (const L of Object.values(TREE_LAYOUTS)) {
   const seen = new Set();
-  for (let i = 0; i < ANCHORS.length * 3; i++) {
-    const s = plaqueSpot(i);
-    assert.ok(s.x - PLAQUE_W / 2 >= 0 && s.x + PLAQUE_W / 2 <= TREE_W, `第 ${i} 塊超出左右`);
-    assert.ok(s.y >= 0 && s.len >= 0 && s.y + s.len + PLAQUE_H <= TREE_H, `第 ${i} 塊超出上下`);
+  for (let i = 0; i < L.anchors.length * 3; i++) {
+    const s = plaqueSpot(i, L);
+    assert.ok(s.x - PLAQUE_W / 2 >= 0 && s.x + PLAQUE_W / 2 <= L.w, `第 ${i} 塊超出左右`);
+    assert.ok(s.y >= 0 && s.len >= 0 && s.y + s.len + PLAQUE_H <= L.h, `第 ${i} 塊超出上下`);
     const key = `${s.x},${s.y},${s.len}`; assert.ok(!seen.has(key), `第 ${i} 塊位置重複`); seen.add(key);
   }
   // 前 14 塊（4 個網站 + 10 個願望）彼此不重疊超過四分之一
-  const rects = Array.from({ length: 14 }, (_, i) => { const s = plaqueSpot(i); return { x0: s.x - PLAQUE_W / 2, x1: s.x + PLAQUE_W / 2, y0: s.y + s.len, y1: s.y + s.len + PLAQUE_H }; });
+  const rects = Array.from({ length: 14 }, (_, i) => { const s = plaqueSpot(i, L); return { x0: s.x - PLAQUE_W / 2, x1: s.x + PLAQUE_W / 2, y0: s.y + s.len, y1: s.y + s.len + PLAQUE_H }; });
   for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
     const a = rects[i], b = rects[j];
     const ov = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
     assert.ok(ov <= PLAQUE_W * PLAQUE_H * 0.25, `第 ${i} 與第 ${j} 塊重疊太多`);
   }
+ }
 });
 
 test('地圖：每個傳送地點都站得上去', () => {
@@ -160,4 +162,14 @@ test('角色外觀：預設、切換、壞資料回到預設、每一款都有�
   assert.deepEqual(events, [['skin:changed', { id: skins[1].id }]]);
   assert.equal(new Set(skins.map((k) => k.id)).size, skins.length);
   for (const k of skins) assert.ok(assets[`skin.${k.id}`], `缺少素材 skin.${k.id}`);
+});
+
+test('點地圖走路：手指滑動、按太久、推搖桿時碰到都不算；滑鼠一律算', async () => {
+  const { isTap } = await import('../js/engine/input.js');
+  assert.equal(isTap({ type: 'touch', moved: 3, ms: 90 }), true);
+  assert.equal(isTap({ type: 'touch', moved: 40, ms: 90 }), false);
+  assert.equal(isTap({ type: 'touch', moved: 2, ms: 900 }), false);
+  assert.equal(isTap({ type: 'touch', moved: 2, ms: 90, stickHeld: true }), false);
+  assert.equal(isTap({ type: 'touch', moved: 2, ms: 90, sinceStick: 100 }), false);
+  assert.equal(isTap({ type: 'mouse', moved: 99, ms: 9999, stickHeld: true }), true);
 });

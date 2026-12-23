@@ -116,17 +116,10 @@ assets/scenes/    全螢幕畫面背景    assets/fx/        召喚特效
 
 ### 暫用的像素圖
 
-`tools/make_pixel_assets.py` 會用程式畫出目前所有地圖圖塊、成就小屋、地圖物件；`tools/make_pixel_scenes.py` 畫出四種卡背（漩渦中浮出一隻鴨子）、許願樹大圖（中間一整根實心的樹幹，往上分成粗枝向外擴散，葉子在枝條末端，背景透明）、各個全螢幕畫面的背景。兩支都輸出到 `assets/`，並已填進 `js/data/assets.js`。
-
-地面、樹、水岸、花草、房子現在由 `tools/make_lpc_map.py` 用 LPC Revised 組成（輸出到 `assets/lpc/`），畫面背景由 `tools/make_lpc_scenes.py` 組成；下面幾支程式產生的同名舊圖已不使用。`tools/make_pixel_town.py` 目前仍在用的是燈籠、告示牌、挖掘點、釣點牌、供奉石、菜圃、魚缸、木橋，全部是 1 格 = 32px 的同一個比例。自己畫的時候請照同樣大小：人物 32×48、石燈籠 32×64、告示牌 64×48、商店 128×96。
-
-`tools/make_pixel_temple.py` 畫出召喚神殿遺跡：零散的石板地面（不規則石板平鋪在草地上，有青苔、缺塊露出泥土）與斷牆是一張 704×448 的佈景圖（`decor.temple`，蓋在地圖 (9, 0)），加上大理石柱、斷柱、中央召喚台。換成自己的遺跡圖時，地板和斷牆的位置要對齊 `js/data/maps/town.js` 的 `RUINS` 表。
+地面、樹、水岸、花草、房子由 `tools/make_lpc_map.py`，畫面背景由 `tools/make_lpc_scenes.py`，許願樹與角色由 `tools/make_wish_tree.py`，賭場與成就小屋由 `tools/make_open_rooms.py`，遺跡、小物件、物品圖示與獎盃由 `tools/make_open_temple.py` 產生（說明在各檔案開頭）。四款卡背與角色卡星空背景由 `tools/make_pixel_scenes.py` 產生。
 
 `tools/make_pixel_fish.py` 畫出釣魚畫面與魚缸裡的魚（`assets/fish/<物品id>.png`，36×18，頭朝右），自己畫魚時用同樣的比例、頭朝右即可。
 
-`tools/make_pixel_rooms.py` 畫出賭場大廳、拉霸機／21 點牌桌（看不清臉的荷官）／骰子桌／轉盤四個遊戲畫面、成就小屋的兩座空書架，以及獎盃、撲克花色和所有道具的圖示（`assets/rooms/`、`assets/items/`）。換成自己的房間圖時，記得照圖上的位置改 `js/data/rooms.js`。
-
-`make_pixel_scenes.py` 執行完會印出許願牌的掛點座標，這組座標已經放進 `js/systems/treeLayout.js`；之後換了自己的樹，要依自己的枝條位置改這組座標。
 這些是暫用的：換成自己的圖時，覆蓋同名檔案或在清單改路徑即可。**換過之後就不要再執行那支程式**，否則會被蓋回去。
 
 ### 許願樹畫面
@@ -188,7 +181,6 @@ assets/scenes/    全螢幕畫面背景    assets/fx/        召喚特效
 > **目前網站用的就是 [LPC Revised](https://github.com/ElizaWy/LPC)**（OGA-BY 3.0，要標示作者；名單在 `assets/lpc/CREDITS.md`）。
 > 角色、頭像、撲克牌小物用的是 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0），裡面還有食物、卷軸、寶箱、怪物、西部場景可以用。
 > 要加東西先從這兩包找，風格才會一致：LPC 也有春秋冬三季的草地與樹、更多房子、家具、衣服和髮型。
-
 
 | 來源 | 授權 | 說明 |
 |---|---|---|

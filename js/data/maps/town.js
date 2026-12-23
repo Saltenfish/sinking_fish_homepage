@@ -12,8 +12,8 @@ rect(0, 0, W - 1, H - 1, '#'); rect(1, 1, W - 2, H - 2, '.');   // 外圍樹牆
 // 中間是一座墊高的石台（P），召喚台在上面，正面是一道石牆、中間有台階；
 // 四周是倒塌散落在草地上的石塊與碎石（m）和幾段斷牆（R）。
 // P：石台頂面（可以走）　m：散落的石塊（可以走）　R：斷牆（擋路）　.：草地
-// 石台南邊露出來的那一格是石台的正面（擋路），只有 TEMPLE_STAIRS 那兩格是台階可以走上去。
-// 這張表從地圖 (9, 1) 開始，一列是一行。tools/make_pixel_temple.py 會讀同一張表畫佈景圖 decor.temple，
+// 石台南邊露出來的那一格是石台的正面（擋路），只有 TEMPLE_STAIRS 那幾格是台階可以走上去。
+// 這張表從地圖 (9, 1) 開始，一列是一行。tools/make_open_temple.py 會讀同一張表畫佈景圖 decor.temple，
 // 所以只要改這裡、再重跑那支程式，碰撞和畫面就會一致。
 export const RUINS_ORIGIN = [9, 1];
 export const RUINS = [
@@ -33,7 +33,7 @@ export const RUINS = [
   // RUINS-END
 ];
 RUINS.forEach((row, dy) => [...row].forEach((c, dx) => { if (c !== '.') g[RUINS_ORIGIN[1] + dy][RUINS_ORIGIN[0] + dx] = c; }));
-export const TEMPLE_STAIRS = [19, 20];
+export const TEMPLE_STAIRS = [18, 19, 20, 21];   // 四格寬
 for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {   // 石台正面：P 正下方不是 P 的那一格
   if (g[y - 1][x] === 'P' && g[y][x] !== 'P') g[y][x] = TEMPLE_STAIRS.includes(x) ? 'S' : 'F';
 }
@@ -73,7 +73,7 @@ const SCENERY_ART = {
 };
 const WALKABLE = new Set(['rose1', 'rose2', 'rose3', 'rose4', 'fern']);
 const SCENERY = [
-  ['tree1', 2, 12], ['tree2', 4, 15], ['tree1', 14, 15], ['tree1', 28, 22], ['tree2', 26, 27], ['tree1', 16, 27], ['pine', 1, 16],
+  ['tree1', 2, 12], ['tree2', 4, 15], ['tree1', 14, 15], ['tree1', 27, 23], ['tree2', 26, 27], ['tree1', 16, 27], ['pine', 1, 16],
   ['tree1', 41, 17], ['tree2', 47, 17], ['tree1', 46, 13], ['pine', 38, 10], ['pine', 47, 9], ['tree1', 47, 25], ['tree2', 46, 28], ['tree1', 1, 5],
   ['stump', 24, 19], ['rock1', 29, 25], ['rock2', 39, 12], ['rock3', 29, 13], ['rock2', 39, 27], ['rock3', 40, 22], ['rock1', 46, 22], ['rock3', 8, 16], ['rock2', 24, 13],
   ['rose1', 3, 9], ['rose2', 4, 9], ['rose1', 7, 9], ['rose3', 8, 9], ['rose4', 24, 23], ['rose2', 17, 21], ['rose3', 23, 20], ['rose1', 36, 7], ['rose4', 41, 7], ['rose2', 45, 7], ['rose3', 47, 7],
@@ -158,9 +158,9 @@ export const town = {
 
     { id: 'market', type: 'market', x: 36, y: 5, w: 5, h: 2, solid: true },   // 房子的圖比佔地高（types.js 的 ART）
     { id: 'casino', type: 'casino', x: 42, y: 5, w: 6, h: 2, solid: true },
-    { id: 'tank', type: 'tank', x: 9, y: 7, w: 2, h: 1, solid: true },
+    { id: 'tank', type: 'tank', x: 9, y: 7, w: 3, h: 1, solid: true },
 
-    // 石燈籠：沿著路擺，和遺跡保持一點距離
+    // 路燈：沿著路擺，和遺跡保持一點距離
     { id: 'lantern1', type: 'lantern', x: 12, y: 16, solid: true },
     { id: 'lantern2', type: 'lantern', x: 27, y: 16, solid: true },
     { id: 'lantern3', type: 'lantern', x: 11, y: 27, solid: true },

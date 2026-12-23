@@ -741,21 +741,9 @@ def main():
     out = {}
     for name in BACKS:
         out[f'card.back.{name}'] = save(card_back(name), 'cards', f'back-{name}.png')
-    tree, anchors = wish_tree_big()
-    out['tree.bg'] = save(tree, 'scenes', 'wish-tree.png')
-    scenes = {
-        'market': scene_market(), 'casino': scene_casino(), 'hut': scene_hut(), 'offerings': scene_offerings(),
-        'ring': scene_ring(), 'card': scene_card(), 'tree': scene_tree(), 'bag': scene_bag(),
-        'map': scene_parchment(81), 'list': scene_parchment(82), 'menu': scene_parchment(83), 'fishchat': scene_fishchat(),
-    }
-    for k, im in scenes.items():
-        out[f'scene.{k}'] = save(im, 'scenes', f'{k}.png')
+    out['scene.card'] = save(scene_card(), 'scenes', 'card.png')      # 其他畫面背景與許願樹已改由 make_lpc_scenes.py、make_wish_tree.py、make_open_*.py 產生
     for key, path in out.items():
         print(f'{key:20s} {os.path.relpath(path, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))}')
-    print('\n許願牌掛點（貼到 js/systems/treeLayout.js 的 ANCHORS）：')
-    for a in anchors:
-        print(f"  {{ x: {a['x']}, y: {a['y']}, len: {a['len']} }},")
-    return anchors
 
 
 if __name__ == '__main__':

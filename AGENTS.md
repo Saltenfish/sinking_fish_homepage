@@ -55,27 +55,27 @@
   - `tools/make_lpc_map.py` 讀 `town.js` 組出整張地面圖 `decor.ground`（含地圖外 `pad` 格的樹林）、`decor.canopy`（蓋在人物上的樹冠）與所有物件；`tools/make_lpc_scenes.py` 組出各畫面的背景。**改了地圖格子或 PATHS 就要重跑**（需要先 clone LPC，用 `LPC_DIR` 指過去）。
   - 水岸是「四個角」拼接：水格四個角都是水才會畫成整格水，所以岸邊那半格畫在水格內側，走得到的地方不會被水蓋到。溪流往外凸的地方至少要 2 格長。
   - **角色是平面的 Q 版像素小人**（使用者指定，不要用有立體光影的人物），來自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。外觀清單在 `js/data/skins.js`，玩家可在選單「換角色」；圖由 `tools/make_wish_tree.py` 的 `SKINS` 產生（`SUPERPOWERS_DIR` 指到 clone）。
-  - `tools/make_wish_tree.py` 還畫許願樹（地圖上一棵、許願畫面一棵，樹葉一片一片疊亮）與祭壇上公轉的小卡 `ui.minicards`；`tools/make_open_rooms.py` 畫賭場、成就小屋的房間圖。**這兩支取代 `make_pixel_rooms.py`、`make_pixel_scenes.py` 裡的同名圖，不要再跑舊的，會蓋掉新圖**（舊程式只留給獎盃、物品圖示、卡背參考）。
+  - `tools/make_wish_tree.py` 還畫許願樹（地圖上一棵、許願畫面一棵，樹葉一片一片疊亮）與祭壇上公轉的小卡 `ui.minicards`；`tools/make_open_rooms.py` 畫賭場、成就小屋的房間圖。`tools/make_open_temple.py` 畫遺跡、祭壇、地圖上的小物件（輸出到 `assets/open/`）、物品圖示與獎盃。
   - 點綴用的樹、岩石、花叢寫在 `town.js` 的 `SCENERY` 表；房子黃昏後換成 `ent.*.night`（窗戶亮燈）。
 - 介面圖示是 `assets/ui/` 的 16×16 像素圖，由 `tools/make_pixel_ui.py` 用字元畫產生；CSS 以相對路徑 `../assets/ui/名稱.png` 引用。
   時段圖示看 `.hud-clock[data-phase]`，骰子看 `.die[data-v]`，拉霸看 `.reel[data-v]`（對應 `data/casino.js` 的 id）。
 - **手機直式／橫式**：`ui.js` 依目前畫面大小在 `<html>` 加上 `vp-portrait`／`vp-landscape`、`vp-narrow`（寬 ≤ 560，直拿）、`vp-short`（高 ≤ 520，橫拿），並設定 `--app-h`；手機自動旋轉、網址列縮放時會重新判斷，並送出 `view:resize`。
-  - 手機版面的規則都寫在 `css/ui.css` 最後兩段（直拿、橫拿）：橫拿時標題列變薄、地圖／許願樹／角色卡改成左右兩欄；直拿時狀態列排成一行（很窄時只留圖示）。
+  - 手機版面的規則都寫在 `css/ui.css` 最後兩段（直拿、橫拿）：橫拿時標題列變薄、地圖／角色卡改成左右兩欄；直拿時狀態列排成一行（很窄時只留圖示）。
   - 互動提示：電腦版顯示「F　進入小屋」，手機只顯示「進入小屋」（提示本身可以點）。
 - **比例與畫法（地圖上所有東西都要遵守）**：1 格 = 32 像素，所有圖都是 1 倍像素密度（不要把 32px 的小圖放大成兩格）。
-  - 參考大小：人物 1×1 格、石燈籠 1×2、告示牌 2×1.5、草叢 1.5×1.25、樹 3×4、小屋 4.5×6、商店 5×5、賭場 6.5×6、許願樹 6×6。
+  - 參考大小：人物約 1×1.4 格（行走圖每格 48×56，人物 32×46，腳底在 y=52）、路燈 1×3、告示牌 2×1.5、草叢 1.5×1.25、魚缸 3.5×2.75（六格動畫）、樹 3×4、小屋 4.5×6、商店 5×5、賭場 6.5×6、許願樹 6×6。
   - 圖比佔地大時的範圍寫在 `js/world/types.js` 的 `ART`（圖的底部對齊佔地那一格的底部）；地圖資料裡寫了 `art` 的以地圖為準。
-  - 角色行走圖每格 48×48（人物 32×32），四列依序 上、左、下、右，每列 4 格；renderer 依 frameW/frameH 照比例畫、腳底對齊。
+  - 角色行走圖每格 48×56，四列依序 上、左、下、右，每列 4 格。Pixel-boy 的原圖只畫到腰，腿和鞋子是 `make_wish_tree.py` 的 `with_legs()` 補的，新增角色要在 `LEGS` 填褲子和鞋子的顏色。
   - 斜俯視：光從左上來，頂面亮、正面暗；站著的東西有一圈深色外框；影子是深綠色、落在腳下偏右下。
   - 小路：`js/data/maps/town.js` 的 `PATHS` 是折線點，`dirt` 是西邊斷續的泥土路、`stone` 是東邊連續的石頭小徑，畫在 `decor.ground` 裡。改了要重跑 `tools/make_lpc_map.py`。
   - 地圖 50×30 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
   - 水面的流光是 `tile.water`／`tile.pond`（半透明動畫），renderer 只疊在四周都是水的格子上。
 - **召喚神殿遺跡（地圖上抽卡的地方）**：斜俯視（3/4 視角）的 2D 畫法，看得到東西的頂面和正面。中間是一座墊高的石台（正面石牆＋台階），召喚台在上面；四周是倒塌散落在草地上的石塊與碎石、幾段斷牆、四根柱子。
   - 石台（`P`）、散落的石塊（`m`）、斷牆（`R`）寫在 `js/data/maps/town.js` 的 `RUINS` 表（`RUINS-BEGIN`～`RUINS-END`）。石台南邊露出的那一格自動變成石牆（`F`，擋路），`TEMPLE_STAIRS` 那兩格是台階（`S`）。
-  - 外觀是一整張佈景圖 `decor.temple`，由 `tools/make_pixel_temple.py` 讀同一張表畫出來；**改了表要重跑那支程式**。
-tools/make_pixel_town.py    產生小鎮的斜俯視素材：玩家行走圖、石燈籠、告示牌、草叢、挖掘點、釣點牌、供奉石、池邊石、螢火蟲、魚缸、農田、商店、賭場、樹牆、水、橋、蘆葦（make_pixel_assets.py 跑完會自動呼叫）
+  - 外觀是一整張佈景圖 `decor.temple`，由 `tools/make_open_temple.py` 讀同一張表，用 LPC 的石磚、石牆、台階、石板組成；**改了表要重跑那支程式**。
 tools/make_lpc_map.py       用 LPC Revised 組出地面、樹林、水岸、房子、花草（要先 clone LPC，LPC_DIR 指過去）
 tools/make_wish_tree.py     許願樹、祭壇小卡、角色外觀
+tools/make_open_temple.py   遺跡、祭壇、柱子、告示牌、路燈、菜圃、木橋、魚缸、物品圖示、獎盃、卡環背景、籌碼
 tools/make_open_rooms.py    賭場、成就小屋的房間圖、許願樹畫面的背景
 tools/make_lpc_scenes.py    用 LPC Revised 組出各畫面背景，並畫出介面的木框、按鈕、格子
   - 畫法規則（新畫的物件請照做）：光從左上來；頂面亮、正面暗；外面一圈深色外框；影子是深綠色、落在正下方和右邊。
@@ -93,6 +93,7 @@ tools/make_lpc_scenes.py    用 LPC Revised 組出各畫面背景，並畫出介
 
 全螢幕畫面用 `ui.panel({ title, icon, body, scene, board, tabs, extra })`，背景是 `scene.<名稱>` 整張場景圖，**不要用半透明灰底**。
 - `board: true`：內容放在場景裡的一塊木框告示板（背包、商店、地圖、目錄、選單、供奉、魚魚、魚缸）。`tabs` 是黏在內容上緣的分頁，`extra` 放標題列右邊的金幣。
+- 許願樹：沒有框，樹佔滿畫面、枝葉伸到畫面外。橫的 `tree.wide` 與直的 `tree.tall`（手機直拿）各有自己的掛點，都在 `systems/treeLayout.js` 的 `TREE_LAYOUTS`；點許願牌會「拿到眼前」（`.held`）。
 - 沒有 `board`：內容直接擺在場景上（卡環、許願樹、角色卡、釣魚、房間）。
 - 釣魚與魚缸的畫布用低解析度畫、CSS 放大，新畫的東西座標取整數，像素大小才會一致。
 - 通知：地圖上出現在上方；木框畫面開著時出現在下方，不蓋住標題與分頁。
@@ -103,6 +104,8 @@ tools/make_lpc_scenes.py    用 LPC Revised 組出各畫面背景，並畫出介
 
 - 手機上的互動有三條路，三條都要保持可用：右下角「互動」鍵、畫面下方的互動提示（本身是按鈕）、直接點地圖上的物件（會自己走過去並互動）。
 - 點擊物件有容許誤差（`CONFIG.TAP_SLOP`），手機畫面會自動放大到 1.5 倍（`VIEW_SMALL_*`）。不要把物件做到必須精準點中一格。
+- **搖桿是浮動的**：左下整塊 `.stick-zone` 都是搖桿區，手指按在哪裡搖桿就移到那裡；互動鍵周圍有 `.act-zone` 擋住誤觸。這兩區不會變成「點地圖走路」。
+- 「點地圖走路」在**放開手指**時才判斷（`engine/input.js` 的 `isTap()`）：滑動超過 14px、按超過 0.4 秒、正在推搖桿或剛放開搖桿都不算；開始推搖桿會取消還沒走完的路徑（`input:stick`）。
 - 觸控按鈕用 `pointerdown` 觸發，不要只靠 `click`：另一隻手指按著搖桿時，瀏覽器不一定送出 click。
 - `ui.js` 會在視窗剛打開的 350 毫秒內吞掉觸控產生的 click（避免同一次觸碰誤觸剛出現的視窗）。寫自動化測試時，開視窗後要等超過這個時間再點。
 
@@ -161,12 +164,10 @@ js/ui/
   *View.js              各個畫面，一個檔一個畫面
 tests/                  node --test。helpers.js 的 makeGame() 可組出一套不需瀏覽器的系統
 docs/ASSETS.md          素材規格、免費素材來源、提供素材的方式
-tools/make_pixel_assets.py  產生暫用的地圖像素圖（Python + Pillow），輸出到 assets/
-tools/make_pixel_scenes.py  產生暫用的卡背、許願樹大圖、畫面背景
+tools/make_pixel_assets.py  共用的畫圖小函式（只給下面三支 make_pixel_* 用）
+tools/make_pixel_scenes.py  四款卡背、角色卡畫面的星空背景
 tools/make_pixel_ui.py      產生介面用的 16×16 像素圖示（HUD、金幣、時段、骰子、拉霸）
-tools/make_pixel_rooms.py   產生「走進去的房間」：賭場大廳與四個遊戲畫面、成就小屋書架、獎盃、撲克花色、所有道具圖示
 tools/make_pixel_fish.py    產生釣魚畫面與魚缸裡的魚（36×18，assets/fish/），畫面上用整數倍放大、關掉平滑
-tools/make_pixel_temple.py  產生召喚神殿遺跡：佈景圖（decor.temple，讀 town.js 的 RUINS 表）、白色大理石柱、斷柱、中央召喚台
 ```
 
 ### `game` 物件
@@ -296,7 +297,7 @@ export function fooView(game) {
 背包、農田（含肥料）、釣魚場景（含魚餌）、捕蟲、供奉石、商店、小賭場、魚缸、成就小屋、傳送地圖、
 依現實時間的時段與天色、存檔匯出匯入、魚魚（含與 prompt_list 的連動讀取）、素材接入管線。
 
-暫用美術（固定種子，可重現）：圖塊、成就小屋外觀、所有地圖物件由 `tools/make_pixel_assets.py` 產生；卡背四款、許願樹大圖與許願牌、所有全螢幕畫面背景由 `tools/make_pixel_scenes.py` 產生。
+美術：地圖、樹、房子、畫面背景用 LPC Revised，角色與賭場小物用 Superpowers Asset Packs，其餘由 `tools/` 的程式照同一種畫法補畫（六階色、左上受光、深色外框），來源名單在 `assets/CREDITS.md`。
 
 注意：把素材網址放進 CSS 變數時一定要用 `ui/icon.js` 的 `cssUrl()` 轉成絕對網址，否則會以 css 檔的位置解析而 404。
 

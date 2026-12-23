@@ -17,10 +17,17 @@ export function stickToAxis(sx, sy, sneak) {
   return { x: sx / len, y: sy / len, mag: len < STICK_RUN ? sneak : 1 };
 }
 
+/* 純函式：這次觸碰算不算「點地圖」。手指停太久、滑動過、或正在推搖桿，都不算；滑鼠一律算 */
+export function isTap({ type, moved = 0, ms = 0, stickHeld = false, sinceStick = Infinity }) {
+  if (type === 'mouse') return true;
+  return !stickHeld && sinceStick > 250 && moved < 14 && ms < 400;
+}
+
 export function createInput({ target = window, canvas, ui, bus, camera, sneak = 0.4 }) {
   const held = new Set();
   let shift = false;
   const stick = { x: 0, y: 0 };
+  let press = null, stickHeld = false, stickAt = -1e9;     // press：正在按地圖的那隻手指；stickHeld：搖桿被按住
   const typing = (e) => { const t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
 
   target.addEventListener('keydown', (e) => {
@@ -43,10 +50,21 @@ export function createInput({ target = window, canvas, ui, bus, camera, sneak = 
 
   canvas?.addEventListener('pointerdown', (e) => {
     if (ui.isBlocking() || e.button > 0) return;
+    if (e.pointerType === 'mouse' || !e.pointerType) { tapAt(e); return; }
+    press = press ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };   // 第二隻手指也按下來：兩隻都不算
+  });
+  /* 觸控：放開手指時才決定要不要走過去，這樣滑動、按住、推搖桿時誤碰地圖都不會讓人物亂跑 */
+  canvas?.addEventListener('pointerup', (e) => {
+    const p = press; press = null;
+    if (!p || p.id !== e.pointerId || ui.isBlocking()) return;
+    if (isTap({ type: e.pointerType, moved: Math.hypot(e.clientX - p.x, e.clientY - p.y), ms: performance.now() - p.t, stickHeld, sinceStick: performance.now() - stickAt })) tapAt(e);
+  });
+  canvas?.addEventListener('pointercancel', () => { press = null; });
+  function tapAt(e) {
     const r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) return;
     bus.emit('input:tap', { x: (e.clientX - r.left) * (camera.viewW / r.width), y: (e.clientY - r.top) * (camera.viewH / r.height) });
-  });
+  }
 
   return {
     axis() {
@@ -58,6 +76,8 @@ export function createInput({ target = window, canvas, ui, bus, camera, sneak = 
     },
     /* 觸控搖桿回報目前的推動量（各軸 -1 ~ 1） */
     setStick(x, y) { stick.x = Number.isFinite(x) ? x : 0; stick.y = Number.isFinite(y) ? y : 0; },
+    /* 搖桿有沒有被按住：按住時（與剛放開的一瞬間）碰到地圖不算點擊 */
+    setStickHeld(on) { stickHeld = on === true; stickAt = performance.now(); if (stickHeld) { press = null; bus.emit('input:stick', {}); } },
     clear: release,
   };
 }
