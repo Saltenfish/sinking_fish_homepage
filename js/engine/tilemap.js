@@ -13,6 +13,7 @@ export function createTilemap(map) {
   const decor = (Array.isArray(map.decor) ? map.decor : []).filter((d) => d && typeof d.sprite === 'string' && [d.x, d.y, d.w, d.h].every(Number.isFinite) && d.w > 0 && d.h > 0);
   const api = {
     id: map.id, w, h, legend: map.legend, decor,
+    pad: Number.isFinite(map.pad) && map.pad > 0 ? map.pad : 0,   // 地圖外多畫幾格（鏡頭可以看出去）
     inside,
     char(tx, ty) { return inside(tx, ty) ? map.rows[ty][tx] : null; },
     tile(tx, ty) { return inside(tx, ty) ? map.legend[map.rows[ty][tx]] : null; },

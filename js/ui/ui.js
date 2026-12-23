@@ -89,10 +89,12 @@ export function createUI({ root, bus, assets = null, animMs = 220 }) {
       prompt.hidden = false;
     },
 
-    toast(text) {
-      const el = h('div', { class: 'toast', text });
+    /* icon（可省略）：素材鍵，例如 'item.bait'、'ui.coin' */
+    toast(text, icon = '') {
+      const src = icon ? assets?.url(icon) : null;
+      const el = h('div', { class: 'toast' }, src ? h('img', { class: 'icon', src, alt: '' }) : null, h('span', { text }));
       toasts.append(el);
-      while (toasts.children.length > 4) toasts.firstChild.remove();
+      while (toasts.children.length > 3) toasts.firstChild.remove();
       setTimeout(() => el.remove(), 2600);
     },
 
@@ -105,7 +107,7 @@ export function createUI({ root, bus, assets = null, animMs = 220 }) {
         const text = h('div', { class: 'dialog-text', text: list[0] });
         const next = () => { i += 1; if (i >= list.length) closeIt(); else text.textContent = list[i]; };
         const el = h('div', { class: 'dialog', onclick: next },
-          name ? h('div', { class: 'dialog-name', text: name }) : null, text, h('div', { class: 'dialog-hint', text: '▼' }));
+          name ? h('div', { class: 'dialog-name', text: name }) : null, text, h('div', { class: 'dialog-hint next', text: '▼' }));
         const closeIt = open({
           el, onClose: resolve,
           onKey: (e) => { if (['KeyF', 'Space', 'Enter'].includes(e.code)) { if (!e.repeat) next(); return true; } return false; },
@@ -120,7 +122,7 @@ export function createUI({ root, bus, assets = null, animMs = 220 }) {
         const pickIt = (i) => { result = i; closeIt(); };
         const el = h('div', { class: 'dialog choose' },
           h('div', { class: 'dialog-name', text: title }),
-          options.map((o, i) => h('button', { class: 'btn choice', type: 'button', text: `${i + 1}. ${o}`, onclick: (e) => { e.stopPropagation(); pickIt(i); } })),
+          options.map((o, i) => h('button', { class: 'btn choice', type: 'button', text: `${i + 1}. ${o}`, dataset: { n: i + 1 }, onclick: (e) => { e.stopPropagation(); pickIt(i); } })),
           h('div', { class: 'dialog-hint' }, h('span', { class: 'kbd', text: '數字鍵選擇・Esc 取消' }), h('span', { class: 'tap', text: '點選一個選項' })));
         const closeIt = open({
           el, onClose: () => resolve(result),
@@ -135,14 +137,19 @@ export function createUI({ root, bus, assets = null, animMs = 220 }) {
 
     /* 全螢幕畫面。回傳 {close, closed}，closed 是畫面關掉時完成的 Promise。
        scene：畫面名稱，會加上 class「scene-名稱」，並套用素材 scene.<名稱> 當背景（有的話）
-       cls：  內容寬度 wide / xl / full（full = 內容也填滿，給釣魚、魚缸這類整面動畫用） */
-    panel({ title, body, onKey, onClose, cls = '', scene = '' }) {
+       cls：  內容寬度 wide / xl / full（full = 內容也填滿，給釣魚這類整面動畫用）
+       board：true = 內容放在木框的告示板裡（背包、商店、目錄…）；false = 內容直接擺在場景上（卡環、許願樹、釣魚…）
+       tabs： 分頁按鈕列；extra：標題列右邊的東西（例如金幣）；icon：標題旁的圖示（assets/ui/<icon>.png） */
+    panel({ title, body, onKey, onClose, cls = '', scene = '', board = false, tabs = null, extra = null, icon = '' }) {
       let closeIt = () => {};
       const closed = new Promise((resolve) => {
-        const el = h('div', { class: `panel ${cls}${scene ? ` scene-${scene}` : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-          h('div', { class: 'panel-head' }, h('b', { text: title }),
-            h('button', { class: 'btn', type: 'button', text: '✕ 離開', 'aria-label': '關閉', onclick: () => closeIt() })),
-          h('div', { class: 'panel-body' }, body));
+        const parts = [
+          h('div', { class: 'panel-head' }, h('b', { class: icon ? `with-ico ico-${icon}` : '', text: title }), h('div', { class: 'head-extra' }, extra),
+            h('button', { class: 'btn close', type: 'button', text: '✕', title: '離開（Esc）', 'aria-label': '關閉', onclick: () => closeIt() })),
+          tabs ? h('div', { class: 'tabs' }, tabs) : null,
+          h('div', { class: 'panel-body' }, body)];
+        const el = h('div', { class: `panel ${cls}${scene ? ` scene-${scene}` : ''}${board ? ' boarded' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+          board ? h('div', { class: 'board' }, parts) : parts);
         const bg = scene ? assets?.url(`scene.${scene}`) : null;
         if (bg) { el.style.backgroundImage = `url("${bg}")`; el.classList.add('has-bg'); }
         closeIt = open({ el, onKey, animated: true, onClose: () => { try { onClose?.(); } finally { resolve(); } } });

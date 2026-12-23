@@ -25,16 +25,26 @@ export function register(name, factory) {
 }
 
 /* 依地圖資料建立物件；資料有問題時回傳 null 並印出原因 */
-/* 可以互動的小型地面物件，圖畫成兩倍大（2×2 格），底部對齊原本那一格；佔地與碰撞仍是 1 格 */
-const BIG = new Set(['board', 'bush', 'dig', 'lantern', 'fishspot', 'pond', 'offering', 'bugspot']);
-export const BIG_ART = Object.freeze({ x: -0.5, y: -1, w: 2, h: 2 });
+/* 各類物件的圖比佔地大時，圖的範圍（相對於物件左上角，單位是格）。
+   所有圖都是 1 倍像素密度（1 格 = 32px），比例一致：人物 1×1.5 格、石燈籠 1×2、告示牌 2×1.5、草叢 1.5×1.25…
+   圖的底部對齊佔地那一格的底部（tools/make_pixel_town.py 畫圖時也照這個對齊）。地圖資料裡寫了 art 的以地圖為準 */
+export const ART = Object.freeze({
+  lantern: { x: 0, y: -1, w: 1, h: 2 },
+  board: { x: -0.5, y: -0.5, w: 2, h: 1.5 },
+  bush: { x: -0.25, y: -0.25, w: 1.5, h: 1.25 },
+  fishspot: { x: 0, y: -0.5, w: 1, h: 1.5 },
+  offering: { x: 0, y: -0.5, w: 1, h: 1.5 },
+  pond: { x: -0.25, y: 0, w: 1.5, h: 1 },
+  market: { x: 0, y: -3, w: 5, h: 5 },
+  casino: { x: -0.25, y: -4.25, w: 6.5, h: 6.25 },
+});
 
 export function createEntity(def, game) {
   const factory = types.get(def?.type);
   if (!factory) { console.warn(`[world] 未知的物件類型，已略過：`, def); return null; }
   if (typeof def.id !== 'string' || !Number.isFinite(def.x) || !Number.isFinite(def.y)) { console.warn('[world] 物件缺少 id / x / y，已略過：', def); return null; }
   let art = def.art && [def.art.x, def.art.y, def.art.w, def.art.h].every(Number.isFinite) && def.art.w > 0 && def.art.h > 0 ? { ...def.art } : null;
-  if (!art && BIG.has(def.type) && !(def.w > 1) && !(def.h > 1)) art = { ...BIG_ART };
+  if (!art && ART[def.type]) art = { ...ART[def.type] };
   const base = {
     id: def.id, type: def.type, x: def.x, y: def.y, w: def.w || 1, h: def.h || 1, solid: def.solid === true, art,
     prompt: () => null, interact: () => {}, color: () => '#888', label: () => '',
@@ -50,6 +60,12 @@ function forage(game, key, cdMs, tableName) {
   const id = rollLoot(game.reg.lootTables[tableName], { rng: game.rng, phase: game.clock.phase() });
   if (!id) return 'nothing';
   return game.inv.add(id, 1) > 0 ? id : 'nothing';
+}
+
+/* 房子：黃昏之後窗戶亮燈（換成 .night 的圖；沒有那張圖就用白天的） */
+function lampLit(game, key) {
+  const dark = ['dusk', 'night'].includes(game.clock.phase()) && game.assets?.has(`${key}.night`);
+  return dark ? `${key}.night` : key;
 }
 
 /* ---------- 公告欄 ---------- */
@@ -259,6 +275,7 @@ register('lantern', (def, game) => {
 /* ---------- 成就小屋 ---------- */
 register('hut', (def, game) => ({
   color: () => '#d7a86e', label: () => '成就小屋',
+  sprite: () => lampLit(game, 'ent.hut'), glow: () => 2.2,
   prompt: () => '進入小屋',
   interact: () => game.ui.show('hut'),
 }));
@@ -308,6 +325,7 @@ register('bugspot', (def, game) => {
 /* ---------- 商店 ---------- */
 register('market', (def, game) => ({
   color: () => '#e0a458', label: () => '商店',
+  sprite: () => lampLit(game, 'ent.market'), glow: () => 2.5,
   prompt: () => '逛商店',
   interact: () => game.ui.show('market'),
 }));
@@ -315,7 +333,7 @@ register('market', (def, game) => ({
 /* ---------- 小賭場 ---------- */
 register('casino', (def, game) => ({
   color: () => '#c0392b', label: () => '賭場',
-  glow: () => 2.5,
+  sprite: () => lampLit(game, 'ent.casino'), glow: () => 3.5,
   prompt: () => (game.casino ? '進小賭場' : null),
   interact: () => game.ui.show('casino'),
 }));

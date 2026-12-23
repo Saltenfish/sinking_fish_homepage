@@ -3,11 +3,12 @@
 export function createCamera(viewW, viewH) {
   const cam = {
     x: 0, y: 0, viewW, viewH,
-    follow(px, py, mapW, mapH) {
+    /* pad：地圖外多畫了幾像素的景（樹林），鏡頭可以看到那裡 */
+    follow(px, py, mapW, mapH, pad = 0) {
       const vw = cam.viewW, vh = cam.viewH;
-      cam.x = mapW <= vw ? (mapW - vw) / 2 : Math.max(0, Math.min(mapW - vw, px - vw / 2));
-      cam.y = mapH <= vh ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, py - vh / 2));
-      cam.x = Math.round(cam.x); cam.y = Math.round(cam.y);
+      cam.x = mapW + pad * 2 <= vw ? (mapW - vw) / 2 : Math.max(-pad, Math.min(mapW + pad - vw, px - vw / 2));
+      cam.y = mapH + pad * 2 <= vh ? (mapH - vh) / 2 : Math.max(-pad, Math.min(mapH + pad - vh, py - vh / 2));
+      cam.x = Math.round(cam.x) + 0; cam.y = Math.round(cam.y) + 0;   // + 0：把 -0 變成 0
     },
   };
   return cam;

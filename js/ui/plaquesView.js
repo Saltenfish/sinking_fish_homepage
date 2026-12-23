@@ -60,7 +60,7 @@ export function plaquesView(game) {
 
   function showSite(s) {
     const url = safeUrl(s.url);
-    detail.replaceChildren(h('b', { text: s.name }), h('p', { text: s.desc || '' }), url ? extLink(url, '前往這個網站 ↗', 'btn link') : null);
+    detail.replaceChildren(h('b', { text: s.name }), h('p', { text: s.desc || '' }), url ? extLink(url, '前往這個網站', 'btn go link') : null);
   }
   function showWish(i) {
     detail.replaceChildren(h('b', { text: '我的願望' }), h('p', { text: save.data.wishes[i] }),
@@ -82,6 +82,6 @@ export function plaquesView(game) {
   render();
 
   const body = h('div', { class: 'tree' }, h('div', { class: 'tree-scroll' }, stage), detail,
-    h('div', { class: 'row' }, input, h('button', { class: 'btn', type: 'button', text: '掛上去', onclick: add })));
+    h('div', { class: 'row' }, input, h('button', { class: 'btn go', type: 'button', text: '掛上去', onclick: add })));
   return ui.panel({ title: '許願樹', body, cls: 'xl', scene: 'tree' }).closed;
 }

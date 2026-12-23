@@ -5,13 +5,14 @@
    ・天色依現實時間連續變化；會發光的物件（點亮的石燈、螢火蟲、卡環）在夜色之上再畫一層光 */
 import { frameAt, variantAt } from '../core/assets.js';
 
-const ROW = { down: 0, left: 1, right: 2, up: 3 };   // 玩家行走圖的列順序
+const ROW = { up: 0, left: 1, down: 2, right: 3 };   // 玩家行走圖的列順序（LPC 的標準：上、左、下、右）
 const faceRow = (f) => (f.y > 0 ? ROW.down : f.y < 0 ? ROW.up : f.x < 0 ? ROW.left : ROW.right);
 
 export function createRenderer({ canvas, tile, assets }) {
   const ctx = canvas.getContext('2d');
-  let ground = null, groundFor = null;
-  let animatedTiles = [];   // 有動畫的圖塊（例如水），每幀重畫
+  const WATER = new Set(['water', 'pond', 'bridge']);
+  let ground = null, groundFor = null, groundPad = 0;
+  let flowing = [];         // 有動畫的水面，每幀疊在底圖上
 
   /* 畫一張素材到指定矩形；動畫素材自動取目前影格。row 用於多列的行走圖 */
   function sprite(key, time, dx, dy, dw, dh, row = 0, playing = true) {
@@ -23,29 +24,37 @@ export function createRenderer({ canvas, tile, assets }) {
     return true;
   }
 
+  /* 地面：圖塊 → 大型佈景，全部先畫成一張底圖。地圖四周多留 pad 格（樹林） */
   function buildGround(map) {
+    const pad = map.pad || 0;
     const c = document.createElement('canvas');
-    c.width = map.w * tile; c.height = map.h * tile;
+    c.width = (map.w + pad * 2) * tile; c.height = (map.h + pad * 2) * tile;
     const g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
-    animatedTiles = [];
+    g.translate(pad * tile, pad * tile);
+    flowing = [];
+    const full = (map.decor || []).find((d) => !d.over && d.w >= map.w && d.h >= map.h && assets?.image(d.sprite));   // 整張地面圖載入好了，就不用一格一格畫
     for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
       const t = map.tile(x, y);
-      const key = t.key ? `tile.${t.key}` : null;
-      const img = key ? assets?.image(key) : null;
-      if (img) {
-        const m = assets.meta(key);
-        if (m.variants) g.drawImage(img, variantAt(m, x, y) * m.frameW, 0, m.frameW, m.frameH, x * tile, y * tile, tile, tile);
-        else if (m.frames > 1) { animatedTiles.push({ x, y, key }); g.drawImage(img, 0, 0, m.frameW, m.frameH, x * tile, y * tile, tile, tile); }
-        else g.drawImage(img, x * tile, y * tile, tile, tile);
-      } else { g.fillStyle = t.color || '#000'; g.fillRect(x * tile, y * tile, tile, tile); }
+      if (isWater(map, x, y) && t.key !== 'bridge' && deepWater(map, x, y)) flowing.push({ x, y, key: `tile.${t.key}` });
+      if (full) continue;
+      const key = t.key ? `tile.${t.key}` : null, img = key ? assets?.image(key) : null, m = img ? assets.meta(key) : null;
+      if (img && !WATER.has(t.key)) g.drawImage(img, m.variants ? variantAt(m, x, y) * m.frameW : 0, 0, m.frameW || img.width, m.frameH || img.height, x * tile, y * tile, tile, tile);
+      else { g.fillStyle = t.color || '#000'; g.fillRect(x * tile, y * tile, tile, tile); }
     }
-    // 大型佈景（建築屋頂等）：直接畫進底圖，蓋在圖塊上面。沒有素材就不畫
     for (const d of map.decor || []) {
+      if (d.over) continue;
       const img = assets?.image(d.sprite);
       if (img) g.drawImage(img, d.x * tile, d.y * tile, d.w * tile, d.h * tile);
     }
-    ground = c; groundFor = map;
+    ground = c; groundFor = map; groundPad = pad * tile;
+  }
+
+  /* 水面的流動：只畫在四周都是水的格子（靠岸的格子有一半是岸，不要畫到岸上） */
+  const isWater = (map, x, y) => !map.inside(x, y) || WATER.has(map.tile(x, y).key);
+  function deepWater(map, x, y) {
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!isWater(map, x + i, y + j)) return false;
+    return true;
   }
 
   return {
@@ -58,10 +67,10 @@ export function createRenderer({ canvas, tile, assets }) {
       ctx.imageSmoothingEnabled = false;          // 畫布改變大小後這個設定會被重置，所以每幀設一次
       ctx.fillStyle = '#10141c';
       ctx.fillRect(0, 0, viewW, viewH);
-      ctx.drawImage(ground, -camera.x, -camera.y);
-      for (const a of animatedTiles) {
+      ctx.drawImage(ground, -camera.x - groundPad, -camera.y - groundPad);
+      for (const a of flowing) {
         const px = a.x * tile - camera.x, py = a.y * tile - camera.y;
-        if (px > -tile && py > -tile && px < viewW && py < viewH) sprite(a.key, time, px, py, tile, tile);
+        if (px > -tile && py > -tile && px < viewW && py < viewH) sprite(a.key, time + (a.x * 0.29) % 1, px, py, tile, tile);   // 每一欄的時間錯開，水流才不會整排一樣
       }
 
       ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -100,12 +109,21 @@ export function createRenderer({ canvas, tile, assets }) {
       function drawPlayer() {
         const r = player.half * tile;
         const cx = player.x * tile - camera.x, cy = player.y * tile - camera.y;
-        if (!sprite('player', time, Math.round(cx - tile / 2), Math.round(cy - tile * 0.7), tile, tile, faceRow(player.face), player.speed > 0)) {
+        // 行走圖照原本的比例畫（例如 32×48 → 1×1.5 格），腳底對齊人物站的位置
+        const m = assets?.image('player') ? assets.meta('player') : null;
+        const dw = m ? (m.frameW / 32) * tile : tile, dh = m ? (m.frameH / 32) * tile : tile;
+        const feet = cy + r;
+        if (!sprite('player', time, Math.round(cx - dw / 2), Math.round(feet - dh + tile * 0.2), dw, dh, faceRow(player.face), player.speed > 0)) {
           ctx.fillStyle = '#f6c453';
           ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
           ctx.fillStyle = '#3a2a10';                                  // 面向標記
           ctx.fillRect(cx + player.face.x * r * 0.6 - 2, cy + player.face.y * r * 0.6 - 2, 4, 4);
         }
+      }
+
+      for (const d of map.decor || []) {                      // 蓋在人物上面的佈景（南邊樹林的樹冠）
+        const img = d.over ? assets?.image(d.sprite) : null;
+        if (img) ctx.drawImage(img, Math.round(d.x * tile - camera.x), Math.round(d.y * tile - camera.y), d.w * tile, d.h * tile);
       }
 
       if (tint && tint.a > 0) {

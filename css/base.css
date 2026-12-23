@@ -1,46 +1,21 @@
-/* 骨架階段的最低限度樣式：只求看得清楚、能操作。正式美術之後再換。 */
+/* 場景與動畫：地圖畫布、卡環、許願樹、召喚特效、可以走進去的房間（賭場、成就小屋）。
+   共用的介面（畫面框、按鈕、格子、清單、對話框、狀態列）在 ui.css，載入順序在這個檔案之後。 */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:#10141c;color:#e8e6f0;font:14px/1.6 system-ui,"Noto Sans TC",sans-serif}
 [hidden]{display:none!important}
 #app{position:fixed;inset:0;overflow:hidden}
 #game{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none;background:#000}
-.btn{font:inherit;color:#e8e6f0;background:#2b3145;border:1px solid #4a5270;border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn:hover{background:#3a4260}.btn:focus-visible{outline:2px solid #f6c453;outline-offset:2px}
-.btn.big{padding:12px 28px;font-size:16px}.btn.on{background:#5a4fcf;border-color:#8f86ff}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input{flex:1;min-width:0}
-input,textarea{font:inherit;color:inherit;background:#161a26;border:1px solid #4a5270;border-radius:6px;padding:6px 8px;width:100%}
-.hud{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;gap:6px;z-index:5;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:calc(100% - 20px)}
 /* 鍵盤說明只給鍵盤裝置看，觸控說明只給觸控裝置看 */
 .tap{display:none}.touch-ui .tap{display:revert}.touch-ui .kbd{display:none}
-/* 小圖示與金幣 */
-.icon{width:20px;height:20px;image-rendering:pixelated;vertical-align:-4px;margin-right:6px}.coins{font-weight:700;color:#f6c453;font-variant-numeric:tabular-nums}
-.hud-clock{background:rgba(16,20,28,.75);border-radius:6px;padding:6px 10px;font-variant-numeric:tabular-nums}
-.prompt{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(16,20,28,.9);color:inherit;font:inherit;border:1px solid #f6c453;border-radius:8px;padding:8px 16px;z-index:7;cursor:pointer;white-space:nowrap}
-.toasts{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));max-width:60%;display:flex;flex-direction:column;gap:6px;z-index:30;pointer-events:none}
-.toast{background:rgba(16,20,28,.9);border-left:3px solid #f6c453;padding:6px 12px;border-radius:4px}
 .ui-layer{position:absolute;inset:0;z-index:10;pointer-events:none}
 .ui-layer>*{pointer-events:auto;position:absolute}
-.dialog{left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#1b2030;border:2px solid #6c7499;border-radius:10px;padding:14px 16px;cursor:pointer}
-.dialog.choose{cursor:default;display:flex;flex-direction:column;gap:6px}.dialog .choice{text-align:left}
-.dialog-name{font-weight:700;color:#f6c453;margin-bottom:4px}.dialog-text{white-space:pre-wrap;min-height:3.2em}
-.dialog-hint,.hint,.note{font-size:12px;opacity:.7}.dialog-hint{text-align:right}
-.warn{color:#ffb4a2}
 /* 全螢幕畫面：整個視窗都是這個場景，有切入與切出動畫 */
 .panel{inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#2a3152 0%,#161a2b 55%,#0c0f1a 100%);background-size:cover;background-position:center;
   animation:sceneIn var(--scene-ms,120ms) ease-out both}
-.panel.has-bg{image-rendering:pixelated}
 .panel.leaving{animation:sceneOut var(--scene-ms,120ms) ease-in both;pointer-events:none}
 @keyframes sceneIn{from{opacity:0}to{opacity:1}}
 @keyframes sceneOut{from{opacity:1}to{opacity:0}}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));background:rgba(12,15,26,.55);font-size:16px;flex:0 0 auto}
-.panel-body{flex:1 1 auto;min-height:0;overflow:auto;width:100%;max-width:640px;margin:0 auto;padding:16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
-.panel.wide .panel-body{max-width:980px}.panel.xl .panel-body{max-width:1360px}
 .panel.full .panel-body{max-width:none;padding:0;overflow:hidden;display:flex}
-h4{margin:12px 0 4px}.list{margin:0;padding-left:1.2em}.list a{color:#9fc6ff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-.cell{border:1px solid #4a5270;border-radius:6px;padding:8px 4px;text-align:center;min-height:44px}.cell.unknown{opacity:.35}
-.item{display:flex;flex-direction:column;padding:4px 0;border-bottom:1px dashed #3a4260}.item.locked{opacity:.5}
-.tags{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.tag{border:1px solid #4a5270;border-radius:10px;padding:0 8px;font-size:12px}
 .r-N{--rare:#8a93a8}.r-R{--rare:#5aa9e6}.r-SR{--rare:#b388ff}.r-SSR{--rare:#f6c453}
 /* 卡環 */
 .ring{text-align:center}.ring .row{justify-content:center}
@@ -52,12 +27,7 @@ h4{margin:12px 0 4px}.list{margin:0;padding-left:1.2em}.list a{color:#9fc6ff}
 .rcard.owned{box-shadow:0 0 14px 1px var(--rare,#8a93a8)}
 .rcard.face{background:#e8e6f0;color:#1b2030;font-size:13px;padding:4px;text-align:center}
 .ring-title{min-height:1.6em;font-weight:700}
-/* 單張卡 */
-.card{text-align:center}.card-face{border:2px solid var(--rare,#8a93a8);border-radius:10px;padding:12px;margin-bottom:8px;min-height:220px}
-.card-art{height:150px;display:flex;align-items:center;justify-content:center;background:#161a26;border-radius:6px;font-size:48px;overflow:hidden}
-.card-art img{max-width:100%;max-height:100%}.card-name{font-weight:700;font-size:16px;margin-top:6px}.card-rarity{color:var(--rare)}
 /* 許願牌 */
-.tree-scroll{overflow-x:auto;border-radius:8px;background:linear-gradient(#dff1ff,#f7fbff 60%,#e9f5e1)}
 .tree-stage{position:relative;aspect-ratio:900/540;width:100%;min-width:620px;container-type:inline-size}
 .tree-svg{position:absolute;inset:0;width:100%;height:100%}
 .tree-hang{position:absolute;inset:0}
@@ -71,54 +41,19 @@ h4{margin:12px 0 4px}.list{margin:0;padding-left:1.2em}.list a{color:#9fc6ff}
 .plaque.wish{font-weight:400}
 .plaque::before{content:'';position:absolute;top:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 1.5px #fff}  /* 穿繩的小孔 */
 .plaque{position:relative}
-.plaque:hover,.plaque:focus-visible{background:#fff;outline:2px solid var(--pc);outline-offset:2px}
-.tree-scroll{background:linear-gradient(#fbf7ee,#f6f1fb 70%,#eef6f0)!important;width:min(100%,max(620px,calc((100dvh - 250px) * 5 / 3)));margin:0 auto}  /* 框跟樹圖一樣寬，枝條從框的邊緣伸進來；桌機上整棵樹與下方說明同時放得進畫面 */
+.plaque:hover,.plaque:focus-visible{background:#fff;outline:2px solid var(--pc);outline-offset:2px}  /* 框跟樹圖一樣寬，枝條從框的邊緣伸進來；桌機上整棵樹與下方說明同時放得進畫面 */
 @keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
-.tree-detail{min-height:4.6em;margin:10px 0 4px;padding:8px 12px;border-left:3px solid #b9a5e8;background:#161a26;border-radius:0 6px 6px 0}.tree-detail p{margin:2px 0 6px}
-/* 成就小屋 */
-.bar{height:8px;background:#161a26;border-radius:4px;overflow:hidden;margin:4px 0 10px}.bar>div{height:100%;background:#f6c453}
-.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.stamp{display:flex;flex-direction:column;gap:2px;border:1px solid #4a5270;border-radius:8px;padding:8px 10px;background:#20263a}
-.stamp.locked{opacity:.5}.stamp-mark{width:30px;height:30px;border-radius:50%;border:2px solid #e06c75;color:#e06c75;display:flex;align-items:center;justify-content:center;font-weight:700}
-.stamp.locked .stamp-mark{border-color:#6c7499;color:#6c7499}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.stats>div{display:flex;justify-content:space-between;border-bottom:1px dashed #3a4260;padding:2px 0}
-/* 地圖 */
-.mapview{text-align:center}.minimap{width:min(100%,480px);image-rendering:pixelated;border:2px solid #4a5270;border-radius:6px}
-.places{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
-.btn:disabled{opacity:.45;cursor:default}
 /* 卡背花色（供奉石換到的） */
 .back-sakura .rcard:not(.face){background:repeating-linear-gradient(45deg,#f7a8c4,#f7a8c4 6px,#fbd3e1 6px,#fbd3e1 12px)}
 .back-tide .rcard:not(.face){background:repeating-linear-gradient(-45deg,#2f6f94,#2f6f94 6px,#58a7c9 6px,#58a7c9 12px)}
 .back-star .rcard:not(.face){background:radial-gradient(circle at 30% 25%,#fff7c2 0 3%,transparent 4%),radial-gradient(circle at 70% 60%,#fff7c2 0 2.5%,transparent 3.5%),radial-gradient(circle at 45% 80%,#fff7c2 0 2%,transparent 3%),#161a3a}
 /* 觸控操作 */
 .touch{position:absolute;inset:0;z-index:6;pointer-events:none}.touch.covered{display:none}
-.stick{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;
-  background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
-.stick-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
-.touch-act{position:absolute;right:calc(26px + env(safe-area-inset-right));bottom:calc(44px + env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;
-  font:inherit;font-weight:700;color:#1b2030;background:rgba(246,196,83,.85);border:2px solid #fff;pointer-events:auto;touch-action:manipulation}
-@media (pointer:coarse){.btn{padding:9px 14px}.prompt{bottom:calc(176px + env(safe-area-inset-bottom));padding:12px 20px;font-size:16px}}
-@media (max-width:700px){.toasts{top:calc(104px + env(safe-area-inset-top));max-width:80%}.tree-scroll::after{content:'← 左右滑動可以看整棵樹 →';display:block;position:sticky;left:0;text-align:center;font-size:12px;color:#5a5670;padding:2px 0 4px}}
-@media (max-width:560px){.hud .btn{padding:8px 10px}.panel-body{padding:10px}.ring-stage{height:170px}}
-/* 魚魚 */
-.chat-sub{font-size:12px;opacity:.7}.chat-msgs{height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:#161a26;border-radius:6px;margin:6px 0}
-.chat-row{display:flex}.chat-row.me{justify-content:flex-end}
-.chat-bub{max-width:82%;padding:6px 10px;border-radius:12px;background:#2b3145;white-space:pre-wrap;word-break:break-word}.chat-row.me .chat-bub{background:#5a4fcf}
+@media (max-width:560px){.ring-stage{height:170px}}
 /* 釣魚場景 */
 .fishing,.tank{position:relative;flex:1;min-height:0;display:flex}
 .fish-canvas,.tank-canvas{flex:1;width:100%;height:100%;display:block;touch-action:none}
-.fishing-ui,.tank-ui{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgba(8,12,24,.75));pointer-events:none}
-.fishing-ui .row,.tank-ui .row{justify-content:center;pointer-events:auto}
-.fishing-status{min-height:2em;font-size:18px;text-shadow:0 1px 3px #000}.fishing-status.bite{color:#f6c453;font-weight:700;font-size:26px}.fishing-status.caught{color:#9fe6b8;font-weight:700;font-size:22px}
-.tank-info{text-shadow:0 1px 3px #000;margin-bottom:6px}
-/* 商店與賭場 */
-.shop-head{justify-content:space-between}.shop-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed #3a4260}
-.shop-info{flex:1 1 200px;display:flex;flex-direction:column}.shop-price{font-variant-numeric:tabular-nums;color:#f6c453}
-.casino-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:12px 0}
-.casino-game{background:rgba(12,15,26,.55);border:1px solid #4a5270;border-radius:10px;padding:14px;text-align:center}.casino-game .row{justify-content:center}
-.dice,.reels{display:flex;justify-content:center;gap:14px;margin:10px 0}.die{font-size:64px;line-height:1}
-.reel{width:72px;height:84px;display:flex;align-items:center;justify-content:center;font-size:44px;background:#f4f1e8;color:#1b2030;border-radius:8px;border:3px solid #c0392b}
-.reel.spinning{filter:blur(1px)}.casino-msg{min-height:2em;text-align:center;font-size:17px;font-weight:700}
+/* 商店與賭場 */.die{font-size:64px;line-height:1}
 /* 召喚特效（佔位視覺；正式美術針對 .sfx[data-step=...] 改寫即可） */
 .sfx{inset:0;background:radial-gradient(circle at 50% 55%,#1a1640 0%,#07060f 75%);overflow:hidden;cursor:pointer;--p:0;--c:#fff}
 .sfx>*{position:absolute;left:50%;top:50%}
@@ -151,160 +86,40 @@ h4{margin:12px 0 4px}.list{margin:0;padding-left:1.2em}.list a{color:#9fc6ff}
 .sfx-card-back{background-image:var(--back-img,none)!important;background-size:100% 100%!important;image-rendering:pixelated}
 .has-plaque-img .plaque{background:var(--plaque-img) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:0 3px 0 rgba(60,40,30,.25);image-rendering:pixelated;padding:30% 12% 10%;color:#4a3524}
 .has-plaque-img .plaque:hover,.has-plaque-img .plaque:focus-visible{background:var(--plaque-img) center/100% 100% no-repeat;filter:brightness(1.08);outline:2px solid var(--pc);outline-offset:2px}
-/* ───────── 有場景背景的畫面：沒有灰色大框，內容本身做成場景裡的東西 ─────────
-   每個場景只換幾個變數：
-     --ink        直接寫在背景上的字的顏色         --ink-shadow  那些字的陰影（讓字從背景浮出來）
-     --surf       小卡片（價目牌、紙條、石板…）的底色  --surf-ink    小卡片上的字    --edge   小卡片的邊框
-     --btn / --btn-ink / --btn-edge   按鈕
-     --sign / --sign-ink              標題招牌 */
-.panel.has-bg{--ink:#fff8ec;--ink-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.7);--surf:#f4ead6;--surf-ink:#3b2a1a;--edge:#6e4527;
-  --btn:#7a4e2c;--btn-ink:#fff4dc;--btn-edge:#4f321c;--sign:#7a4e2c;--sign-ink:#fff4dc;color:var(--ink)}
-.panel.has-bg .panel-head{background:none;padding-top:calc(14px + env(safe-area-inset-top))}
-.panel.has-bg .panel-head b{background:var(--sign);color:var(--sign-ink);border:3px solid var(--edge);box-shadow:0 4px 0 rgba(0,0,0,.35);padding:6px 18px;font-size:18px;letter-spacing:.1em}
-.panel.has-bg:not(.full) .panel-body{flex:0 1 auto;margin:auto;max-height:calc(100% - 16px)}
-.panel.has-bg .panel-body > p,.panel.has-bg .panel-body > div > p,.panel.has-bg .note,.panel.has-bg .hint,.panel.has-bg .ring-count,.panel.has-bg .ring-title,
-.panel.has-bg .casino-msg,.panel.has-bg .chat-sub{color:var(--ink);text-shadow:var(--ink-shadow);opacity:1}
-.panel.has-bg h4{display:inline-block;margin:14px 0 6px;background:var(--sign);color:var(--sign-ink);border:2px solid var(--edge);padding:2px 12px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
-.panel.has-bg .btn{background:var(--btn);color:var(--btn-ink);border:2px solid var(--btn-edge);border-radius:4px;box-shadow:0 3px 0 var(--btn-edge);text-shadow:none}
-.panel.has-bg .btn:hover{filter:brightness(1.12)}.panel.has-bg .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btn-edge)}
-.panel.has-bg .btn.on{background:var(--sign-ink);color:var(--btn);border-color:var(--btn)}
-.panel.has-bg .btn:disabled{filter:grayscale(.6) brightness(.85)}
-.panel.has-bg .panel-head .btn{background:var(--surf);color:var(--surf-ink);border-color:var(--edge);box-shadow:0 3px 0 var(--edge)}
-/* 小卡片：清單裡的每一項、成就章、格子、統計、說明欄 */
-.panel.has-bg .shop-row,.panel.has-bg .item,.panel.has-bg .stamp,.panel.has-bg .cell,.panel.has-bg .stats > div,.panel.has-bg .tree-detail,.panel.has-bg .coins{
-  background:var(--surf);color:var(--surf-ink);border:2px solid var(--edge);border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.28);text-shadow:none}
-.panel.has-bg .shop-row,.panel.has-bg .item{padding:8px 12px;margin:0 0 8px}
-.panel.has-bg .item.locked,.panel.has-bg .stamp.locked,.panel.has-bg .cell.unknown{opacity:.6}
-.panel.has-bg .stats > div{padding:4px 10px}
-.panel.has-bg .coins{display:inline-block;padding:3px 12px;color:#8a5a12}
-.panel.has-bg .shop-row .note,.panel.has-bg .item span,.panel.has-bg .stamp span,.panel.has-bg .tree-detail .note{color:var(--surf-ink);text-shadow:none;opacity:.8}
-.panel.has-bg .shop-price{color:#9a4a12;font-weight:700}
-.panel.has-bg input,.panel.has-bg textarea{background:var(--surf);color:var(--surf-ink);border:2px solid var(--edge);border-radius:4px}
-.panel.has-bg .list a{color:#7a2f20}
-/* 各場景的配色 */
-.panel.has-bg.scene-market{--surf:#f3dfb4;--edge:#7a4e2c}                                                         /* 木頭價目牌 */
-.panel.has-bg.scene-casino{--ink:#fff3c4;--surf:#1f6b45;--surf-ink:#fff7e0;--edge:#f6c453;--btn:#c0392b;--btn-ink:#fff7e0;--btn-edge:#7a1e18;--sign:#c0392b;--sign-ink:#fff3c4}   /* 綠色賭桌、紅色按鈕 */
-.panel.has-bg.scene-casino .casino-game{background:radial-gradient(ellipse at 50% 30%,#2a8a5a,#1a5a3a);border:4px solid #f6c453;border-radius:18px;box-shadow:0 0 0 3px #7a1e18,0 8px 0 rgba(0,0,0,.35)}
-.panel.has-bg.scene-casino .casino-game h4{background:#7a1e18}
-.panel.has-bg.scene-hut{--surf:#fbf1d6;--edge:#b98a55;--sign:#6e4527}                                              /* 釘在木牆上的紙 */
-.panel.has-bg.scene-hut .stamp{transform:rotate(var(--tilt,0deg))}.scene-hut .stamp:nth-child(3n){--tilt:-1.2deg}.scene-hut .stamp:nth-child(3n+1){--tilt:.8deg}
-.panel.has-bg.scene-offerings{--surf:#77748a;--surf-ink:#f6f2ff;--edge:#b3b1c0;--btn:#6c5ce7;--btn-ink:#fff;--btn-edge:#3d2f9e;--sign:#4f4c63;--sign-ink:#e8e0ff}   /* 石板 */
-.panel.has-bg.scene-offerings .shop-price,.panel.has-bg.scene-offerings .note{color:#e8e0ff}
-.panel.has-bg.scene-ring,.panel.has-bg.scene-card{--btn:#2d2560;--btn-ink:#e8e0ff;--btn-edge:#9d8cff;--sign:#2d2560;--sign-ink:#e8e0ff;--edge:#9d8cff;--surf:#efeaff}   /* 發光的符文鈕 */
-.panel.has-bg.scene-ring .btn,.panel.has-bg.scene-card .btn{box-shadow:0 0 10px rgba(157,140,255,.6),0 3px 0 #1a1440}
-.panel.has-bg.scene-tree{--surf:#fdf8ef;--surf-ink:#4a4160;--edge:#d9c49a;--btn:#b98ac9;--btn-ink:#fff;--btn-edge:#7d5a8f;--sign:#fdf8ef;--sign-ink:#4a4160}
-.panel.has-bg.scene-bag{--surf:#efe0bb;--edge:#5a4a37;--btn:#5a4a37;--btn-ink:#f4e8cc;--btn-edge:#3a2e22;--sign:#8a6f4f}   /* 掛在背包上的吊牌 */
-.panel.has-bg.scene-map,.panel.has-bg.scene-list,.panel.has-bg.scene-menu{--ink:#4a3524;--ink-shadow:none;--surf:rgba(255,248,230,.6);--surf-ink:#4a3524;--edge:#8a6a42;--btn:#f1e2bf;--btn-ink:#4a3524;--btn-edge:#8a6a42;--sign:#7a5a34;--sign-ink:#fbf1d6}   /* 羊皮紙上的墨水字 */
-.panel.has-bg.scene-fishchat{--surf:#e8fbff;--surf-ink:#12324a;--edge:#5aa9d6;--btn:#1d6a92;--btn-ink:#e8fbff;--btn-edge:#0e3a55;--sign:#1d6a92;--sign-ink:#e8fbff}
-.panel.has-bg.scene-fishchat .chat-msgs{background:none}
-.panel.has-bg.scene-fishchat .chat-bub{background:#e8fbff;color:#12324a;border:2px solid #5aa9d6;border-radius:14px 14px 14px 4px}
-.panel.has-bg.scene-fishchat .chat-row.me .chat-bub{background:#ffe6a8;color:#3b2616;border-color:#d1a93f;border-radius:14px 14px 4px 14px}
-/* 對話框：像素 RPG 的文字框 */
-.dialog{background:#fbf6ea;color:#2a2438;border:3px solid #3a2a4a;border-radius:6px;box-shadow:inset 0 0 0 3px #fbf6ea,inset 0 0 0 5px #c9b48f,0 6px 0 rgba(0,0,0,.35)}
-.dialog-name{color:#8a4a12}.dialog .btn.choice{background:#f1e2bf;color:#2a2438;border:2px solid #8a6a42}
-.dialog .btn.choice:hover{background:#ffe6a8}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.hang,.panel,.panel.leaving{animation:none}}
 
-/* ═════════════════════════ 像素風介面層 ═════════════════════════
-   放在檔案最後，蓋過前面的圓角、漸層與一般字型：
-   ・字型：俐方體 11 號（Cubic 11，SIL OFL 1.1，檔案與授權在 assets/fonts/），字體載入前先用系統字型
-   ・沒有圓角；邊框是「缺角」的像素框（用 box-shadow 畫四條邊，四個角留空）
-   ・陰影一律是往下的實心色塊，不用模糊
-   ・圖示是 assets/ui/ 的 16×16 像素圖（tools/make_pixel_ui.py 產生） */
+/* 字型：俐方體 11 號（Cubic 11，SIL OFL 1.1，檔案與授權在 assets/fonts/） */
 @font-face{font-family:'PixelTC';src:url(../assets/fonts/Cubic_11.woff2) format('woff2');font-display:swap}
 html,body,button,input,textarea{font-family:'PixelTC',"Noto Sans TC",system-ui,sans-serif}
 body{-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale;font-size:16px;letter-spacing:.02em}
 img,canvas{image-rendering:pixelated}
 *,*::before,*::after{border-radius:0!important}
-.stick,.stick-knob,.touch-act,.stamp-mark,.plaque::before,.sfx-particles i{border-radius:50%!important}
+.plaque::before,.sfx-particles i{border-radius:50%!important}
 
 /* 像素框：--pf 是框的顏色、--pd 是底下那道實心陰影的顏色 */
-.btn,.toast,.prompt,.dialog,.hud-clock,.cell,.item,.stamp,.shop-row,.stats>div,.tree-detail,.coins,.casino-game,
-.panel-head b,.panel.has-bg h4,input,textarea,.chat-bub,.rcard,.card-face,.plaque,.reel,.bar{
+.rcard,.plaque{
   border:0!important;
   box-shadow:0 -3px 0 0 var(--pf,#2a1d1a),0 3px 0 0 var(--pf,#2a1d1a),-3px 0 0 0 var(--pf,#2a1d1a),3px 0 0 0 var(--pf,#2a1d1a),
     0 6px 0 0 var(--pd,rgba(0,0,0,.35))!important}
-.btn{--pf:#1b1530;--pd:#0c0a16;background:#3a3556;color:#f4ead6;padding:6px 12px;margin:3px;font-size:16px;text-shadow:none}
-.btn:hover{background:#4a4470;filter:none}
-.btn:active{transform:translateY(3px);box-shadow:0 -3px 0 0 var(--pf),0 3px 0 0 var(--pf),-3px 0 0 0 var(--pf),3px 0 0 0 var(--pf)!important}
-.btn:focus-visible{outline:3px dashed #f6c453;outline-offset:5px}
-.btn.on{background:#f6c453;color:#2a1d1a}
 
-/* 右上角 */
-.hud{gap:10px;top:calc(14px + env(safe-area-inset-top))}
-.hud-clock{--pf:#1b1530;background:#f4ead6;color:#2a1d1a;padding:5px 10px 5px 30px;margin:3px;position:relative;font-size:16px}
-.hud-clock::before,.ico::before,.coins::before{content:'';position:absolute;left:6px;top:50%;width:18px;height:18px;margin-top:-9px;background:center/contain no-repeat;image-rendering:pixelated}
-.hud-clock[data-phase=day]::before{background-image:url(../assets/ui/day.png)}
-.hud-clock[data-phase=night]::before{background-image:url(../assets/ui/night.png)}
-.hud-clock[data-phase=dawn]::before{background-image:url(../assets/ui/dawn.png)}
-.hud-clock[data-phase=dusk]::before{background-image:url(../assets/ui/dusk.png)}
-.coins{position:relative;padding-left:30px!important}
-.coins::before{background-image:url(../assets/ui/coin.png)}
-.hud .hud-coins{background:#fff0a8}
-.ico{position:relative;padding-left:32px}
-.ico-bag::before{background-image:url(../assets/ui/bag.png)}.ico-map::before{background-image:url(../assets/ui/map.png)}
-.ico-list::before{background-image:url(../assets/ui/list.png)}.ico-gear::before{background-image:url(../assets/ui/gear.png)}
-
-/* 地圖上的提示、通知、對話框 */
-.prompt{--pf:#2a1d1a;background:#fbf6ea;color:#2a1d1a;padding:8px 16px}
-.toast{--pf:#2a1d1a;--pd:transparent;background:#fbf6ea;color:#2a1d1a;margin:3px 3px 6px;padding:5px 12px;font-size:16px}
-.toasts{gap:10px}
-.dialog{--pf:#2a1d1a;background:#fbf6ea;padding:16px 18px;font-size:18px;line-height:1.7}
-.dialog .btn.choice{--pf:#8a6a42;--pd:transparent;background:#f1e2bf;color:#2a1d1a;font-size:17px;padding:6px 12px}
-.dialog .btn.choice:hover{background:#ffe6a8}
-.dialog-hint{animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-
-/* 場景裡的小卡片：框色用場景的 --edge */
-.panel.has-bg .shop-row,.panel.has-bg .item,.panel.has-bg .stamp,.panel.has-bg .cell,.panel.has-bg .stats>div,.panel.has-bg .tree-detail,
-.panel.has-bg .coins,.panel.has-bg input,.panel.has-bg textarea{--pf:var(--edge);--pd:rgba(0,0,0,.3);margin-left:3px;margin-right:3px}
-.panel.has-bg .shop-row,.panel.has-bg .item{margin-bottom:12px}
-.panel.has-bg .btn{--pf:var(--btn-edge);--pd:rgba(0,0,0,.35);box-shadow:none}
-.panel.has-bg .panel-head b{--pf:var(--edge);--pd:rgba(0,0,0,.35);font-size:20px;margin:3px}
-.panel.has-bg h4{--pf:var(--edge);--pd:rgba(0,0,0,.3);margin:16px 3px 8px}
-.panel.has-bg .panel-head .btn{--pf:var(--edge)}
-.grid{gap:10px}.stamps{gap:12px}.stats{gap:10px}
-.bar{--pf:#2a1d1a;--pd:transparent;height:10px;background:#3a3556;margin:6px 3px 14px}
-.bar>div{background:repeating-linear-gradient(90deg,#f6c453 0 6px,#e0a93a 6px 8px)}
-.panel.has-bg.scene-casino .casino-game{--pf:#f6c453;--pd:#7a1e18;background:#1f6b45;
-  background-image:linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.04) 75%),linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.04) 75%);
-  background-size:8px 8px;background-position:0 0,4px 4px;margin:6px}
-.panel.has-bg .shop-row{flex-wrap:wrap}
 
 /* 賭場的骰子與拉霸：像素圖示 */
 .die{display:inline-block;width:64px;height:64px;font-size:0;background:center/contain no-repeat;image-rendering:pixelated}
 .die[data-v="1"]{background-image:url(../assets/ui/die-1.png)}.die[data-v="2"]{background-image:url(../assets/ui/die-2.png)}
 .die[data-v="3"]{background-image:url(../assets/ui/die-3.png)}.die[data-v="4"]{background-image:url(../assets/ui/die-4.png)}
 .die[data-v="5"]{background-image:url(../assets/ui/die-5.png)}.die[data-v="6"]{background-image:url(../assets/ui/die-6.png)}
-.reel{--pf:#2a1d1a;--pd:#7a1e18;font-size:0;background:#f4f1e8 center/48px 48px no-repeat;image-rendering:pixelated;margin:3px}
-.reel[data-v=fish]{background-image:url(../assets/ui/slot-fish.png)}.reel[data-v=clover]{background-image:url(../assets/ui/slot-clover.png)}
-.reel[data-v=star]{background-image:url(../assets/ui/slot-star.png)}.reel[data-v=bell]{background-image:url(../assets/ui/slot-bell.png)}
-.reel[data-v=seven]{background-image:url(../assets/ui/slot-seven.png)}
-.reel.spinning{filter:none;background-position:center 30%}
 
 /* 卡片、許願牌、魚魚的對話 */
 .rcard{--pf:var(--rare,#8a93a8);--pd:rgba(0,0,0,.4)}
 .has-back-img .rcard:not(.face){box-shadow:0 -2px 0 0 #1b1530,0 2px 0 0 #1b1530,-2px 0 0 0 #1b1530,2px 0 0 0 #1b1530,0 5px 0 0 rgba(0,0,0,.4)!important}
 .has-back-img .rcard.owned:not(.face){box-shadow:0 -3px 0 0 var(--rare),0 3px 0 0 var(--rare),-3px 0 0 0 var(--rare),3px 0 0 0 var(--rare),0 6px 0 0 rgba(0,0,0,.4)!important}
-.card-face{--pf:var(--rare,#8a93a8);margin:3px 3px 12px}
 .plaque{--pf:var(--pc);--pd:rgba(60,40,80,.18);outline:0!important;background-image:linear-gradient(var(--pc),var(--pc));background-size:calc(100% - 12px) 2px;background-position:6px calc(100% - 8px);background-repeat:no-repeat}
 .hang-string{width:2px;box-shadow:none}
-.chat-bub{--pf:#5aa9d6;--pd:transparent;margin:3px}
-.scene-fishchat .chat-row.me .chat-bub{--pf:#d1a93f}
-.chat-msgs{gap:12px}
-input,textarea{--pf:#4a5270;--pd:transparent;padding:7px 10px;margin:3px}
-
-/* 觸控按鈕也改成像素感：實心色塊與硬陰影 */
-.touch-act{border:3px solid #2a1d1a;box-shadow:0 5px 0 #2a1d1a;font-size:18px}
-.stick{border:3px solid rgba(255,255,255,.5)}
-.panel.has-bg .coins,.hud .hud-coins{background:#fff0a8;color:#5a3a0a}
-.casino .shop-head{margin-bottom:10px}
 
 /* ═════════════════ 可以走進去的房間（js/ui/room.js） ═════════════════
    房間裡的座標與尺寸都是「房間像素」（480 × 270），整個 .room-stage 再用 transform 放大 */
 .panel.room{background:#0c0a14}
-.panel.room .panel-head{background:#0c0a14;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
-.panel.room .panel-head b{background:#3a1f5c;color:#fff0a8;padding:4px 14px;margin:3px;--pf:#f6c453;font-size:18px}
 .panel.room .panel-body{max-width:none}
 .room-viewport{flex:1;min-height:0;overflow:auto;display:flex;background:#0c0a14;-webkit-overflow-scrolling:touch}
 .room-holder{position:relative;margin:auto;flex:none}
@@ -332,7 +147,6 @@ input,textarea{--pf:#4a5270;--pd:transparent;padding:7px 10px;margin:3px}
 .touch-ui .hot:not(.shelf-item):not(.zone):not(.cup) img{animation:hotPulse 2.4s ease-in-out infinite}
 @keyframes hotPulse{50%{filter:drop-shadow(0 0 2px #f6c453) brightness(1.06)}}
 .room-sign{font-size:8px;text-align:center;padding:2px 4px;color:#fff0a8;text-shadow:0 1px 0 #000}
-.hint-sign{background:rgba(12,10,20,.65);box-shadow:0 -1px 0 0 #f6c453,0 1px 0 0 #f6c453,-1px 0 0 0 #f6c453,1px 0 0 0 #f6c453}
 .felt-sign{color:#fff7e0}
 .marquee{color:#fff0a8;font-size:10px;line-height:26px;padding:0;white-space:nowrap;overflow:hidden;text-shadow:0 0 4px #e5484d}
 /* 籌碼 */
@@ -417,7 +231,6 @@ input,textarea{--pf:#4a5270;--pd:transparent;padding:7px 10px;margin:3px}
 .shelf-item.dark:hover img{filter:brightness(0) opacity(.6) drop-shadow(0 0 2px #fff0a8)}
 .shelf-item.lit img{animation:litGlow 2.6s ease-in-out infinite}
 @keyframes litGlow{50%{filter:drop-shadow(0 0 2px #fff0a8) brightness(1.08)}}
-.notebook .hot-label{display:block}
 .room-note{background:#fbf6ea;color:#2a1d1a;padding:6px 8px;font-size:8px;z-index:25;cursor:pointer;transform:rotate(-1deg);
   box-shadow:0 -1px 0 0 #8a6a42,0 1px 0 0 #8a6a42,-1px 0 0 0 #8a6a42,1px 0 0 0 #8a6a42,2px 3px 0 0 rgba(0,0,0,.35)}
 .room-note b{display:block;font-size:10px;margin-bottom:3px;color:#8a4a12}.room-note p{margin:1px 0}
@@ -439,40 +252,11 @@ input,textarea{--pf:#4a5270;--pd:transparent;padding:7px 10px;margin:3px}
 .room-swipe{animation-name:swipeBob}
 
 /* 共用：通知改到畫面上方中間，小一點，不會蓋住標題或按鈕 */
-.vp-narrow .toasts,.vp-short .toasts{left:50%;right:auto;transform:translateX(-50%);max-width:min(92%,420px);align-items:center;gap:4px}
-.vp-narrow .toast,.vp-short .toast{font-size:13px;padding:3px 10px;margin:2px}
-.vp-narrow .toasts{top:calc(112px + env(safe-area-inset-top))}
-.vp-short .toasts{top:calc(58px + env(safe-area-inset-top))}
 
 /* ── 直拿 ── */
-.vp-narrow .panel-head{padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}
-.vp-narrow .panel-head b{font-size:17px!important}
-.vp-narrow .hud{gap:6px;right:calc(8px + env(safe-area-inset-right))}
-.vp-narrow .hud-clock{font-size:14px}
-.vp-narrow .tree-detail{margin:8px 0 4px}
-.vp-narrow .card-art{height:min(42vh,320px)}
-.vp-narrow .card-face{min-height:0}
 
 /* ── 橫拿：高度很小，標題列變薄、內容改成左右兩欄 ── */
-.vp-short .panel-head{padding:calc(4px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 4px calc(12px + env(safe-area-inset-left));font-size:14px}
-.vp-short .panel-head b{font-size:15px!important;padding-top:2px!important;padding-bottom:2px!important}
-.vp-short .panel-head .btn{padding:3px 10px}
-.vp-short .panel-body{max-width:none!important;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-.vp-short .panel.full .panel-body{padding:0}
-.vp-short .btn{padding:5px 12px}
-.vp-short .hud{top:calc(8px + env(safe-area-inset-top));gap:6px}
-.vp-short .hud .btn{padding:4px 10px}
-.vp-short .hud-clock{font-size:14px;padding:3px 8px 3px 28px}
-.vp-short .stick{width:108px;height:108px;bottom:calc(16px + env(safe-area-inset-bottom))}
-.vp-short .stick-knob{width:44px;height:44px;margin:-22px 0 0 -22px}
-.vp-short .touch-act{width:72px;height:72px;bottom:calc(24px + env(safe-area-inset-bottom))}
-.vp-short .prompt{bottom:calc(20px + env(safe-area-inset-bottom));padding:8px 16px;font-size:15px;max-width:calc(100% - 300px);white-space:normal}
-.vp-short .dialog{bottom:10px;padding:8px 12px;width:min(560px,calc(100% - 260px))}
-.vp-short .dialog-text{min-height:2.4em}
 /* 地圖：左邊地圖、右邊地點清單 */
-.vp-short .mapview{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:start;text-align:left}
-.vp-short .minimap{grid-row:1 / span 3;width:auto;height:calc(var(--app-h,100dvh) - 70px);max-width:60vw;object-fit:contain}
-.vp-short .places{justify-content:flex-start;margin-top:0;align-content:flex-start}
 /* 卡環：卡片和按鈕都縮小，整個放得進一個畫面 */
 .vp-short .ring-stage{height:150px!important}
 .vp-short .rcard{top:8px}
@@ -480,53 +264,16 @@ input,textarea{--pf:#4a5270;--pd:transparent;padding:7px 10px;margin:3px}
 .vp-short .ring .hint{display:none}
 .vp-short .ring-title{min-height:1.3em;line-height:1.3}
 /* 許願樹：左邊整棵樹、右邊說明與許願 */
-.vp-short .tree{display:grid;grid-template-columns:auto minmax(200px,1fr);gap:6px 12px;align-items:start}
-.vp-short .tree>*{grid-column:2}
-.vp-short .tree>.tree-scroll{grid-column:1;grid-row:1 / span 8;width:min(calc((var(--app-h,100dvh) - 66px) * 5 / 3),62vw)!important;margin:0}
-.vp-short .tree-stage{min-width:0}
-.vp-short .tree-scroll::after{display:none!important}
-.vp-short .tree-detail{margin:0}
 /* 單張卡：左邊卡圖、右邊名字與介紹 */
-.vp-short .card-face{display:grid;grid-template-columns:minmax(150px,38%) minmax(0,1fr);column-gap:14px;align-content:start;text-align:left;min-height:0}
-.vp-short .card-face>*{grid-column:2}
-.vp-short .card-art{grid-column:1;grid-row:1 / span 8;height:calc(var(--app-h,100dvh) - 120px)}
 /* 魚魚聊天：訊息區跟著畫面高度 */
-.vp-short .chat-msgs{height:calc(var(--app-h,100dvh) - 150px);min-height:120px}
 /* 釣魚／魚缸的按鈕列薄一點 */
-.vp-short .fishing-ui,.vp-short .tank-ui{padding:6px 12px calc(8px + env(safe-area-inset-bottom))}
-.vp-short .fishing-status{font-size:15px}
-.vp-short .fishing-status.bite{font-size:20px}
 /* 房間：橫拿時標題列更薄，讓房間大一點 */
-.vp-short .panel.room .panel-head{padding-top:calc(3px + env(safe-area-inset-top));padding-bottom:3px}
-.vp-short .card-art{height:calc(var(--app-h,100dvh) - 170px)}
 /* 直拿：上方狀態列排成一行，時間金幣在左、按鈕在右 */
-.vp-narrow .hud{left:calc(6px + env(safe-area-inset-left));right:calc(6px + env(safe-area-inset-right));max-width:none;flex-wrap:nowrap;justify-content:flex-end;gap:4px}
-.vp-narrow .hud>:nth-child(2){margin-right:auto}
-.vp-narrow .hud .btn{padding:5px 6px;font-size:13px}
-.vp-narrow .hud-clock,.vp-narrow .hud .hud-coins{font-size:13px;padding:4px 6px 4px 24px}
-.vp-narrow .hud-clock::before,.vp-narrow .hud .hud-coins::before{left:4px;width:16px;height:16px;margin-top:-8px}
-.vp-narrow .toasts{top:calc(58px + env(safe-area-inset-top))}
 /* 狀態列按鈕左邊留給像素圖示 */
-.vp-narrow .hud .btn.ico{padding:5px 6px 5px 23px}
-.vp-short .hud .btn.ico{padding:4px 10px 4px 27px}
-.vp-narrow .hud .btn.ico::before{left:4px;width:16px;height:16px;margin-top:-8px}
 /* 很窄的手機：狀態列按鈕只留圖示（長按／讀屏仍有名字） */
-@media (max-width:400px){
-  .vp-narrow .hud .btn.ico{font-size:0;width:38px;height:34px;padding:0}
-  .vp-narrow .hud .btn.ico::before{left:50%;margin-left:-9px;width:18px;height:18px;margin-top:-9px}
-}
 /* 許願樹：手機直拿不左右滑動，整棵樹縮進畫面寬度 */
-.vp-narrow .tree-scroll{width:100%!important;overflow:hidden}
-.vp-narrow .tree-stage{min-width:0}
-.vp-narrow .tree-scroll::after{display:none!important}
-.vp-narrow .plaque{font-size:clamp(7px,1.9cqw,13px);padding:2% 2%}
 
 /* ═════════════════ 召喚神殿：白色大理石的神話神殿，卡片是紫色的魔法卡 ═════════════════ */
-.panel.has-bg.scene-ring{--ink:#3b2468;--ink-shadow:0 1px 0 #fff,0 0 6px rgba(255,255,255,.9);--sign:#fbfaff;--sign-ink:#4b2a8a;--edge:#d4ae5a;
-  --btn:#5b3aa8;--btn-ink:#f3eaff;--btn-edge:#2f1a66;--surf:#fbfaff;--surf-ink:#3b2468}
-.panel.has-bg.scene-ring .panel-head b{--pf:#d4ae5a}
-.panel.has-bg.scene-ring .btn{box-shadow:0 0 10px rgba(167,124,240,.55),0 3px 0 #2f1a66}
-.panel.has-bg.scene-ring .panel-head .btn{background:#fbfaff;color:#4b2a8a;--pf:#d4ae5a}
 .scene-ring .ring-title{font-size:18px}
 /* 大螢幕：卡片放大一點 */
 @media (min-width:700px) and (min-height:600px){

@@ -1,5 +1,6 @@
 /* 魚魚聊天視窗。台詞由 js/fish/ 產生，這裡只負責顯示與輸入。 */
 import { h } from './dom.js';
+import { assetImg } from './icon.js';
 
 const DELAY = 520;   // 魚魚每句話之間的間隔（毫秒）
 
@@ -35,9 +36,9 @@ export async function fishChatView(game, args = {}) {
   }
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
 
-  const body = h('div', { class: 'chat' }, h('div', { class: 'chat-sub', text: session.subtitle }), msgs,
-    h('div', { class: 'row' }, input, h('button', { class: 'btn', type: 'button', text: '送出', onclick: send })));
-  const p = game.ui.panel({ scene: 'fishchat', title: session.name, body, onClose: () => { alive = false; timers.forEach(clearTimeout); timers.clear(); } });
+  const body = h('div', { class: 'chat' }, h('div', { class: 'chat-head' }, h('div', { class: 'slot' }, assetImg(game, 'fish.fish_koi', '', 'slot-img')), h('span', { class: 'chat-sub', text: session.subtitle })), msgs,
+    h('div', { class: 'row' }, input, h('button', { class: 'btn go', type: 'button', text: '送出', 'aria-label': '送出', onclick: send })));
+  const p = game.ui.panel({ scene: 'fishchat', title: session.name, body, board: true, cls: 'chatty', onClose: () => { alive = false; timers.forEach(clearTimeout); timers.clear(); } });
   botSay(session.greet());
   input.focus();
   return p.closed;
