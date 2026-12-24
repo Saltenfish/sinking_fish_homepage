@@ -3,7 +3,7 @@
    POST   /wishes        {t, c} 掛一張，回傳 {id, key, at}。key 是取下用的鑰匙，只給這一次
    DELETE /wishes/<id>   {key} 取下自己的那張
    表格第一次使用時自動建立，不用另外設定。資料庫只存鑰匙和網路位址的雜湊，看不到原本的內容。 */
-const MAX = 30, LIST = 200, DAY = 86400000;
+const MAX = 100, LIST = 200, DAY = 86400000;
 const clean = (t) => [...String(t ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]+/g, ' ').replace(/\s+/g, ' ').trim()].slice(0, MAX).join('').trim();
 const hasLink = (t) => /https?:|www\.|\.(com|net|org|io|tw|cn)\b/i.test(t);
 const random = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => (b % 36).toString(36)).join('');
@@ -42,7 +42,7 @@ export default {
       }
       if (!allowed) return reply({ error: 'origin' }, 403);
       const raw = await req.text();
-      if (raw.length > 1000) return reply({ error: 'size' }, 413);
+      if (raw.length > 2000) return reply({ error: 'size' }, 413);
       let body; try { body = JSON.parse(raw); } catch { body = null; }
       if (!body || typeof body !== 'object') return reply({ error: 'json' }, 400);
 

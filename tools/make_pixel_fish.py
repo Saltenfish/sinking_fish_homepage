@@ -169,7 +169,33 @@ def odd_face(im, ex, ey):
         px(im, x, y, '#1a1222')
 
 
+def yuyu_pattern(im, owner, r):
+    """魚魚：花鯉的身形，淺藍底、深藍斑，額頭一點金"""
+    blobs = [(28, 5, 3.0), (21, 8, 3.8), (14, 7, 2.8), (25, 12, 1.8)]
+    for x, y in [p for p, k in owner.items() if k == 'body']:
+        for bx, by, rad in blobs:
+            d = math.hypot(x - bx, (y - by) * 1.3) + r.random() * 0.8
+            if d < rad:
+                px(im, x, y, '#2456b8' if d < rad - 1.1 else '#3f7fdc')
+                break
+    for x, y in [p for p, k in owner.items() if k == 'fin']:
+        if x < 6 or r.random() < 0.08:
+            px(im, x, y, '#3f7fdc' if (x + y) % 3 else '#5b9cf0')
+    for x, y in ((27, 4), (28, 4)):
+        if owner.get((x, y)) == 'body':
+            px(im, x, y, '#ffd76a')
+
+
+def yuyu_face(im, ex, ey):
+    for x, y in ((ex + 4, ey + 4), (ex + 5, ey + 5), (ex + 6, ey + 5)):
+        px(im, x, y, '#2456b8')
+
+
 FISH = {
+    'yuyu': {'seed': 2, 'B': 5.4, 'front': 33, 'back': 9, 'tail': 6.0, 'dorsal': (14, 26, 4),
+             'belly_fins': [(14, 19, 4), (22, 26, 3)],
+             'back_c': '#7db8f2', 'mid_c': '#a9d3fa', 'belly_c': '#e4f3ff', 'fin_c': '#86bdf5',
+             'eye_ring': '#ffffff', 'pattern': yuyu_pattern, 'face': yuyu_face},      # 魚魚本人，不是釣得到的魚
     'fish_small': {'seed': 1, 'B': 4.2, 'front': 33, 'back': 9, 'tail': 4.8, 'dorsal': (17, 23, 3),
                    'back_c': '#4a7fa8', 'mid_c': '#9cc4dc', 'belly_c': '#e6f2f7', 'fin_c': '#a9c9de', 'pattern': small_pattern},
     'fish_koi': {'seed': 2, 'B': 5.4, 'front': 33, 'back': 9, 'tail': 6.0, 'dorsal': (14, 26, 4),

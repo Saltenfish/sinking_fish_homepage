@@ -22,7 +22,7 @@ export function blankSave(now) {
     achievements: {},             // {成就id: 解鎖時間}
     fish: { visits: 0, feeds: 0, msgs: 0, lastAt: 0 },
     wishes: [],                   // 只存在這個瀏覽器的願望（沒有接共用資料庫時，或以前掛的）
-    myWishes: {},                 // 掛在大家的樹上的願望 {id: {key: 取下用的鑰匙, at}}
+    myWishes: {},                 // 掛在大家的樹上的願望 {id: {key: 取下用的鑰匙, at, t: 內容, c: 顏色}}
     coins: 0,                     // 金幣
     casinoTray: 0,                // 賭場出幣口裡還沒收的金幣
     tank: [],                     // 魚缸裡的魚 [{item, at, fedAt}]
@@ -107,10 +107,10 @@ export function normalize(raw, now) {
   if (isObj(raw.settings) && safeKey(raw.settings.skin)) out.settings.skin = raw.settings.skin;
   if (isObj(raw.settings) && isObj(raw.settings.look)) out.settings.look = normalizeLook(raw.settings.look);
   if (isObj(raw.myWishes)) {
-    for (const k of Object.keys(raw.myWishes).slice(-200)) { const w = raw.myWishes[k]; if (safeKey(k) && isObj(w) && typeof w.key === 'string' && w.key.length <= 40 && nonNeg(w.at)) out.myWishes[k] = { key: w.key, at: w.at }; }
+    for (const k of Object.keys(raw.myWishes).slice(-200)) { const w = raw.myWishes[k]; if (safeKey(k) && isObj(w) && typeof w.key === 'string' && w.key.length <= 40 && nonNeg(w.at)) out.myWishes[k] = { key: w.key, at: w.at, ...(typeof w.t === 'string' ? { t: w.t.slice(0, 200), c: Number.isInteger(w.c) ? w.c & 3 : 0 } : {}) }; }
   }
   if (Array.isArray(raw.wishes)) {
-    out.wishes = raw.wishes.filter((w) => typeof w === 'string' && w.trim()).slice(0, 10).map((w) => w.trim().slice(0, 30));
+    out.wishes = raw.wishes.filter((w) => typeof w === 'string' && w.trim()).slice(0, 10).map((w) => w.trim().slice(0, 100));
   }
   return out;
 }

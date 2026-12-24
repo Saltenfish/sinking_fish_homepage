@@ -260,7 +260,7 @@ register('fishspot', (def, game) => ({
 
 /* ---------- 隱藏池塘（魚魚的家） ---------- */
 register('pond', (def, game) => ({
-  color: () => (game.fish.found() ? '#ff8a65' : '#5c8fb0'), label: () => (game.fish.found() ? '魚' : ''),
+  color: () => (game.fish.found() ? '#5b9cf0' : '#5c8fb0'), label: () => (game.fish.found() ? '魚' : ''),
   sprite: () => (game.fish.found() ? 'ent.pond.found' : 'ent.pond'),
   prompt: () => (game.fish.found() ? '找魚魚' : '看看水面'),
   async interact() {

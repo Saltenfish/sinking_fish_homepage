@@ -34,7 +34,7 @@ RGBS = {c: [tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) + (255,) for v in RAMP
 LEAVES = [[(0, 0), (1, 0), (2, 0), (1, 1), (2, 1), (3, 1), (3, 2)], [(3, 0), (2, 0), (1, 0), (2, 1), (1, 1), (0, 1), (0, 2)], [(1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1), (1, 2), (2, 2)], [(1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2), (1, 3)]]
 
 
-def foliage(im, lobes, seed, clip=None, dens=1.0, lift=0.0):
+def foliage(im, lobes, seed, clip=None, dens=1.0, lift=0.0, huef=None, order=None):
     """樹葉：先鋪一層最暗的葉子，再依光線一層一層往上疊亮的葉子（畫像素樹的標準畫法）。
     lobes：[(中心x, 中心y, 半徑x, 半徑y)]，後面的排前面。每一團上亮下暗，團和團之間自然有陰影"""
     W, H = im.size
@@ -42,17 +42,21 @@ def foliage(im, lobes, seed, clip=None, dens=1.0, lift=0.0):
     shade = np.full((H, W), -1.0)
     rs = np.random.RandomState(seed)
     rough = ndi.gaussian_filter(rs.rand(H, W), 2.2); rough = (rough - rough.mean()) / rough.std()
-    for cx, cy, rx, ry in sorted(lobes, key=lambda l: l[1] + l[3]):
+    tone = np.zeros((H, W))
+    for cx, cy, rx, ry, *more in sorted(lobes, key=order or (lambda l: l[1] + l[3])):
         u, v = (xx - cx) / rx, (yy - cy) / ry
         r2 = u * u + v * v + rough * .09
         inside = r2 < 1
         lit = .62 - v * .5 - u * .2 - np.clip(r2 - .55, 0, 1) * .55
+        if more: lit = np.clip(lit + more[0], -.8, 1)             # 每團自己的明暗
         shade = np.where(inside, lit, shade)
+        if huef: tone[inside] = huef(cx, cy)
     top = min(l[1] - l[3] for l in lobes); bot = max(l[1] + l[3] for l in lobes)
     shade = np.where(shade > -1, shade * .95 + .16 - (yy - top) / (bot - top) * .22 + lift, -1)
     if clip is not None:
         shade = np.where(clip, shade, -1)
-    hue = lambda x, y: COLORS[int(min(.999, max(0, (L.noise(str(seed) + 'h', x, y, 36) - .5) * 1.7 + .5 + (rs.rand() - .5) * .16)) * 4)]
+    # huef：整團葉子用同一個顏色（只在邊緣混一點鄰色），沒給就照雜訊混色
+    hue = lambda x, y: COLORS[int(min(.999, max(0, tone[y, x] + (rs.rand() - .5) * .3)) * 4)] if huef else COLORS[int(min(.999, max(0, (L.noise(str(seed) + 'h', x, y, 36) - .5) * 1.7 + .5 + (rs.rand() - .5) * .16)) * 4)]
     px = im.load()
     for lv, th in enumerate((-.9, .2, .42, .62, .82)):
         ys, xs = np.nonzero(shade > th)
@@ -125,34 +129,58 @@ def limbs(W, H, trunk, boughs, twigs=True):
     return np.array(im) > 0
 
 
-# 許願畫面大樹的葉團：(x, y, 半徑)。避開樹幹中間與掛牌的位置
-BIG_LOBES = [(-20, -14, 28), (15, -21, 24), (42, -23, 20), (70, -21, 18), (100, -16, 25), (120, -26, 23), (159, -23, 18), (181, -12, 20), (221, -19, 24), (249, -21, 26), (276, -19, 28), (303, -24, 23), (335, -17, 24), (366, -24, 24), (403, -21, 21), (428, -25, 28), (451, -17, 23), (-26, 5, 18), (15, 12, 21), (33, 2, 18), (135, 6, 29), (163, 2, 28), (182, 5, 23), (221, 8, 28), (251, 9, 26), (285, 10, 29), (306, 5, 24), (339, 3, 18), (361, 3, 25), (425, 1, 18), (457, 12, 22), (-17, 38, 22), (10, 37, 18), (69, 37, 24), (96, 39, 19), (214, 30, 25), (281, 38, 29), (398, 38, 27), (465, 37, 26), (-21, 52, 28), (127, 54, 28), (222, 62, 19), (368, 65, 27), (463, 54, 24), (-14, 80, 27), (105, 82, 21), (399, 83, 29), (-20, 110, 18), (11, 109, 21), (33, 114, 20), (91, 116, 18), (405, 115, 27), (459, 110, 28), (45, 131, 21), (100, 138, 18), (421, 158, 25)]
-
-
-def stand_tree(core, bleed, trunk, boughs, lobes, name, seed):
+def stand_tree(core, bleed, trunk, boughs, crown, name, seed):
     """許願畫面：人站在樹前面往上看。core：放得下所有掛牌的範圍（跟 systems/treeLayout.js 的座標對應）；
-    bleed：(左右、上、下) 往外多畫多少，螢幕比較寬或比較高時枝葉會一直延伸到畫面外，看不到邊"""
+    bleed：(左右、上、下) 往外多畫多少，樹冠會長出畫面上緣。
+    crown：(中心x, 最寬處y, 半寬, 往上的高度, 中間下緣y, 兩側下緣y)。
+    畫法參考老樟樹：厚厚一整團樹冠蓋住枝條，下緣一團一團垂下來，只有樹幹分岔的地方露出一小段枝條"""
     (cw, chh), (bx, bt, bb) = core, bleed
     W, H = cw + bx * 2, chh + bt + bb
     tr = lambda p: (p[0] + bx, p[1] + bt)
+    cx, cy, rx, ry, y_mid, y_side = crown
+    k_ = lambda x: min(1, abs(x - cx) / rx)
+    low = lambda x: y_mid + (y_side - y_mid) * math.sin(k_(x) * math.pi * .62) ** 2 - max(0, k_(x) - .8) * 5 * (y_side - cy) * .6      # 下緣：中間高、兩側垂下、最外面收圓
+    up = lambda x: cy - ry * math.sqrt(max(0, 1 - k_(x) ** 2.4))
+    R = lambda *a: rnd('crown', seed, *a)
+    # 先排幾個大葉團（一根大枝條撐起來的一叢），每個大葉團再由十幾個小葉團組成：上亮下暗，前面的疊在後面的上面
+    masses, lobes, back, tips = [], [], [], []
+    n = round(rx * 2 / 66)
+    for i in range(n + 1):                                   # 下緣一排，高高低低，垂下來像簾子
+        x = cx - rx * .86 + i * rx * 1.72 / n; r = 36 + R('mr', i) * 12
+        masses.append((x, low(x) - r * .8 + (R('my', i) - .5) * 26, r))
+    for j in range(int(ry / 56) + 2):
+        for i in range(int(rx * 2 / 80) + 2):
+            x, y = cx - rx + i * 80 + (j % 2) * 40 + R('mx', i, j) * 26 - 13, y_side - 66 - j * 56 + R('mz', i, j) * 22; r = 44 + R('mq', i, j) * 16
+            if k_(x) < .92 and up(x) + r * .45 < y < low(x) - r * 1.2: masses.append((x, y, r))
+    for m, (X, Y, M) in enumerate(masses):
+        for q in range(17):
+            a = q * 2.4 + m; d = math.sqrt((q + .4) / 17); dx, dy = math.cos(a) * d * M * 1.12, math.sin(a) * d * M * .74
+            r = (23 - d * 9) * (.85 + R('q', m, q) * .4) * M / 48
+            lobes.append((X + dx, Y + dy, r, -.1 - dy / M * .62 - dx / M * .2, Y, X, m))
+        back.append((X, Y + 4, M * .95))
+        if Y > low(X) - M * 1.3 and abs(X - cx) > rx * .2:   # 大葉團底下垂幾串葉子，越往下越細
+            for q in range(3):
+                x = X + (q - 1) * M * .62 + R('tx', m, q) * 8; y = Y + M * (.82 if q == 1 else .62)
+                for w in range(2 + int(R('tl', m, q) * 3)): lobes.append((x + math.sin(w + q) * 2, y + w * 8, 9 - w * 1.7, -.2 - w * .03, Y, X, m))
+        tips += [(X + k * M * .55, Y + M * (.74 - abs(k) * .16)) for k in (-1, 0, 1)] + [(X + k * M * .8, Y + M * .1) for k in (-1, 0, 1)]
     im = new(W, H)
-    gx, gy = tr((cw / 2, chh - 6))
-    o = new(W, H); d = ImageDraw.Draw(o)                    # 樹下的影子
+    gx, gy = tr((cx, chh - 6))
+    o = new(W, H)                                           # 樹下的影子
     for k, a in ((1.0, 60), (.82, 50), (.62, 40)):
-        d2 = new(W, H); ImageDraw.Draw(d2).ellipse((gx - cw * .42 * k, gy - 15 * k, gx + cw * .42 * k, gy + 13 * k), fill=(18, 34, 34, a)); o.alpha_composite(d2)
+        d2 = new(W, H); ImageDraw.Draw(d2).ellipse((gx - cw * .46 * k, gy - 17 * k, gx + cw * .46 * k, gy + 14 * k), fill=(18, 34, 34, a)); o.alpha_composite(d2)
     im.alpha_composite(o)
-    bs = [tuple(tr(p) for p in b_[:4]) + b_[4:] for b_ in boughs]
-    wood = bark(limbs(W, H, [tr(p) for p in trunk], bs))
-    lb = [tr((x, y)) + (r * 1.15, r * .9) for x, y, r in lobes]
-    foliage(im, [l for i, l in enumerate(lb) if i % 3 == 0], seed, lift=-.3)
-    im.alpha_composite(wood)
-    foliage(im, [l for i, l in enumerate(lb) if i % 3], seed + 1)
-    for i in range(26):                                      # 樹根旁的草和花，讓樹長在地上
+    huef = lambda x, y: min(.999, max(0, (L.noise(str(seed) + 't', x, y, 74) - .5) * 1.9 + .5 + (rnd('tone', seed, int(x), int(y)) - .5) * .1))
+    foliage(im, [tr((x, y)) + (r * 1.15, r * .85) for x, y, r in back], seed, lift=-.6, huef=huef)
+    im.alpha_composite(bark(limbs(W, H, [tr(p) for p in trunk], [tuple(tr(p) for p in b_[:4]) + b_[4:] for b_ in boughs], False)))
+    front = {tr((l[0], l[1])) + (l[2] * 1.18, l[2] * .92, l[3]): (l[4], l[6], l[1] + l[2]) for l in lobes}
+    foliage(im, list(front), seed + 1, huef=huef, order=lambda l: front[l])
+    for i in range(30):                                      # 樹根旁的草和花，讓樹長在地上
         k = rnd('rg', seed, i); x = gx + (k - .5) * cw * .8; near = abs(k - .5) < .26
         c = int(rnd('rc', seed, i) * 10)
         t = L.cut(L.FL, 9, 3 + i % 2) if i % 2 or near else L.cut(L.FL, c, 3 + i % 2)
         paste(im, t, x - 16, gy - 22 + rnd('ry', seed, i) * 14)
     L.save(im, name)
+    return [p for p in tips if p[1] > 0]
 
 
 def roots(cx, y0, y1, w0, w1):
@@ -165,51 +193,33 @@ def roots(cx, y0, y1, w0, w1):
     return lft + toes + rgt
 
 
-def fill_lobes(seed, box_, keep, step=26, r=(17, 30)):
-    x0, y0, x1, y1 = box_
-    out = []
-    for j in range(int((y1 - y0) / step) + 1):
-        for i in range(int((x1 - x0) / (step + 4)) + 1):
-            x, y = x0 + i * (step + 4) + rnd(seed, i, j) * 18, y0 + j * step + rnd(seed, j, i, 'y') * 14
-            if keep(x, y):
-                out.append((x, y, r[0] + rnd(seed, i, j, 'r') * (r[1] - r[0])))
-    return out
+# 網站繪馬的掛點（樹的像素：x、y、繩長），掛在樹冠下緣的葉團上；訪客的紙籤由 slip_spots 自動找位置
+WIDE_SITES = [(100, 138, 8), (354, 138, 8), (26, 122, 8), (424, 122, 8)]
+TALL_SITES = [(46, 254, 8), (224, 254, 8), (78, 172, 9), (192, 172, 9)]
+
+
+def slip_spots(spots, sites, core, name):
+    """紙籤的掛點：從葉團的下緣挑，避開繪馬和彼此。印出來貼到 systems/treeLayout.js"""
+    (W, H), out = core, []
+    rects = [(x - 29, y - 4, x + 29, y + l + 60) for x, y, l in sites]
+    for k, (x, y) in enumerate(sorted(spots, key=lambda p: rnd('sp', name, int(p[0]), int(p[1])))):
+        l = 4 + rnd('sl', name, k) * 9; r = (x - 11, y - 3, x + 11, y + l + 41)
+        if x < 12 or x > W - 12 or y < 12 or r[3] > H - 30 or any(r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in rects): continue
+        rects.append(r); out.append((x, y, l))
+    print(name, len(out))
+    print('  ' + ', '.join('{ x: %d, y: %d, len: %d }' % tuple(round(v) * 2 for v in p) for p in list(sites) + out))
 
 
 def big_trees():
-    # 橫的（電腦、手機橫拿）：450×270，枝條走向跟以前一樣，外面再接出去
-    inner = [((204, 176), (150, 150), (70, 130), (-16, 128), 17, 9), ((214, 162), (180, 110), (120, 70), (40, -16), 18, 9), ((240, 156), (236, 100), (220, 50), (196, -16), 15, 8),
-             ((262, 156), (272, 100), (292, 50), (318, -16), 15, 8), ((288, 162), (322, 110), (382, 70), (462, -16), 18, 9), ((296, 176), (352, 150), (420, 130), (466, 128), 17, 9)]
-    global WIDE_BOUGHS, TALL_BOUGHS
-    WIDE_BOUGHS = inner
-    # 枝條末端收在樹冠裡：整棵樹看得到完整的輪廓，四周是天空
-    outer = [((-16, 128), (-32, 126), (-44, 116), (-54, 102), 9, 3), ((40, -16), (24, -30), (10, -40), (-6, -48), 9, 4), ((196, -16), (190, -34), (184, -46), (178, -58), 8, 4), ((318, -16), (322, -34), (328, -46), (334, -58), 8, 4),
-             ((462, -16), (476, -30), (488, -38), (500, -44), 9, 4), ((466, 128), (482, 126), (494, 116), (504, 102), 9, 3)]
-    trunk = roots(249, 150, 262, 54, 92)
-    dome = lambda cx, cy, rx, ry: (lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1)
-    crown = dome(225, 44, 278, 112)
-    ex = fill_lobes('exl', (-70, -90, 520, 130), lambda x, y: crown(x, y) and not (-14 < x < 464 and y > -10) and y < 112)
-    stand_tree((450, 270), (190, 170, 16), trunk, inner + outer, [l for l in BIG_LOBES if crown(l[0], l[1])] + ex + [(x, y, 25) for x, y in ((-56, 100), (-38, 88), (-4, -46), (14, -50), (30, -60), (-22, -28), (500, -40), (482, -52), (466, -58), (510, -20), (508, 98), (490, 86))] + [(x, y, 24) for x, y in ((-54, 110), (506, 108), (-8, -52), (504, -48))], 'tree-wide.png', 31)
-    # 直的（手機直拿）：270×430，樹比較高，枝條一層一層往兩邊伸
-    bt = [((112, 330), (92, 300), (50, 276), (-14, 268), 14, 7), ((158, 330), (180, 298), (224, 282), (284, 276), 14, 7), ((118, 300), (96, 240), (56, 196), (-14, 176), 14, 7), ((152, 300), (176, 240), (216, 198), (284, 184), 14, 7),
-          ((126, 280), (112, 200), (72, 120), (-14, 84), 14, 6), ((146, 280), (160, 200), (206, 128), (284, 92), 14, 6), ((132, 270), (128, 180), (112, 80), (96, -16), 12, 7), ((140, 270), (146, 180), (166, 80), (184, -16), 12, 7)]
-    TALL_BOUGHS = bt
-    ot = [((96, -16), (92, -26), (88, -34), (84, -42), 7, 4), ((184, -16), (188, -26), (192, -34), (196, -42), 7, 4)]
-    crown2 = dome(135, 92, 172, 150)
-    def keep(x, y):
-        if not crown2(x, y) and not (y > 190 and (-34 < x < 14 or 256 < x < 304) and y < 285): return False
-        if y < 52: return True
-        side = min(abs(x), abs(270 - x)) if 0 <= x <= 270 else 0
-        bough = min(abs(y - (178 - (x < 135) * 6)), abs(y - 88), abs(y - 270))
-        return (side < 26 and bough < 26) or (not -10 < x < 280 and y < 300 and rnd('kp', int(x // 28), int(y // 26)) < .72)
-    lb = fill_lobes('tall', (-150, -210, 420, 300), keep, 27, (17, 28))
-    stand_tree((270, 430), (150, 220, 16), roots(135, 262, 422, 26, 62), bt + ot, lb, 'tree-tall.png', 41)
-    # 直式的掛點：從每根枝條的下緣取
-    for bi, ts in ((4, (.55, .85)), (5, (.6, .88)), (2, (.5, .82)), (3, (.55, .86)), (0, (.55, .9)), (1, (.6, .9)), (6, (.72,)), (7, (.66,))):
-        p0, p1, p2, p3, w0, w1 = bt[bi]
-        for t in ts:
-            x, y = [(1 - t) ** 3 * p0[k] + 3 * t * (1 - t) ** 2 * p1[k] + 3 * t * t * (1 - t) * p2[k] + t ** 3 * p3[k] for k in (0, 1)]
-            print('  { x: %d, y: %d, len: 12 },' % (round(x * 2), round((y + (w0 + (w1 - w0) * t ** .8) * .7) * 2)))
+    # 橫的（電腦、手機橫拿）450×270；直的（手機直拿）270×430
+    c = stand_tree((450, 270), (190, 280, 16), roots(227, 148, 262, 38, 84),
+                   [((206, 172), (188, 140), (150, 122), (104, 92), 21, 8), ((248, 172), (268, 140), (308, 122), (354, 92), 21, 8), ((224, 160), (216, 130), (206, 100), (196, 40), 20, 9), ((236, 160), (246, 130), (256, 100), (268, 40), 18, 9)],
+                   (227, 62, 272, 318, 118, 146), 'tree-wide.png', 31)
+    slip_spots(c, WIDE_SITES, (450, 270), 'wide')
+    c = stand_tree((270, 430), (150, 270, 16), roots(135, 276, 422, 30, 64),
+                   [((120, 300), (106, 264), (76, 244), (40, 206), 18, 7), ((150, 300), (166, 264), (196, 244), (232, 206), 18, 7), ((132, 290), (128, 250), (118, 220), (112, 160), 16, 8), ((140, 290), (146, 250), (154, 220), (164, 160), 15, 8)],
+                   (135, 176, 176, 420, 236, 268), 'tree-tall.png', 43)
+    slip_spots(c, TALL_SITES, (270, 430), 'tall')
 
 
 def map_tree():
@@ -311,9 +321,10 @@ def plaques():
     cols = ['pink', 'purple', 'teal', 'gold']
     for i in range(4):
         ema(cols[i]).save(os.path.join(U, f'ema-{i}.png')); slip(cols[i]).save(os.path.join(U, f'slip-{i}.png'))
-        k = new(20, 12); d = ImageDraw.Draw(k)                                    # 綁在枝條上的繩結
-        for y in (2, 5): d.line((4, y + 1, 15, y), fill=INK, width=3); d.line((4, y + 1, 15, y), fill=ROPE[2]); d.point((8, y), fill=ROPE[3])
-        d.rectangle((8, 4, 11, 9), fill=INK); d.rectangle((9, 5, 10, 8), fill=ROPE[3]); k.save(os.path.join(U, f'knot-{i}.png'))
+        k = new(20, 12); c = RGBS[cols[i]]                                        # 綁繩子的地方：一小撮葉子蓋住繩頭
+        for q, (x, y, t) in enumerate(((4, 5, 1), (12, 5, 1), (8, 6, 1), (2, 3, 2), (14, 3, 2), (6, 4, 2), (10, 4, 3), (8, 1, 3), (4, 1, 3), (12, 1, 2))):
+            for dx, dy in LEAVES[q % 4]: k.putpixel((min(18, x + dx), min(10, y + dy)), c[t])
+        a_ = np.array(k); op = a_[..., 3] > 0; a_[ndi.binary_dilation(op) & ~op] = c[0]; Image.fromarray(a_, 'RGBA').save(os.path.join(U, f'knot-{i}.png'))
     lv = new(8 * 4, 8); d = ImageDraw.Draw(lv)                                    # 被風吹走的葉子
     for i, col in enumerate(cols):
         c = RGBS[col]; x = i * 8
@@ -489,28 +500,7 @@ def face(n, name, pal=None):
     Image.fromarray(a, 'RGBA').save(os.path.join(OUT, name + '.png'))
 
 
-def more_spots():
-    """願望紙籤的掛點：沿著每根枝條的下緣找，避開已經有的牌子。印出來貼到 systems/treeLayout.js 的 *_MORE"""
-    import re
-    src = open(os.path.join(ROOT, 'js', 'systems', 'treeLayout.js')).read()
-    for name, (W, H), bs in (('ANCHORS', (450, 270), WIDE_BOUGHS), ('TALL_ANCHORS', (270, 430), TALL_BOUGHS)):
-        block = src[src.index('const %s = ' % name):]; block = block[:block.index(']);')]
-        old = [tuple(int(v) / 2 for v in m) for m in re.findall(r'x: (\d+), y: (\d+), len: (\d+)', block)]
-        rects = [(x - (29 if i < 4 else 9), y - 4, x + (29 if i < 4 else 9), y + l + (60 if i < 4 else 41)) for i, (x, y, l) in enumerate(old)]
-        out = []
-        for k in range(4000):
-            b = bs[int(rnd('ms', name, k) * len(bs))]; t = .3 + .65 * rnd('mt', name, k)
-            p0, p1, p2, p3, w0, w1 = b
-            x, y = [(1 - t) ** 3 * p0[i] + 3 * t * (1 - t) ** 2 * p1[i] + 3 * t * t * (1 - t) * p2[i] + t ** 3 * p3[i] for i in (0, 1)]
-            y += (w0 + (w1 - w0) * t ** .8) * .7; l = 4 + rnd('ml', name, k) * 12
-            r = (x - 9, y - 4, x + 9, y + l + 41)
-            if x < 8 or x > W - 8 or y < 4 or r[3] > H - 6 or any(r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in rects): continue
-            rects.append(r); out.append('{ x: %d, y: %d, len: %d }' % (round(x) * 2, round(y) * 2, round(l) * 2))
-            if len(out) >= 18: break
-        print(name, len(out)); print('  ' + ', '.join(out))
-
-
 if __name__ == '__main__':
     L.save(map_tree(), 'wish-tree.png')
-    big_trees(); plaques(); more_spots()
+    big_trees(); plaques()
     cards(); skins(); face(6, 'face-keeper'); face(13, 'face-dealer')

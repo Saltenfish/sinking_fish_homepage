@@ -233,7 +233,7 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 .chatty .board{height:min(100%,680px)}
 .chatty .panel-body{display:flex;flex-direction:column}
 .chat{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
-.chat-head{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:var(--small)}.chat-head .slot-img{width:52px;object-fit:contain}
+.chat-head{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:var(--small)}.chat-head .slot{width:92px;height:64px}.chat-head .slot-img{width:72px;object-fit:contain}
 .chat-msgs{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:14px 12px;background:#2a8598;border:4px solid var(--line);box-shadow:inset 0 4px 0 #1f6478;scrollbar-width:thin}
 .chat-row{display:flex}.chat-row.me{justify-content:flex-end}
 .chat-bub{max-width:82%;padding:8px 14px;background:var(--cream);color:var(--ink);box-shadow:0 0 0 3px var(--line);white-space:pre-wrap;word-break:break-word;margin:0 6px}
@@ -294,14 +294,15 @@ kbd{font:inherit;font-size:var(--small);min-width:36px;text-align:center;padding
 @media (prefers-reduced-motion:reduce){.wind-leaves{display:none}.plaque{animation:none}.hang{animation-name:breeze}}
 @keyframes breeze{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
 .tree-bar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;width:min(520px,calc(100% - 24px))}
-.tree-bar .btn{flex:none}
+.tree-bar .btn{flex:none}.tree-bar{align-items:flex-end;justify-content:center}.tree-bar [hidden]{display:none}.tree-bar textarea{display:block;max-height:calc(4.6em + 24px);overflow-y:auto;scrollbar-width:none;line-height:1.35}
+.tree-count{position:absolute;left:6px;bottom:calc(100% + 4px);font-size:var(--small);color:#fff6dc;background:rgba(40,22,30,.72);padding:0 8px}.tree-count:empty{display:none}
 .tree-more{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:3}
 .vp-portrait .tree-more{bottom:calc(76px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
 /* 手機打字：輸入列移到鍵盤上面，樹和其他東西都不動 */
 .typing .tree .tree-bar{bottom:calc(var(--kb) + 8px);z-index:5}.typing .tree-more{display:none}
 .typing .panel.boarded{padding-bottom:calc(var(--kb) + 6px)}
 .touch-ui input,.touch-ui textarea{font-size:16px}      /* 小於 16px 時 iPhone 會自動把整個畫面放大 */
-.held-wish{font-size:var(--big);line-height:1.4;text-wrap:balance}.held-note{font-size:var(--small);color:#8a5a3c}
+.held-wish{font-size:var(--big);line-height:1.4;text-wrap:balance}.held-wish.long{font-size:var(--mid);text-align:left;text-wrap:wrap}.held-note{font-size:var(--small);color:#8a5a3c}
 .held{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:radial-gradient(circle at 50% 50%,rgba(30,20,50,.18),rgba(30,20,50,.5))}
 .held-card{position:relative;width:336px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;margin-top:60px;padding:6px 24px 22px;color:#4a2618;background:url(../assets/open/held-mid.png) 0 0/336px 192px repeat-y;image-rendering:pixelated;animation:hold .22s steps(5) both;transform-origin:50% -300px}
 .held-card::before{content:'';position:absolute;left:-12px;bottom:calc(100% - 2px);width:360px;height:88px;background:url(../assets/open/held-top.png) 0 0/100% 100%;image-rendering:pixelated}

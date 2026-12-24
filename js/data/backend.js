@@ -6,6 +6,6 @@
    這個網址不是密碼，公開沒關係；誰能寫什麼由那支程式控制。
 ============================================================ */
 export const wishBoard = {
-  url: '',            // 例：'https://sinking-fish-wishes.你的名字.workers.dev'
-  perDay: 5,          // 同一個瀏覽器一天最多掛幾張
+  url: 'https://sinking-fish-homepage.saltenfish0402.workers.dev',      // 留空就變回只存在自己的瀏覽器
+  max: 1,             // 一個裝置（瀏覽器）最多同時掛幾張；取下之後可以再寫一張
 };
