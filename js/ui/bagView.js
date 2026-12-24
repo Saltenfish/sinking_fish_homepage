@@ -3,11 +3,11 @@
 import { h } from './dom.js';
 import { assetImg, itemSlot, cssUrl } from './icon.js';
 
-const CAT_NAMES = { seed: '種子', crop: '作物', fish: '漁獲', bug: '昆蟲', treasure: '寶物', misc: '道具' };
+const CAT_NAMES = { seed: '種子', crop: '作物', forage: '採集', fish: '漁獲', bug: '昆蟲', treasure: '寶物', dish: '料理', misc: '道具' };
 const MIN_SLOTS = 36;      // 物品格至少畫這麼多格，空的也看得到格子
 
 export function bagView(game) {
-  const { reg, inv, cards, ach, ui, wallet, assets, shop } = game;
+  const { reg, inv, cards, ach, ui, wallet, assets, shop, cooking } = game;
   const content = h('div', { class: 'bag-content' });
   const picked = { 物品: null, 圖鑑: null };
 
@@ -18,7 +18,8 @@ export function bagView(game) {
       h('b', { class: 'details-name', text: unknown ? '？？？' : item.name }), h('span', { class: 'tag', text: CAT_NAMES[item.cat] || '' }),
       h('p', { text: unknown ? '還沒發現。繼續在鎮上逛逛吧。' : item.desc || '' }),
       count === null ? null : h('div', { class: 'kv' }, h('span', { text: '持有' }), h('b', { text: String(count) })),
-      unknown || !item.sell ? null : h('div', { class: 'kv' }, h('span', { text: '賣價' }), h('b', { class: 'coin', text: String(item.sell) })));
+      unknown || !item.sell ? null : h('div', { class: 'kv' }, h('span', { text: '賣價' }), h('b', { class: 'coin', text: String(item.sell) })),
+      count && item.cat === 'dish' ? h('button', { class: 'btn go', type: 'button', text: '吃掉', onclick: () => { if (cooking.eat(item.id).ok) ui.toast('吃飽了，腳步變輕了'); select('物品'); } }) : null);
   }
 
   const tabs = {

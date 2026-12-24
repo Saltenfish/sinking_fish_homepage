@@ -97,18 +97,19 @@ export function createWorld({ game, maps, input, camera }) {
     const p = world.player;
     if (ui.isBlocking()) { wantInteract = false; p.speed = 0; return; }
     const ax = input.axis();
+    const speed = CONFIG.PLAYER_SPEED * (game.cooking?.mealLeft() > 0 ? CONFIG.MEAL_SPEED : 1);     // 吃過料理走得快
     let dx = 0, dy = 0;
 
     if (ax.mag > 0) {
       path = null; tapTarget = null;
-      dx = ax.x * CONFIG.PLAYER_SPEED * ax.mag * dt;
-      dy = ax.y * CONFIG.PLAYER_SPEED * ax.mag * dt;
+      dx = ax.x * speed * ax.mag * dt;
+      dy = ax.y * speed * ax.mag * dt;
     } else if (path) {
       if (!path.length) path = null;
       else {
         const gx = path[0].x + 0.5, gy = path[0].y + 0.5;
         const ddx = gx - p.x, ddy = gy - p.y, dist = Math.hypot(ddx, ddy);
-        const stepLen = CONFIG.PLAYER_SPEED * (tapTarget?.sneak ? CONFIG.SNEAK_RATE : 1) * dt;
+        const stepLen = speed * (tapTarget?.sneak ? CONFIG.SNEAK_RATE : 1) * dt;
         if (dist <= stepLen) { dx = ddx; dy = ddy; path.shift(); }
         else { dx = (ddx / dist) * stepLen; dy = (ddy / dist) * stepLen; }
       }

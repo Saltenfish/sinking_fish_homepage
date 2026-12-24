@@ -22,12 +22,12 @@ export function createFishing({ reg, inv, progress, clock, bus, rng = Math.rando
     /* 咬鉤的時間點（畫面用來安排浮標動畫） */
     get biteAt() { return s ? s.biteAt : 0; },
 
-    /* 開始釣魚。背包有魚餌會自動用掉一個，等待時間變短 */
-    start(now) {
+    /* 開始釣魚。place：'stream' 溪邊、'sea' 海邊（掉落表不同）。背包有魚餌會自動用掉一個，等待時間變短 */
+    start(now, place = 'stream') {
       if (s) return false;
       const bait = inv.remove('bait', 1);
       const wait = randInt(rng, waitMs[0], waitMs[1]) * (bait ? baitRate : 1);
-      s = { state: 'waiting', biteAt: now + Math.round(wait), biteUntil: 0, bait };
+      s = { state: 'waiting', biteAt: now + Math.round(wait), biteUntil: 0, bait, place };
       return true;
     },
 
@@ -45,7 +45,7 @@ export function createFishing({ reg, inv, progress, clock, bus, rng = Math.rando
       api.update(now);
       if (!s) return { state: 'missed' };
       if (s.state === 'waiting') return end('early');
-      const itemId = rollLoot(reg.fish, { rng, phase: clock.phase() });
+      const itemId = rollLoot(s.place === 'sea' ? reg.lootTables.sea : reg.fish, { rng, phase: clock.phase() });
       if (!itemId) return end('missed');
       inv.add(itemId, 1);
       progress.inc('catches');

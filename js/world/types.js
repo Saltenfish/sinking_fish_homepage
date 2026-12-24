@@ -17,6 +17,9 @@ import { CONFIG } from '../config.js';
 import { rollLoot } from '../systems/loot.js';
 import { splitRings } from '../systems/ringModel.js';
 import { bugReaction } from '../systems/bugs.js';
+import { boxBlocked } from '../engine/collision.js';
+import { talks } from '../data/talks.js';
+import { playNote } from '../core/sound.js';
 
 const types = new Map();
 export function register(name, factory) {
@@ -37,6 +40,12 @@ export const ART = Object.freeze({
   pond: { x: -0.25, y: 0, w: 1.5, h: 1 },
   market: { x: 0, y: -3, w: 5, h: 5 },
   tank: { x: -0.25, y: -1.75, w: 3.5, h: 2.75 },
+  requests: { x: -0.5, y: -1, w: 2, h: 2 },
+  fire: { x: -0.25, y: -0.4, w: 1.5, h: 1.5 },
+  cook: { x: -0.25, y: -0.7, w: 1.5, h: 1.75 },
+  parasol: { x: -0.75, y: -2.1, w: 3, h: 3 },
+  song: { x: 0, y: -0.5, w: 1, h: 1.5 },
+  songchest: { x: 0, y: -0.5, w: 1, h: 1.5 },
   casino: { x: -0.25, y: -4.25, w: 6.5, h: 6.25 },
 });
 
@@ -54,6 +63,10 @@ export const ACT = Object.freeze({
   tank: { burst: 'bubbles', at: [1.5, -0.6], wait: 320 },
   hut: { burst: 'dust', at: [1, 1], wait: 240 }, market: { burst: 'dust', at: [2.5, 2], wait: 240 }, casino: { burst: 'dust', at: [3, 2], wait: 240 },
   bugspot: { burst: 'spark', at: [0.5, 0.5], wait: 0 },
+  requests: { burst: 'dust', at: [0.5, 0.8], shake: 1, wait: 160 },
+  cook: { burst: 'bubbles', at: [0.5, -0.1], shake: 1, wait: 300 }, fire: { burst: 'spark', at: [0.5, 0], wait: 260 },
+  pickup: { burst: 'dust', at: [0.5, 0.7], wait: 160 }, bottle: { burst: 'splash', at: [0.5, 0.6], ring: true, wait: 300 },
+  parasol: { burst: 'dust', at: [1.3, 0.6], wait: 200 }, song: { burst: 'magic', at: [0.5, 0.2], wait: 200 }, songchest: { burst: 'spark', at: [0.5, 0.2], shake: 2, wait: 260 },
 });
 /* 播放一個物件的互動動畫，回傳要等幾毫秒 */
 export function playAct(game, e, strength = 1) {
@@ -238,9 +251,11 @@ register('plot', (def, game) => {
 
 /* ---------- 釣魚點 ---------- */
 register('fishspot', (def, game) => ({
+  // place: 'sea' 是海邊的棧橋，釣到的東西不一樣
   color: () => '#90caf9', label: () => '釣',
-  prompt: () => '釣魚',
-  interact: () => game.ui.show('fishing'),
+  sprite: () => (def.place === 'sea' ? 'ent.fishspot.sea' : 'ent.fishspot'),
+  prompt: () => (def.place === 'sea' ? '海釣' : '釣魚'),
+  interact: () => game.ui.show('fishing', { place: def.place }),
 }));
 
 /* ---------- 隱藏池塘（魚魚的家） ---------- */
@@ -394,3 +409,188 @@ register('deco', (def) => ({
   sprite: () => (typeof def.sprite === 'string' ? def.sprite : 'ent.deco'),
   flat: def.flat === true,
 }));
+
+/* ════════════ 南邊：營地、花園、沙灘 ════════════ */
+const oneOf = (game, list) => list[Math.min(list.length - 1, Math.floor(game.rng() * list.length))];
+const isNight = (game) => game.clock.phase() === 'night';
+
+/* ---------- 委託板 ---------- */
+register('requests', (def, game) => ({
+  color: () => '#a4573a', label: () => '委託',
+  prompt: () => '看委託',
+  interact: () => game.ui.show('requests'),
+  /* 今天還有沒完成的委託：板子上方有一個小小的驚嘆號 */
+  drawOver(ctx, px, py, tile, time) {
+    if (!game.requests || time - (this.at || -9) > 1) { this.at = time; this.todo = game.requests ? game.requests.left() > 0 : false; }
+    if (!this.todo) return;
+    const x = px + tile / 2 - 3, y = py - tile * 1.6 + Math.round(Math.sin(time * 3) * 2);
+    ctx.fillStyle = '#2a1722'; ctx.fillRect(x - 1, y - 1, 8, 18);
+    ctx.fillStyle = '#ffd76a'; ctx.fillRect(x + 1, y + 1, 4, 9); ctx.fillRect(x + 1, y + 12, 4, 3);
+  },
+}));
+
+/* ---------- 營地大鍋、營火、海灘傘 ---------- */
+register('cook', (def, game) => ({
+  color: () => '#4a4458', label: () => '鍋',
+  glow: () => 1.8,
+  prompt: () => '煮東西',
+  interact: () => game.ui.show('cook'),
+}));
+register('fire', (def, game) => ({
+  color: () => '#e07a30', label: () => '火',
+  glow: () => 4,
+  prompt: () => '烤火',
+  interact: () => game.ui.say(oneOf(game, isNight(game) ? [...talks.fireNight, ...talks.fire] : talks.fire)),
+}));
+register('parasol', (def, game) => ({
+  color: () => '#d9483f', label: () => '傘',
+  prompt: () => '躺一下',
+  interact: () => game.ui.say(oneOf(game, talks.parasol)),
+}));
+
+/* ---------- 採集：蘑菇、貝殼。table 是掉落表的名字；拿走之後過一段時間才再出現 ---------- */
+register('pickup', (def, game) => {
+  const key = `pick:${def.id}`, ready = () => game.progress.cooldownLeft(key, CONFIG.DAILY_CD_MS) === 0;
+  return {
+    color: () => '#e8a878', label: () => '',
+    sprite: () => `ent.${def.table}.${def.kind || 0}`,
+    visible: ready,
+    prompt: () => (ready() ? (def.table === 'beach' ? '撿起來' : '採蘑菇') : null),
+    interact() {
+      const got = forage(game, key, CONFIG.DAILY_CD_MS, def.table);
+      if (got !== 'cooldown') game.progress.inc('foraged');
+    },
+  };
+});
+
+/* ---------- 漂流瓶：每隔幾個小時漂來一個。接了共用許願樹的話，裡面會是別人的願望 ---------- */
+register('bottle', (def, game) => {
+  const ready = () => game.progress.cooldownLeft('bottle', CONFIG.DAILY_CD_MS) === 0;
+  return {
+    color: () => '#78c4b2', label: () => '瓶',
+    visible: ready,
+    prompt: () => (ready() ? '打開瓶子' : null),
+    async interact() {
+      game.progress.markCooldown('bottle'); game.progress.inc('bottles');
+      let wishes = [];
+      if (game.board?.enabled) wishes = (await game.board.load().catch(() => [])).filter((w) => !game.board.isMine(w.id));
+      const lines = wishes.length && game.rng() < 0.6 ? [`「${oneOf(game, wishes).text}」`, '（好像是從許願樹那邊漂來的。）'] : oneOf(game, talks.bottle);
+      await game.ui.say(['（瓶子裡有一張捲起來的紙。）', ...lines]);
+    },
+  };
+});
+
+/* ---------- 音符花園：照石碑的順序踩石頭 ---------- */
+export const SONG = Object.freeze([0, 2, 4, 3, 1]);
+const NOTE_NAMES = ['紅', '黃', '綠', '藍', '紫'];
+/* 純函式：踩了 seq 之後又踩 n，回傳新的進度。踩錯就從頭（踩到的剛好是第一個音就算第一步） */
+export function songStep(seq, n) {
+  if (seq.length >= SONG.length) seq = [];
+  if (SONG[seq.length] === n) return [...seq, n];
+  return SONG[0] === n ? [n] : [];
+}
+register('song', (def, game) => ({
+  color: () => '#958680', label: () => '碑',
+  prompt: () => '讀石碑',
+  async interact() {
+    const muted = game.progress.flag('muted');
+    await game.ui.say(game.progress.flag('songDone') ? ['「謝謝你的歌。」', '石頭隨時都可以踩著玩。'] : ['石碑上刻著：', `「${SONG.map((n) => NOTE_NAMES[n]).join('、')}。照著走，寶箱會為你打開。」`, '踩錯了就從頭來。不想踩到的石頭，從旁邊繞過去就好。']);
+    const i = await game.ui.choose('石頭的聲音', [muted ? '打開聲音' : '關掉聲音', '就這樣']);
+    if (i === 0) { if (muted) game.progress.clearFlag('muted'); else game.progress.setFlag('muted'); }
+  },
+}));
+register('note', (def, game) => {
+  let on = false, lit = 0;
+  return {
+    flat: true, color: () => '#b8a8d8', label: () => '♪',
+    sprite: () => `ent.note.${def.note}${lit > 0 ? '.lit' : ''}`,
+    glow: () => (lit > 0 ? 1.4 : 0),
+    update(dt) {
+      lit = Math.max(0, lit - dt);
+      const p = game.world.player, here = Math.abs(p.x - def.x - 0.5) < 0.5 && Math.abs(p.y - def.y - 0.55) < 0.42;
+      if (here && !on) {
+        lit = 0.7;
+        if (!game.progress.flag('muted')) playNote(def.note);
+        game.fx?.burst('spark', def.x + 0.5, def.y + 0.2, 0.6);
+        game.song = songStep(game.song || [], def.note);
+        if (game.song.length === SONG.length && game.progress.setFlag('songDone')) { game.ui.toast('喀。寶箱打開了'); game.fx?.burst('magic', 44.5, 36); }
+      }
+      on = here;
+    },
+  };
+});
+register('songchest', (def, game) => {
+  const open = () => game.progress.flag('songChest');
+  return {
+    color: () => '#8a5638', label: () => '箱',
+    sprite: () => (open() ? 'ent.songchest.open' : 'ent.songchest'),
+    prompt: () => (open() ? null : '寶箱'),
+    interact() {
+      if (!game.progress.flag('songDone')) return game.ui.say(['鎖住了。鎖孔的形狀像一個音符。']);
+      game.progress.setFlag('songChest');
+      game.wallet.add(200, 'chest'); game.inv.add('seed_star', 2); game.inv.add('shell_pearl', 1);
+      return undefined;
+    },
+  };
+});
+
+/* ---------- 會走動的小動物。area 是活動範圍 [x0, y0, x1, y1]；follow 是跟著誰 ---------- */
+const CRITTERS = {
+  cat: { speed: 1.1, art: { x: -0.25, y: -0.35, w: 1.5, h: 1.25 }, prompt: '橘貓', love: 'catLove', talk: 'cat', gift: 'cat' },
+  duck: { speed: 0.9, art: { x: -0.25, y: -0.35, w: 1.5, h: 1.25 }, prompt: '鴨子', water: true, love: 'duckLove', talk: 'duck', gift: 'duck' },
+  duckling: { speed: 1.15, art: { x: 0, y: 0, w: 1, h: 0.875 }, water: true },
+};
+register('critter', (def, game) => {
+  const C = CRITTERS[def.kind];
+  if (!C || !Array.isArray(def.area)) throw new Error(`不認得的動物：${def.kind}`);
+  const [x0, y0, x1, y1] = def.area;
+  let goal = null, rest = 2, moving = false;
+  const free = (x, y) => (C.water ? game.world.map.solid(Math.floor(x + 0.5), Math.floor(y + 0.5)) : !boxBlocked(game.world.map, game.world.solids, x + 0.5, y + 0.7, 0.3));
+  const near = (e, d) => Math.hypot(game.world.player.x - e.x - 0.5, game.world.player.y - e.y - 0.5) < d;
+  return {
+    art: { ...C.art }, flip: false,
+    color: () => '#f0a04c', label: () => '',
+    sprite() { return def.kind !== 'cat' ? `ent.${def.kind}` : moving ? 'ent.cat.walk' : isNight(game) && !near(this, 1.6) ? 'ent.cat.nap' : 'ent.cat.sit'; },
+    prompt: () => C.prompt || null,
+    update(dt) {
+      const p = game.world.player;
+      moving = false;
+      if (def.follow) {                                      // 小鴨排隊跟著前面那隻
+        const lead = game.world.entities.find((e) => e.id === def.follow);
+        if (lead) { const dx = lead.x - this.x, dy = lead.y + 0.12 - this.y, d = Math.hypot(dx, dy); goal = d > 0.95 ? { x: this.x + (dx / d) * (d - 0.9), y: this.y + (dy / d) * (d - 0.9) } : null; }
+      } else if (C.water && near(this, 7) && !near(this, 1)) goal = { x: Math.min(x1, Math.max(x0, p.x - 0.5)), y: Math.min(y1, Math.max(y0, p.y - 0.5)) };       // 鴨子看到人會游過來
+      else if (def.kind === 'cat' && near(this, 1.5)) { goal = null; rest = 1.5; this.flip = p.x < this.x + 0.5; return; }   // 貓看到人走近會坐下來等
+      else if (!goal && (rest -= dt) <= 0) {
+        const t = { x: x0 + game.rng() * (x1 - x0), y: y0 + game.rng() * (y1 - y0) };
+        rest = 2 + game.rng() * (isNight(game) && def.kind === 'cat' ? 25 : 5);
+        if (free(t.x, t.y)) goal = t;
+      }
+      if (!goal) return;
+      const dx = goal.x - this.x, dy = goal.y - this.y, d = Math.hypot(dx, dy), step = C.speed * dt;
+      if (d < 0.08) { goal = null; return; }
+      const nx = this.x + (dx / d) * Math.min(step, d), ny = this.y + (dy / d) * Math.min(step, d);
+      if (!free(nx, ny)) { if (free(nx, this.y) && Math.abs(dx) > 0.1) this.x = nx; else if (free(this.x, ny) && Math.abs(dy) > 0.1) this.y = ny; else goal = null; }
+      else { this.x = nx; this.y = ny; }
+      if (Math.abs(dx) > 0.05) this.flip = dx < 0;
+      moving = true;
+    },
+    async interact() {
+      if (!C.prompt) return;
+      const cat = def.kind === 'cat', food = cat ? game.inv.list('fish').sort((a, b) => (a.item.sell || 0) - (b.item.sell || 0))[0] : game.inv.list().find((e) => e.item.id === 'feed' || e.item.id === 'crop_turnip');
+      const act = await game.ui.choose(C.prompt, [cat ? '摸摸牠' : '打招呼', food ? `餵${food.item.name}（剩 ${food.count}）` : (cat ? '餵魚（沒有魚）' : '餵東西（沒有飼料或蕪菁）')]);
+      if (act < 0 || (act === 1 && !food)) return;
+      const heart = () => game.fx?.burst('hearts', this.x + 0.5, this.y - 0.1);
+      if (act === 0) {
+        heart();
+        if (game.progress.cooldownLeft(`pet:${def.kind}`, 60000) === 0) { game.progress.markCooldown(`pet:${def.kind}`); game.progress.inc(C.love); }
+        await game.ui.say(oneOf(game, cat && isNight(game) ? talks.catNight : talks[C.talk]));
+        return;
+      }
+      if (!game.inv.remove(food.item.id, 1)) return;
+      heart(); game.progress.inc(C.love, 3);
+      const got = forage(game, `gift:${def.kind}`, CONFIG.TANK_GIFT_CD_MS, C.gift);
+      await game.ui.say(got === 'cooldown' || got === 'nothing' ? [cat ? '（牠吃得很開心，尾巴豎得高高的。）' : '（牠們圍過來，一下子就吃完了。）'] : [cat ? '（牠吃完之後跑進草叢，叼了一樣東西放在你腳邊。）' : '（鴨子鑽進水裡，叼了一樣東西上來給你。）']);
+    },
+  };
+});
+

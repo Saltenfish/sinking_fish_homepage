@@ -17,10 +17,11 @@ test('tilemap：格式錯誤會給出明確訊息', () => {
 
 test('town：地圖可載入；物件 id 不重複、都在地圖內、不放在擋路的格子上', () => {
   const map = createTilemap(town);
-  assert.equal(map.w, 50); assert.equal(map.h, 30);
+  assert.equal(map.w, 50); assert.equal(map.h, 55);
   const ids = new Set();
   for (const o of town.objects) {
     assert.ok(!ids.has(o.id), `id 重複：${o.id}`); ids.add(o.id);
+    if (o.type === 'critter' || (o.type === 'deco' && map.char(o.x, o.y) === '#')) continue;      // 鴨子在水裡；樹林帶的樹本來就站在擋路的格子上
     for (let y = o.y; y < o.y + (o.h || 1); y++) for (let x = o.x; x < o.x + (o.w || 1); x++) assert.equal(map.solid(x, y), false, `${o.id} 壓在擋路格 (${x},${y})`);
   }
 });
@@ -30,7 +31,7 @@ test('town：從出生點走得到每一個互動物件（含隱藏池塘）', (
   const solids = town.objects.filter((o) => o.solid).map((o) => ({ x: o.x, y: o.y, w: o.w || 1, h: o.h || 1 }));
   const passable = (x, y) => !map.solid(x, y) && !solids.some((s) => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
   const sx = Math.floor(town.spawn.x), sy = Math.floor(town.spawn.y);
-  for (const o of town.objects) assert.notEqual(findPath(passable, map.w, map.h, sx, sy, o.x, o.y), null, `走不到 ${o.id}`);
+  for (const o of town.objects) if (o.type !== 'critter' && !(o.type === 'deco' && map.char(o.x, o.y) === '#')) assert.notEqual(findPath(passable, map.w, map.h, sx, sy, o.x, o.y), null, `走不到 ${o.id}`);
   // 池塘只能穿過蘆葦到達：把蘆葦當成牆就走不到
   const pond = town.objects.find((o) => o.type === 'pond');
   const noReeds = (x, y) => passable(x, y) && map.char(x, y) !== 'r';

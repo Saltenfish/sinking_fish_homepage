@@ -39,6 +39,10 @@ import { createWishBoard } from './systems/wishBoard.js';
 import { wishBoard as wishConfig } from './data/backend.js';
 import { createTank } from './systems/tank.js';
 import { createUpgrades } from './systems/upgrades.js';
+import { createCooking } from './systems/cooking.js';
+import { createRequests } from './systems/requests.js';
+import { recipes } from './data/recipes.js';
+import { requests as requestData } from './data/requests.js';
 import { upgrades as upgradeData } from './data/upgrades.js';
 import { createFish } from './fish/index.js';
 
@@ -66,6 +70,8 @@ import { mapView } from './ui/mapView.js';
 import { createTouchControls } from './ui/touch.js';
 import { marketView } from './ui/marketView.js';
 import { casinoView } from './ui/casinoView.js';
+import { cookView } from './ui/cookView.js';
+import { requestsView } from './ui/requestsView.js';
 import { tankView } from './ui/tankView.js';
 import { summonFxView } from './ui/summonFxView.js';
 import { wardrobeView, putAvatar } from './ui/wardrobeView.js';
@@ -75,7 +81,7 @@ function boot() {
   const canvas = document.getElementById('game');
 
   /* 1. 資料 */
-  const reg = buildRegistry({ characters, sites, items, crops, fish: fishTable, loot, achievements, offerings, goods, casino: casinoCfg, summonFx, upgrades: upgradeData });
+  const reg = buildRegistry({ characters, sites, items, crops, fish: fishTable, loot, achievements, offerings, goods, casino: casinoCfg, summonFx, upgrades: upgradeData, recipes, requests: requestData });
   if (reg.errors.length) console.warn(`[資料檢查] 有 ${reg.errors.length} 筆資料被略過：\n- ${reg.errors.join('\n- ')}`);
 
   /* 2. 存檔與素材 */
@@ -120,11 +126,13 @@ function boot() {
   const tank = createTank({ save, reg, inv, wallet, progress, bus, capacity: CONFIG.TANK_CAPACITY, happyMs: CONFIG.TANK_HAPPY_MS, giftCdMs: CONFIG.TANK_GIFT_CD_MS, giftPerFish: CONFIG.TANK_GIFT_PER_FISH });
   const fish = createFish({ save, reg, cards, farm, inv, clock, progress, bus, crossStorage: storage, rng });
 
+  const cooking = createCooking({ reg, inv, progress, bus, mealMs: CONFIG.MEAL_MS });
+  const requests = createRequests({ save, reg, inv, wallet, progress, bus });
   const board = createWishBoard({ config: wishConfig, save, fetch: (...a) => window.fetch(...a) });      // 大家共用的願望
 
   /* 4. 介面 */
   const ui = createUI({ root, bus, assets, animMs: CONFIG.SCENE_ANIM_MS });
-  const game = { bus, reg, save, storage, assets, rng, clock, progress, inv, cards, farm, fishing, ach, shop, skins, wallet, market, casino, tank, upgrades, fish, board, ui, world: null };
+  const game = { bus, reg, save, storage, assets, rng, clock, progress, inv, cards, farm, fishing, ach, shop, skins, wallet, market, casino, tank, upgrades, fish, board, cooking, requests, ui, world: null };
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   const fx = game.fx = createFx({ reduced });
   putAvatar(game);
@@ -134,7 +142,9 @@ function boot() {
   ui.register('plaques', () => plaquesView(game));
   ui.register('bag', () => bagView(game));
   ui.register('fishChat', (args) => fishChatView(game, args));
-  ui.register('fishing', () => fishingView(game));
+  ui.register('fishing', (args) => fishingView(game, args));
+  ui.register('cook', () => cookView(game));
+  ui.register('requests', () => requestsView(game));
   ui.register('list', () => listView(game));
   ui.register('menu', () => menuView(game));
   ui.register('hut', () => hutView(game));

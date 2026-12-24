@@ -40,7 +40,7 @@ const isWaterColor = (r, g, b) => b > r + 45 && b > g - 4 && g > 70;
 const isGrassColor = (r, g, b) => g > r + 30 && g > b + 40;
 
 export function createNature({ tile, reduced = false }) {
-  let mask = null, foam = null, offX = 0, tufts = [], box = null, stage = null, pads = [];
+  let mask = null, foam = null, tufts = [], box = null, stage = null, pads = [], seaY = 1e9;      // seaY：海從哪一列開始（整列都是水）
   const LEAF = ['#8fc95a', '#5fa544', '#f3c258', '#f090ae', '#c9dd72'];
 
   /* 地面底圖畫好之後呼叫一次：從底圖的顏色找出哪裡是水、哪裡是草地 */
@@ -74,9 +74,10 @@ export function createNature({ tile, reduced = false }) {
       mg.putImageData(md, 0, 0); fg.putImageData(fd, 0, 0);
       mask = m; foam = f; box = { x: bx - pad, y: -pad, w: bw, h: bh, river: 1e9, riverEnd: -1 };
       for (let x = x0; x <= x1; x++) if (map.tile(x, 1)?.key === 'water') { box.river = Math.min(box.river, x); box.riverEnd = Math.max(box.riverEnd, x); }
-      offX = box.x;
+      seaY = 1e9;
+      for (let y = 0; y < map.h; y++) { let all = true; for (let x = 0; x < map.w && all; x++) all = wet(x, y); if (all) { seaY = y; break; } }
     }
-    for (let i = 0; i < 460; i++) {                          // 草地上會搖的小草
+    for (let i = 0; i < map.w * map.h * 0.3; i++) {                          // 草地上會搖的小草
       const x = Math.floor(hash(i, 1) * map.w * tile), y = Math.floor(hash(i, 2) * map.h * tile);
       const at = (dx, dy) => { const j = ((y + dy + pad) * GW + x + dx + pad) * 4; return isGrassColor(px[j], px[j + 1], px[j + 2]); };
       const t = map.tile(Math.floor(x / tile), Math.floor(y / tile));
@@ -100,7 +101,7 @@ export function createNature({ tile, reduced = false }) {
         const fx = hash(i, 11), mid = 1 - Math.abs(fx - 0.45) * 1.5, speed = 26 + mid * 34 + hash(i, 12) * 12, len = 8 + Math.floor(hash(i, 13) * 18), light = hash(i, 14);
         const base = (hash(i, 15) * LEN + t * speed) % LEN;
         for (let y = base + Math.floor((oy - LEN) / LEN) * LEN; y < oy + h + 30; y += LEN) {
-          if (y + len < oy) continue;
+          if (y + len < oy || y > (seaY - 1) * tile) continue;
           const x = rx - tile + fx * rw;
           for (let k = 0; k < len; k += 4) {
             const yy = y + k, wob = Math.round(Math.sin(yy * 0.045 + i) * 3);
@@ -111,8 +112,21 @@ export function createNature({ tile, reduced = false }) {
       }
       for (let i = 0; i < 5; i++) {                           // 水裡的魚影，偶爾往上游
         const dir = i % 2 ? 1 : -1, y = (((hash(i, 21) * 1100 + dir * t * (14 + i * 3)) % 1100) + 1100) % 1100 - 60, x = rx + tile * (0.9 + hash(i, 22) * 2.2) + Math.sin(t * 0.7 + i * 2) * 8;
+        if (y > seaY * tile) continue;
         const X = Math.round(x - ox), Y = Math.round(y - oy), tail = Math.round(Math.sin(t * 7 + i) * 1.5);
         g.fillStyle = 'rgba(18,66,88,.5)'; g.fillRect(X - 2, Y - 5, 5, 10); g.fillRect(X - 1, Y - 7, 3, 14); g.fillRect(X - 1 + tail, Y - dir * 10 - 1, 3, 4);
+      }
+    }
+    if (seaY < 1e9 && oy + h > (seaY - 2) * tile) {            // 海浪：一道一道橫的浪花，慢慢往岸邊推
+      const W2 = 420, H2 = 8 * tile, top = (seaY - 0.5) * tile;
+      for (let i = 0; i < 34; i++) {
+        const life = (t * 0.075 + hash(i, 61)) % 1, turn = Math.floor(t * 0.075 + hash(i, 61)), a = Math.sin(life * Math.PI);
+        const yy = Math.round(top + hash(i + turn * 13, 62) * H2 - life * 26), len = 18 + Math.floor(hash(i, 63) * 34);
+        for (let x = hash(i + turn * 7, 64) * W2 + Math.floor((ox - W2) / W2) * W2; x < ox + w; x += W2) {
+          g.fillStyle = `rgba(206,240,244,${(a * 0.62).toFixed(2)})`;
+          for (let k = 0; k < len; k += 6) g.fillRect(Math.round(x + k - ox), yy - Math.round(Math.sin((k / len) * Math.PI) * 4) - Math.round(oy), 6, 2);
+          g.fillStyle = `rgba(110,196,208,${(a * 0.6).toFixed(2)})`; g.fillRect(Math.round(x + 5 - ox), yy + 3 - Math.round(oy), len - 10, 2);
+        }
       }
     }
     for (let i = 0; i < pads.length; i++) {                   // 池塘：靜靜的水光
@@ -126,6 +140,10 @@ export function createNature({ tile, reduced = false }) {
     g.globalAlpha = 0.34 + 0.2 * Math.sin(t * 1.8);
     g.drawImage(foam, ox - box.x, oy - box.y, w, h, 0, 0, w, h);
     g.globalAlpha = 0.18; g.drawImage(foam, ox - box.x, oy - box.y, w, h, Math.round(Math.sin(t * 1.8) * 2), Math.round(Math.cos(t * 1.1) * 2), w, h);
+    if (seaY < 1e9 && oy + h > (seaY - 2) * tile) {            // 打上岸的浪：白邊往外退、再推回來
+      const k = Math.sin(t * 1.1), s = Math.round(5 + k * 5), sy = Math.max(0, Math.round((seaY - 2) * tile - oy));
+      g.globalAlpha = 0.5 - k * 0.25; g.drawImage(foam, ox - box.x, oy - box.y + sy, w, h - sy, 0, sy + s, w, h - sy);
+    }
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
     g.drawImage(mask, ox - box.x, oy - box.y, w, h, 0, 0, w, h);
     g.globalCompositeOperation = 'source-over';

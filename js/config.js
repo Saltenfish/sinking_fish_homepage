@@ -27,6 +27,8 @@ export const CONFIG = Object.freeze({
   BUG_CATCH_CD_MS: 30 * 60 * 1000, // 抓到後多久再出現
   FERTILIZER_RATE: 0.3,          // 施肥一次直接增加幾成的生長進度（每株限一次）
   BAIT_WAIT_RATE: 0.4,           // 用魚餌時，等待咬鉤的時間倍率
+  MEAL_MS: 5 * 60 * 1000,        // 吃一道料理，走路變快多久
+  MEAL_SPEED: 1.35,              // 吃飽時的速度倍率
   START_COINS: 50,               // 新手一開始的金幣
   COIN_CAP: 999999,              // 金幣上限
   TANK_CAPACITY: 8,              // 魚缸最多養幾條

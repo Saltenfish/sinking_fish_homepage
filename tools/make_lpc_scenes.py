@@ -115,6 +115,36 @@ def pond():
     return im
 
 
+def camp():
+    """營地：樹林邊的草地，中間留給木板"""
+    im = new(W1, H1)
+    for ty in range(13):
+        for tx in range(20):
+            im.paste(GRASS_FILL[int(rnd('cg', tx, ty) * 7)], (tx * 32, ty * 32))
+    for i in range(46):
+        x, k = rnd('cf', i) * 620, rnd('ck', i); y = 150 + rnd('cy', i) * 240
+        paste(im, cut(FL, int(k * 30) % 9, 3 + i % 2) if k < .6 else cut(PLANTS, int(k * 60) % 6, 0), x, y)
+    for y, x, k in sorted((rnd('cty', i) * 120 - 20, (i * 41) % 700 - 40, rnd('ctk', i)) for i in range(52)):
+        paste(im, TREE['tree1' if k < .4 else 'tree2' if k < .6 else 'dark1' if k < .85 else 'pine'], x - 48, y - 30)
+    return im
+
+
+def fishing_sea():
+    """海釣：跟溪邊同一個構圖，四周是海，遠處顏色深"""
+    im = new(1024, 704)
+    deep = lambda vx, vy: vy < 5 + noise('sd', vx, 0, 4) * 3
+    DEEP = SAND_DEEP  # noqa: F405
+    for ty in range(22):
+        for tx in range(32):
+            c = tuple(int(deep(x, y)) for y in (ty, ty + 1) for x in (tx, tx + 1))
+            im.paste(DEEP.get(c, cut(TER, 1, 24)) if any(c) else WATER_FILL[int(rnd('fw', tx, ty) * 8)], (tx * 32, ty * 32))
+    CL = sheet('Terrain/Rocks, Cliffs.png')
+    for x, y, b in ((40, 330, (0, 0, 64, 92)), (800, 210, (64, 0, 118, 64)), (900, 520, (0, 96, 64, 128)), (110, 560, (128, 0, 192, 60)), (660, 600, (64, 96, 120, 128))):
+        d = ImageDraw.Draw(im); q = CL.crop(b); d.ellipse((x - 6, y + q.height - 14, x + q.width + 6, y + q.height + 6), fill=(214, 243, 246, 255)); d.ellipse((x - 2, y + q.height - 14, x + q.width + 2, y + q.height + 2), fill=(30, 96, 118, 255)); paste(im, q, x, y)
+    pier(im)
+    return im
+
+
 def fishing():
     """1024×704；人物站的點是 (288, 400)，畫面以它為準擺放"""
     im = new(1024, 704)
@@ -142,6 +172,11 @@ def fishing():
         paste(im, cut(PLANTS, 12 + i % 2, 2 + i % 3), x, y)
     for x, y, b in ((90, 430, (4, 4, 2, 2)), (700, 250, (2, 7, 2, 1)), (820, 560, (4, 4, 2, 2)), (150, 260, (2, 7, 2, 1))):
         paste(im, cut(RO, *b), x, y)
+    pier(im)
+    return im
+
+
+def pier(im):
     br = px('Structure/Bridges/Wood Bridge A - Rails.png', 0, 96, 96, 192)     # 棧橋：從下面伸到水中央
     deck = br.crop((6, 24, 90, 72))
     s = Image.new('RGBA', (92, 330), (20, 40, 70, 90)); im.alpha_composite(s, (252, 384))
@@ -154,12 +189,12 @@ def fishing():
             d.rectangle((x, y - 8, x + 9, y + 22), fill=INK); d.rectangle((x + 1, y - 7, x + 8, y + 21), fill=(0x8a, 0x55, 0x38, 255))
             d.rectangle((x + 1, y - 7, x + 8, y - 4), fill=(0xc9, 0x92, 0x5e, 255)); d.rectangle((x + 7, y - 3, x + 8, y + 21), fill=(0x5e, 0x36, 0x2a, 255))
     paste(im, px('Objects/Small Items/Buckets.png', 0, 32, 32, 64), 250, 424)
-    return im
 
 
 st_, sh_ = study(), shop()
 shade(st_, 0, 0, W1, H1, 95); shade(sh_, 0, 0, W1, H1, 60)      # 壓暗一點，前面的木框才跳得出來
-save(st_, 'scene-study.png'); save(sh_, 'scene-shop.png'); save(shrine(), 'scene-shrine.png'); save(pond(), 'scene-pond.png'); save(fishing(), 'scene-fishing.png')
+save(st_, 'scene-study.png'); save(sh_, 'scene-shop.png'); save(shrine(), 'scene-shrine.png'); save(pond(), 'scene-pond.png'); save(fishing(), 'scene-fishing.png'); save(fishing_sea(), 'scene-fishing-sea.png')
+cp_ = camp(); shade(cp_, 0, 0, W1, H1, 70); save(cp_, 'scene-camp.png')
 rp = sheet('FX/WaterRipple.png'); print('ripple', rp.size, sheet('FX/Splash.png').size)
 save(sheet('FX/Splash.png'), 'fx-splash.png'); save(rp, 'fx-ripple.png')
 

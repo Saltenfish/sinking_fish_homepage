@@ -36,4 +36,40 @@ export const loot = {
     { item: 'seed_star', weight: 15 },
     { item: 'seed_turnip', weight: 25 },
   ],
+  /* 海釣（棧橋） */
+  sea: [
+    { item: 'fish_tai', weight: 48 },
+    { item: 'fish_squid', weight: 22 },
+    { item: 'fish_lobster', weight: 12 },
+    { item: 'fish_sword', weight: 5, phases: ['dawn', 'day'] },
+    { item: 'fish_jelly', weight: 14, phases: ['dusk', 'night'] },
+    { item: 'shell_pearl', weight: 2 },
+  ],
+  /* 蘑菇林 */
+  mushroom: [
+    { item: 'mush_brown', weight: 60 },
+    { item: 'mush_gold', weight: 30 },
+    { item: 'mush_morel', weight: 10 },
+  ],
+  /* 沙灘 */
+  beach: [
+    { item: 'shell_scallop', weight: 50 },
+    { item: 'shell_star', weight: 25 },
+    { item: 'shell', weight: 20 },
+    { item: 'shell_pearl', weight: 5 },
+  ],
+  /* 餵過貓、鴨子之後的回禮（每天一次） */
+  cat: [
+    { item: 'fish_small', weight: 30 },
+    { item: 'coin_old', weight: 25 },
+    { item: 'seed_star', weight: 10 },
+    { item: 'mush_morel', weight: 15 },
+    { item: 'leaf_gold', weight: 20 },
+  ],
+  duck: [
+    { item: 'bait', weight: 40 },
+    { item: 'shell_scallop', weight: 35 },
+    { item: 'shell_pearl', weight: 10 },
+    { item: 'seed_turnip', weight: 15 },
+  ],
 };
