@@ -427,7 +427,7 @@ def pond_rock(found):
     paste(im, r2, 0, 31 - r2.height); paste(im, r, 25, 31 - r.height)
     leaves(im, [(4, 29, 6), (30, 29, 6)], 3)
     if found:
-        f = Image.open(os.path.join(ROOT, 'assets', 'fish', 'fish_koi.png')).convert('RGBA'); paste(im, f.resize((24, 12), Image.NEAREST), 20, 6)
+        f = Image.open(os.path.join(ROOT, 'assets', 'fish', 'yuyu.png')).convert('RGBA'); paste(im, f.resize((24, 12), Image.NEAREST), 20, 6)
         d = ImageDraw.Draw(im)
         for x, y in ((44, 5), (40, 1), (46, 11)): d.rectangle((x, y, x + 1, y + 1), fill='#d8f6f4')
     return im

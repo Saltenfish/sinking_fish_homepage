@@ -36,7 +36,7 @@ export async function fishChatView(game, args = {}) {
   }
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
 
-  const body = h('div', { class: 'chat' }, h('div', { class: 'chat-head' }, h('div', { class: 'slot' }, assetImg(game, 'fish.fish_koi', '', 'slot-img')), h('span', { class: 'chat-sub', text: session.subtitle })), msgs,
+  const body = h('div', { class: 'chat' }, h('div', { class: 'chat-head' }, h('div', { class: 'slot' }, assetImg(game, 'fish.yuyu', '', 'slot-img')), h('span', { class: 'chat-sub', text: session.subtitle })), msgs,
     h('div', { class: 'row' }, input, h('button', { class: 'btn go', type: 'button', text: '送出', 'aria-label': '送出', onclick: send })));
   const p = game.ui.panel({ scene: 'fishchat', title: session.name, body, board: true, cls: 'chatty', onClose: () => { alive = false; timers.forEach(clearTimeout); timers.clear(); } });
   botSay(session.greet());

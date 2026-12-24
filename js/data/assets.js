@@ -156,6 +156,7 @@ export const assets = {
   // 釣魚畫面與魚缸裡的魚（36×18，側面頭朝右；tools/make_pixel_fish.py）
   'fish.fish_small': 'assets/fish/fish_small.png',
   'fish.fish_koi': 'assets/fish/fish_koi.png',
+  'fish.yuyu': 'assets/fish/yuyu.png',      // 魚魚本人
   'fish.fish_odd': 'assets/fish/fish_odd.png',
   'fish.fish_tai': 'assets/fish/fish_tai.png',
   'fish.fish_squid': 'assets/fish/fish_squid.png',

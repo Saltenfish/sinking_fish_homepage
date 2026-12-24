@@ -2,7 +2,8 @@
    語氣規則：
    ・熟悉度分三級（0 剛認識 / 1 熟了 / 2 老朋友），由來訪、餵食、聊天次數決定
    ・每次對話前兩句一定溫和，之後才逐漸可能嘴人；嘴人機率有上限，只是「偶爾」
-   ・偵測到負面情緒時一律認真安慰，不嘴 */
+   ・偵測到負面情緒時一律認真安慰，不嘴；提到想傷害自己時優先給求助資訊
+   ・同一次對話裡，每組台詞要全部講過一輪才會重複 */
 import { clamp, pick } from '../core/util.js';
 
 export function familiarity(f) {
@@ -24,6 +25,12 @@ const CONDITIONS = {
   hasFish: (c) => c.fishInBag > 0,
   longAway: (c) => c.days >= 3,
   fed: (c) => c.justFed === true,
+  dawn: (c) => c.phase === 'dawn',
+  dusk: (c) => c.phase === 'dusk',
+  wished: (c) => c.wished === true,
+  rich: (c) => c.coins >= 2000,
+  xmas: (c) => c.date === '12-24' || c.date === '12-25',
+  newYear: (c) => ['12-31', '01-01', '01-02', '01-03'].includes(c.date),
   crossSite: (c) => c.promptVisits > 0,
 };
 
@@ -40,11 +47,22 @@ export function createFishBrain({ words, rng = Math.random }) {
     try { rules.push({ ...k, _re: new RegExp(k.re, 'i') }); }
     catch { console.warn('[魚魚] 規則的 re 寫錯了，已略過：', k.re); }
   }
-  let comfortRe = null;
+  let comfortRe = null, crisisRe = null;
+  try { crisisRe = W.CRISIS_RE ? new RegExp(W.CRISIS_RE, 'i') : null; } catch { console.warn('[魚魚] CRISIS_RE 寫錯了'); }
   try { comfortRe = W.COMFORT_RE ? new RegExp(W.COMFORT_RE, 'i') : null; } catch { console.warn('[魚魚] COMFORT_RE 寫錯了'); }
 
   let turn = 0, prev = null, repeats = 0;
   const said = new Set();   // 這次對話已經講過的觀察，不重複
+
+  /* 從一組台詞挑一句，優先挑這次對話還沒講過的 */
+  const used = new Map();
+  function fresh(list) {
+    let seen = used.get(list);
+    if (!seen || seen.size >= list.length) used.set(list, seen = new Set());
+    const i = pick(rng, list.map((_, k) => k).filter((k) => !seen.has(k)));
+    seen.add(i);
+    return list[i];
+  }
 
   function observe(ctx, tier) {
     for (const o of W.OBSERVE || []) {
@@ -78,28 +96,30 @@ export function createFishBrain({ words, rng = Math.random }) {
       const sassy = rng() < sassChance(tier, turn);
       const out = [];
 
+      if (crisisRe && crisisRe.test(t) && pool('CRISIS')) return asLines(pick(rng, W.CRISIS)).map((l) => fill(l, ctx));
+
       if (t === prev) {
         repeats += 1;
         if (repeats >= 2 && W.MISC?.REPEAT) return [fill(W.MISC.REPEAT, ctx)];
       } else { prev = t; repeats = 0; }
 
       if (comfortRe && comfortRe.test(t) && pool('COMFORT')) {
-        return asLines(pick(rng, W.COMFORT)).map((l) => fill(l, ctx));   // 安慰永遠是真心的
+        return asLines(fresh(W.COMFORT)).map((l) => fill(l, ctx));   // 安慰永遠是真心的
       }
 
       const rule = rules.find((k) => k._re.test(t));
       if (rule) {
-        if (rule.type === 'fortune' && pool('FORTUNE')) out.push(W.MISC?.FORTUNE_INTRO || '……', pick(rng, W.FORTUNE));
-        else if (rule.type === 'dice' && pool('DICE')) out.push(fill(pick(rng, W.DICE), { n: 1 + Math.floor(rng() * 6) % 6 }));
-        else if (rule.type === 'status' && pool('STATUS')) out.push(...asLines(pick(rng, W.STATUS)));
+        if (rule.type === 'fortune' && pool('FORTUNE')) out.push(W.MISC?.FORTUNE_INTRO || '……', fresh(W.FORTUNE));
+        else if (rule.type === 'dice' && pool('DICE')) out.push(fill(fresh(W.DICE), { n: 1 + Math.floor(rng() * 6) % 6 }));
+        else if (rule.type === 'status' && pool('STATUS')) out.push(...asLines(fresh(W.STATUS)));
         else {
           const src = sassy && Array.isArray(rule.sassy) && rule.sassy.length ? rule.sassy : rule.r;
-          if (Array.isArray(src) && src.length) out.push(...asLines(pick(rng, src)));
+          if (Array.isArray(src) && src.length) out.push(...asLines(fresh(src)));
         }
       }
       if (!out.length) {
         const name = sassy && pool('SASSY') ? 'SASSY' : tier >= 1 && pool('CASUAL') && rng() < 0.5 ? 'CASUAL' : 'WARM';
-        out.push(...asLines(pick(rng, pool(name) || ['嗯。'])));
+        out.push(...asLines(pool(name) ? fresh(W[name]) : '嗯。'));
         if (rng() < 0.15) { const note = observe(ctx, tier); if (note) out.push(...asLines(note)); }
       }
       return out.map((l) => fill(l, ctx));

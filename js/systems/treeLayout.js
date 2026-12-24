@@ -41,8 +41,8 @@ const TALL_MORE = Object.freeze([
 
 /* 兩種版面。bleed：樹圖比掛牌範圍多出來的部分 {左右, 上, 下}（同一個座標單位） */
 export const TREE_LAYOUTS = Object.freeze({
-  wide: Object.freeze({ id: 'wide', w: TREE_W, h: TREE_H, anchors: Object.freeze([...ANCHORS, ...WIDE_MORE]), bleed: { x: 380, top: 340, bottom: 32 } }),
-  tall: Object.freeze({ id: 'tall', w: 540, h: 860, anchors: Object.freeze([...TALL_ANCHORS, ...TALL_MORE]), bleed: { x: 300, top: 440, bottom: 32 } }),
+  wide: Object.freeze({ id: 'wide', w: TREE_W, h: TREE_H, anchors: Object.freeze([...ANCHORS, ...WIDE_MORE]), bleed: { x: 380, top: 560, bottom: 32 } }),
+  tall: Object.freeze({ id: 'tall', w: 540, h: 860, anchors: Object.freeze([...TALL_ANCHORS, ...TALL_MORE]), bleed: { x: 300, top: 540, bottom: 32 } }),
 });
 
 /* 第 i 塊牌掛在哪裡。掛點用完後會往旁邊錯開、繩子稍微加長，再繞一輪 */

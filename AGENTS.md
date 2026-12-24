@@ -59,7 +59,7 @@
   - 點綴用的樹、岩石、花叢寫在 `town.js` 的 `SCENERY` 表；房子黃昏後換成 `ent.*.night`（窗戶亮燈）。
 - **換裝**：在背包的「換裝」分頁（`js/ui/avatarPane.js`；成就小屋的鏡子用 `ui.show('bag', { tab: '換裝' })` 直接打開）。全部排在一頁：造型用 ‹ › 切換、顏色用色盤、最下面是現成角色並標出原作者，不要再拆成分頁。自訂角色由 `js/systems/avatarArt.js` 一層一層用程式畫（髮型、衣服、配件、顏色），登記成素材 `skin.custom`；選項在 `js/data/avatar.js`，新增選項要兩個檔一起改。存在 `settings.look`。
 - **素材出處**：選單的「素材來源」與換裝頁的作者標示都讀 `js/data/credits.js`；用了新素材要同時補這裡和 `assets/CREDITS.md`。
-- **許願樹的願望**：大家共用，存在 Cloudflare Worker＋D1（後台程式 `cloudflare/wish-board/`，網頁這邊 `js/systems/wishBoard.js`，網址填在 `js/data/backend.js`，設定見 `docs/WISHES.md`）。沒填網址時只存在自己的瀏覽器。
+- **許願樹的願望**：大家共用，存在 Cloudflare Worker＋D1（後台程式 `cloudflare/wish-board/`，網頁這邊 `js/systems/wishBoard.js`，網址填在 `js/data/backend.js`，設定見 `docs/WISHES.md`）。沒填網址時只存在自己的瀏覽器。 一個裝置同時只能掛一張（`backend.js` 的 `max`），最多 100 字（網頁 `WISH_MAX` 與後台 `MAX` 要一致）。
 - **手機打字**：鍵盤彈出時 `ui.js` 不重新排版，只加上 `.typing` 和 `--kb`（鍵盤高度），輸入框用它移到鍵盤上面。觸控裝置的輸入框字級不可以小於 16px（iPhone 會自動放大整頁）。
 - 介面圖示是 `assets/ui/` 的 16×16 像素圖，由 `tools/make_pixel_ui.py` 用字元畫產生；CSS 以相對路徑 `../assets/ui/名稱.png` 引用。
   時段圖示看 `.hud-clock[data-phase]`，骰子看 `.die[data-v]`，拉霸看 `.reel[data-v]`（對應 `data/casino.js` 的 id）。
@@ -249,7 +249,7 @@ localStorage 鍵：本站存檔 `sfh_save`；與 `prompt_list` 連動用 `pp_fis
 | 改召喚特效節奏 | `data/summonFx.js`；視覺在 `css/base.css` 的 `.sfx[data-step=…]` |
 | 接上圖檔 | `data/assets.js`，規格見 `docs/ASSETS.md` |
 | 改地圖 | `data/maps/town.js`：`rect()` 畫格子、`objects` 放物件、`landmarks` 是傳送點 |
-| 魚魚的台詞 | `fish/words-home.js`。語氣機率規則在 `fish/brain.js`（先溫和、熟了才偶爾嘴人、安慰一律真心），有測試保護 |
+| 魚魚的台詞 | `fish/words-home.js`。語氣機率規則在 `fish/brain.js`（同一組台詞講過一輪才重複；`CRISIS` 求助資訊永遠優先，不要拿掉；先溫和、熟了才偶爾嘴人、安慰一律真心），有測試保護 |
 
 ### 新增一種地圖物件
 
