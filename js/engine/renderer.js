@@ -89,7 +89,7 @@ export function createRenderer({ canvas, tile, assets, fx = null, reduced = fals
         const key = e.sprite ? e.sprite() : `ent.${e.type}`, img = assets?.image(key), jig = fx ? fx.offset(e.id) : 0;
         const flip = e.flip === true;                     // 面向左邊的動物：左右翻轉
         if (flip) { ctx.save(); ctx.translate(Math.round(d.ax * 2 + d.aw), 0); ctx.scale(-1, 1); }
-        if (img && key === 'ent.reeds') drawReeds(ctx, img, d.ax, d.ay, d.aw, d.ah, e.x, reduced ? 0 : time);
+        if (img && key?.startsWith('ent.reeds')) drawReeds(ctx, img, d.ax, d.ay, d.aw, d.ah, e.x, reduced ? 0 : time);
         else if (img && !(assets.meta(key)?.frames > 1) && (SWAY[key] || jig)) drawSwaying(ctx, img, d.ax, d.ay, d.aw, d.ah, (reduced ? 0 : windAt(e.x, time) * (SWAY[key] || 0)) + jig, SWAY[key] ? 0.2 : 0.05);   // 樹和花被風吹、碰到的東西晃一下
         else if (!sprite(key, time, d.ax, d.ay, d.aw, d.ah)) {
           if (e.draw) e.draw(ctx, px, py, tile, time);

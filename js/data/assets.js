@@ -53,7 +53,7 @@ export const assets = {
   'ent.crate': 'assets/lpc/crate.png',
   'ent.planter': 'assets/lpc/planter.png',
   'ent.fence': 'assets/lpc/fence.png',
-  'ent.reeds': 'assets/lpc/reeds.png',
+  'ent.reeds': 'assets/lpc/reeds.png', 'ent.reeds.side0': 'assets/lpc/reeds-side0.png', 'ent.reeds.side1': 'assets/lpc/reeds-side1.png', 'ent.reeds.side2': 'assets/lpc/reeds-side2.png',
   'ent.hut': 'assets/lpc/hut.png', 'ent.hut.night': 'assets/lpc/hut-night.png',
   'ent.market': 'assets/lpc/market.png', 'ent.market.night': 'assets/lpc/market-night.png',
   'ent.casino': 'assets/lpc/casino.png', 'ent.casino.night': 'assets/lpc/casino-night.png',

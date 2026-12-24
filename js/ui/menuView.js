@@ -1,5 +1,6 @@
 /* 存檔選單：匯出、匯入、重置。匯入或重置成功後重新載入頁面，確保所有系統讀到新存檔。 */
 import { h } from './dom.js';
+import { credits } from '../data/credits.js';
 
 export function menuView(game) {
   const { save, ui, storage } = game;
@@ -33,16 +34,18 @@ export function menuView(game) {
   const section = (title, ...kids) => h('section', { class: 'sect' }, h('h4', { text: title }), kids);
   const key = (k, what) => h('div', { class: 'key-row' }, h('kbd', { text: k }), h('span', { text: what }));
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
+  const line = (k, v) => (v ? [h('dt', { text: k }), h('dd', { text: v })] : []);
+  const source = (c) => h('article', { class: 'source' }, h('header', null, link(c.url, c.name), h('a', { class: 'tag', href: c.licenseUrl, target: '_blank', rel: 'noopener noreferrer', text: c.license })),
+    h('dl', null, line('作者', c.by), line('用在', c.used), line('修改', c.changed)));
   const body = h('div', { class: 'menu' },
     storage.persistent ? null : h('p', { class: 'warn', text: '這個瀏覽器目前無法保存進度（可能是無痕模式）。關掉網頁後進度會消失，請用存檔碼備份。' }),
     section('操作', h('div', { class: 'keys kbd' }, key('WASD', '移動'), key('Shift', '潛行'), key('F', '互動'), key('E', '背包'), key('M', '地圖'), key('L', '目錄')),
       h('p', { class: 'tap', text: '左下搖桿移動，輕推是潛行；右下「互動」鍵，或直接點地圖上的東西。' }),
       document.documentElement.requestFullscreen ? h('div', { class: 'row' }, btn('切換全螢幕', toggleFullscreen)) : null),
-    section('換裝', h('p', { class: 'muted', text: '髮型、長度、衣服、配件和顏色都可以自己搭。' }), h('div', { class: 'row' }, h('button', { class: 'btn go', type: 'button', text: '打開衣櫃', onclick: () => ui.show('wardrobe') }))),
     section('備份進度', h('p', { class: 'muted', text: '進度只存在這個瀏覽器。換裝置時，把下面的存檔碼複製過去。' }), out, h('div', { class: 'row' }, btn('複製存檔碼', copy))),
     section('讀取存檔碼', inp, h('div', { class: 'row' }, btn('匯入', doImport))),
     section('重新開始', h('div', { class: 'row' }, h('button', { class: 'btn no', type: 'button', text: '清除所有進度', onclick: doReset }))), msg,
-    section('素材來源', h('p', { class: 'credits' }, '地圖、房子、樹木、地毯、壁紙與家具取自 ', link('https://github.com/ElizaWy/LPC', 'LPC Revised'), '（OGA-BY 3.0），並有裁切、拼接與改色。作者：Eliza Wyatt (DeathsDarling)、Lanea Zimmerman (Sharm)、Hyptosis、BlueCarrot16、Demetrius 等。',
-      link('assets/CREDITS.md', '完整名單'), '。角色、店長與荷官的頭像、撲克牌花色、骰子、酒瓶、天空取自 ', link('https://github.com/sparklinlabs/superpowers-asset-packs', 'Superpowers Asset Packs'), '（CC0），作者 Pixel-boy（Sparklin Labs）；衣櫃的自訂角色是照它的比例另外畫的。字型：Cubic 11（SIL OFL 1.1）。')));
+    h('section', { class: 'sect sources' }, h('h4', { text: '素材來源' }), h('div', { class: 'source-list' }, credits.map(source)),
+      h('p', { class: 'muted' }, '每一張圖的作者與授權：', link('https://github.com/Saltenfish/sinking_fish_homepage/blob/main/assets/CREDITS.md', '完整名單'), '。其他的圖是這個網站自己畫的。')));
   return ui.panel({ scene: 'menu', title: '選單', icon: 'gear', body, cls: 'wide', board: true }).closed;
 }

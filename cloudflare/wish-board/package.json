@@ -1,0 +1,10 @@
+{
+  "name": "sinking-fish-wishes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "沉魚的小鎮：大家共用的許願樹（Cloudflare Workers + D1）",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.45.0" },
+  "cloudflare": { "bindings": { "DB": { "description": "放願望的資料庫，會自動建立，名字可以不改" } } }
+}

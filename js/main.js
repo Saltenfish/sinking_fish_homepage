@@ -74,7 +74,7 @@ import { cookView } from './ui/cookView.js';
 import { requestsView } from './ui/requestsView.js';
 import { tankView } from './ui/tankView.js';
 import { summonFxView } from './ui/summonFxView.js';
-import { wardrobeView, putAvatar } from './ui/wardrobeView.js';
+import { putAvatar } from './ui/avatarPane.js';
 
 function boot() {
   const root = document.getElementById('app');
@@ -140,7 +140,7 @@ function boot() {
   ui.register('ring', () => ringView(game));
   ui.register('card', (args) => cardView(game, args));
   ui.register('plaques', () => plaquesView(game));
-  ui.register('bag', () => bagView(game));
+  ui.register('bag', (args) => bagView(game, args));
   ui.register('fishChat', (args) => fishChatView(game, args));
   ui.register('fishing', (args) => fishingView(game, args));
   ui.register('cook', () => cookView(game));
@@ -153,7 +153,6 @@ function boot() {
   ui.register('market', () => marketView(game));
   ui.register('casino', () => casinoView(game));
   ui.register('tank', () => tankView(game));
-  ui.register('wardrobe', () => wardrobeView(game));
   ui.register('summonFx', (args) => summonFxView(game, args));
 
   const open = (name) => { if (!ui.isBlocking()) ui.show(name); };
