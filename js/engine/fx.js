@@ -15,6 +15,7 @@ export const BURSTS = {
   spark: { n: 12, colors: ['#ffe08a', '#fff6d0', '#f2b84b'], up: 30, spread: 44, g: -20, life: 0.7, size: 2, area: [0.5, 0.5], twinkle: 1 },
   magic: { n: 20, colors: ['#b98cff', '#ffe08a', '#e9dcff', '#7c4de6'], up: 46, spread: 40, g: -50, life: 1, size: 2, area: [2, 1], twinkle: 1 },
   dust: { n: 8, colors: ['#e6d6b0', '#cbb788', '#fff3d6'], up: 16, spread: 42, g: -10, life: 0.45, size: 3, area: [0.8, 0.1] },
+  hearts: { n: 7, colors: ['#f2607a', '#ff9ab0', '#ffd0da'], up: 40, spread: 20, g: -14, life: 1.2, size: 3, area: [0.9, 0.4], sway: 1, heart: 1 },
   bubbles: { n: 10, colors: ['#dff6ff', '#9fe0ee'], up: 34, spread: 10, g: -30, life: 0.9, size: 3, area: [2, 0.6], hollow: 1 },
 };
 const ACT_MS = 0.32, SHAKE_S = 0.55, POP_S = 1.1;
@@ -65,6 +66,7 @@ export function createFx({ rng = Math.random, reduced = false } = {}) {
         const s = left < 0.3 ? Math.max(1, p.b.size - 1) : p.b.size, x = Math.round(p.x - cam.x), y = Math.round(p.y - cam.y);
         ctx.fillStyle = p.c;
         if (p.b.hollow) { ctx.fillRect(x, y - 1, 2, 1); ctx.fillRect(x, y + 2, 2, 1); ctx.fillRect(x - 1, y, 1, 2); ctx.fillRect(x + 2, y, 1, 2); }
+        else if (p.b.heart) { ctx.fillRect(x - 3, y - 2, 3, 3); ctx.fillRect(x + 1, y - 2, 3, 3); ctx.fillRect(x - 3, y, 7, 2); ctx.fillRect(x - 2, y + 2, 5, 1); ctx.fillRect(x, y + 3, 1, 1); }
         else ctx.fillRect(x, y, s, s);
       }
       for (const p of pops) {

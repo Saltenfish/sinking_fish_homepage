@@ -13,7 +13,7 @@ const TEXT = {
 const CAST_MS = 550, CATCH_MS = 900;
 const ease = (k) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
 
-export function fishingView(game) {
+export function fishingView(game, { place = 'stream' } = {}) {
   const { fishing, clock, ui, assets } = game;
   const cv = h('canvas', { class: 'fish-canvas', 'aria-hidden': 'true' });
   const status = h('div', { class: 'fishing-status', role: 'status', 'aria-live': 'polite' });
@@ -28,7 +28,7 @@ export function fishingView(game) {
   const setPhase = (p) => { phase = p; phaseAt = performance.now(); };
 
   function begin() {
-    if (!fishing.start(clock.now())) return;
+    if (!fishing.start(clock.now(), place)) return;
     baited = fishing.baited; result = null;
     pullBtn.hidden = false; againBtn.hidden = true;
     setPhase('cast'); say(baited ? `${TEXT.cast}（用了魚餌）` : TEXT.cast);
@@ -63,7 +63,7 @@ export function fishingView(game) {
     // 鏡頭：人物放在畫面左下，背景不夠大的時候貼齊邊緣
     const camX = Math.round(Math.max(0, Math.min(BG.w - W, HERO.x - W * 0.28))), camY = Math.round(Math.max(0, Math.min(BG.h - H, HERO.y - H * 0.6)));
     R(0, 0, W, H, '#2a8598');
-    const bg = assets?.image('bg.fishing');
+    const bg = assets?.image(place === 'sea' ? 'bg.fishing.sea' : 'bg.fishing');
     if (bg) g.drawImage(bg, -camX, -camY);
     const X = HERO.x - camX, Y = HERO.y - camY;
     for (let i = 0; i < 26; i++) {                         // 水面上慢慢閃過的波光
@@ -139,7 +139,7 @@ export function fishingView(game) {
   }
 
   const p = ui.panel({
-    title: '釣魚', scene: 'fishing', cls: 'full',
+    title: place === 'sea' ? '海釣' : '釣魚', scene: 'fishing', cls: 'full',
     body: h('div', { class: 'fishing' }, cv, h('div', { class: 'fishing-ui' }, status, h('div', { class: 'row' }, pullBtn, againBtn))),
     onClose: () => { alive = false; if (raf !== null) cancelAnimationFrame(raf); fishing.cancel(); },
     onKey: (e) => { if (['KeyF', 'Space', 'Enter'].includes(e.code)) { if (!e.repeat) pull(); return true; } return false; },

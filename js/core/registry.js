@@ -6,7 +6,7 @@ import { checkPhases } from '../systems/clock.js';
 import { checkCasino } from '../systems/casino.js';
 
 export const RARITIES = ['N', 'R', 'SR', 'SSR'];
-export const ITEM_CATS = ['seed', 'crop', 'fish', 'bug', 'treasure', 'misc'];
+export const ITEM_CATS = ['seed', 'crop', 'forage', 'fish', 'bug', 'treasure', 'dish', 'misc'];
 export const PHASES = TIME_PHASES.map((p) => p.id);   // 時段 id 來自 data/time.js
 const str = (v, max = 400) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 
@@ -145,8 +145,25 @@ export function buildRegistry(src) {
     return null;
   });
 
+  /* 食譜：料理和材料都要存在，而且不能煮了反而賠錢 */
+  const sellOf = (id) => (id === 'any_fish' ? Math.min(...items.list.filter((it) => it.cat === 'fish').map((it) => it.sell || 0)) : items.byId.get(id).sell || 0);
+  const recipes = collect(src.recipes || [], 'recipes', errors, (r) => {
+    if (items.byId.get(r.dish)?.cat !== 'dish') return `dish「${r.dish}」不是料理`;
+    if (!isObj(r.cost) || !Object.keys(r.cost).length) return 'cost 必須是 {物品id: 數量}';
+    for (const k of Object.keys(r.cost)) if ((k !== 'any_fish' && !items.byId.has(k)) || !(Number.isInteger(r.cost[k]) && r.cost[k] > 0)) return `cost「${k}」不合法`;
+    if (Object.keys(r.cost).reduce((s, k) => s + sellOf(k) * r.cost[k], 0) >= (items.byId.get(r.dish).sell || 0)) return '料理賣得比材料便宜';
+    return null;
+  });
+  const requests = collect(src.requests || [], 'requests', errors, (q) => {
+    if (!items.byId.has(q.item)) return `item「${q.item}」不在 items 裡`;
+    if (!str(q.who, 20) || !str(q.text, 80)) return '缺少 who 或 text';
+    if (!(Array.isArray(q.n) && Number.isInteger(q.n[0]) && Number.isInteger(q.n[1]) && q.n[0] >= 1 && q.n[1] >= q.n[0])) return 'n 必須是 [最少, 最多]';
+    return null;
+  });
+
   return {
     errors,
+    recipes: recipes.list, recipeById: recipes.byId, requests: requests.list,
     upgrades: upgrades.list, upgradeById: upgrades.byId,
     goods, goodByItem, casino, summonFx,
     offerings: offerings.list, offeringById: offerings.byId,

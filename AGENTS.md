@@ -52,7 +52,7 @@
   - 框、按鈕、格子是 9 宮格像素圖（`assets/ui/frame、btn、btn-go、btn-no、btn-dark、btn-off、btn-magic、slot、plate、pick.png`，由 `tools/make_lpc_scenes.py` 產生），用 `border-image` 套，1 像素固定放大 2 倍。
   - 按鈕：一般 `.btn`、主要動作 `.btn.go`（綠）、危險 `.btn.no`（紅）、選中 `.btn.on`。物品格用 `ui/icon.js` 的 `itemSlot()`；清單牌用 `.entry`；兩欄用 `.split`＋`.details`。
 - **地圖的美術**：地面、水岸、樹林、花草、房子都來自開源的 [LPC Revised](https://github.com/ElizaWy/LPC)（OGA-BY 3.0，**一定要標示作者**：`assets/CREDITS.md`、`assets/lpc/CREDITS.md` 與選單裡的「素材來源」都不可以拿掉；用了新的檔案要補進名單）。
-  - `tools/make_lpc_map.py` 讀 `town.js` 組出整張地面圖 `decor.ground`（含地圖外 `pad` 格的樹林）、`decor.canopy`（蓋在人物上的樹冠）與所有物件；`tools/make_lpc_scenes.py` 組出各畫面的背景。**改了地圖格子或 PATHS 就要重跑**（需要先 clone LPC，用 `LPC_DIR` 指過去）。
+  - `tools/make_lpc_map.py` 讀 `town.js` 組出整張地面圖 `decor.ground`（含地圖外 `pad` 格的樹林與海）與所有物件；`tools/make_lpc_scenes.py` 組出各畫面的背景。**改了地圖格子或 PATHS 就要重跑**（需要先 clone LPC，用 `LPC_DIR` 指過去）。
   - 水岸是「四個角」拼接：水格四個角都是水才會畫成整格水，所以岸邊那半格畫在水格內側，走得到的地方不會被水蓋到。溪流往外凸的地方至少要 2 格長。
   - **角色是平面的 Q 版像素小人**（使用者指定，不要用有立體光影的人物），來自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。現成角色清單在 `js/data/skins.js`；圖由 `tools/make_wish_tree.py` 的 `SKINS` 產生（`SUPERPOWERS_DIR` 指到 clone）。
   - `tools/make_wish_tree.py` 還畫許願樹（地圖上一棵、許願畫面一棵，樹葉一片一片疊亮）與祭壇上公轉的小卡 `ui.minicards`；`tools/make_open_rooms.py` 畫賭場、成就小屋的房間圖。`tools/make_open_temple.py` 畫遺跡、祭壇、地圖上的小物件（輸出到 `assets/open/`）、物品圖示與獎盃。
@@ -72,6 +72,9 @@
   - 斜俯視：光從左上來，頂面亮、正面暗；站著的東西有一圈深色外框；影子是深綠色、落在腳下偏右下。
   - 小路：`js/data/maps/town.js` 的 `PATHS` 是折線點，`dirt` 是西邊斷續的泥土路、`stone` 是東邊連續的石頭小徑，畫在 `decor.ground` 裡。改了要重跑 `tools/make_lpc_map.py`。
   - 地圖 50×30 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
+  - **南邊**（y 29 以後，海從最後 6 列開始）：樹林帶（`BELT`，樹是物件，會和人物排前後）、營地、音符花園、沙灘、棧橋。物件、動物、海鮮與料理的圖由 `tools/make_south.py` 產生（輸出 `assets/south/`）；沙灘和海岸由 `make_lpc_map.py` 依格子 `,`（沙）、`~`（水）、`D`（棧橋）自動拼接。
+    - `requests` 委託板（`systems/requests.js`、`data/requests.js`，依日期固定挑三張）；`cook` 大鍋（`systems/cooking.js`、`data/recipes.js`）；`fishspot` 加 `place: 'sea'` 是海釣（掉落表 `loot.sea`）；`pickup` 採集點（`table` 指到掉落表）；`critter` 會走動的動物（`area` 活動範圍、`follow` 跟著誰）；`note`／`song`／`songchest` 音符石謎題；短句在 `data/talks.js`。
+    - 加新的收藏品或成就前，先看成就小屋的書架還放不放得下（`tests/south.test.js` 會檢查）。
   - **風和水**（`js/engine/nature.js`）：水流、白浪、魚影、搖草、飄葉、風的線條都是依時間即時算的，沒有素材。水的範圍從地面圖的顏色判斷（`isWaterColor`），換水的顏色要一起改。會被風吹的物件列在 `SWAY` 表。
   - **互動小動畫**（`js/engine/fx.js`）：每種物件的動畫在 `world/types.js` 的 `ACT` 表（噴什麼粒子、晃多少、等多久再開畫面）；農田的在 `main.js` 聽 `farm:changed`。
 - **召喚神殿遺跡（地圖上抽卡的地方）**：斜俯視（3/4 視角）的 2D 畫法，看得到東西的頂面和正面。中間是一座墊高的石台（正面石牆＋台階），召喚台在上面；四周是倒塌散落在草地上的石塊與碎石、幾段斷牆、四根柱子。
@@ -222,7 +225,7 @@ stats       {統計: 數值}              例：cardsSummoned、harvests、catch
 achievements {成就id: 解鎖時間}
 fish        {visits, feeds, msgs, lastAt}
 wishes      [文字]（只在自己瀏覽器的）  myWishes {id: {key, at}}（掛在共用樹上的）
-settings    {cardBack, skin, look}
+settings    {cardBack, skin, look}        requests {day, done: [委託id]}
 upgrades    {升級id: 等級}
 ```
 

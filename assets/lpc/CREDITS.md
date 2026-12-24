@@ -2,11 +2,11 @@
 
 `assets/lpc/` 裡的圖，都是用 **LPC Revised**（<https://github.com/ElizaWy/LPC>）的素材裁切、拼接、改色而成。
 授權：**OGA-BY 3.0**（<https://static.opengameart.org/OGA-BY-3.0.txt>；原包同時提供 CC-BY 3.0）。可以使用、修改、散布，**但一定要保留這份作者名單**。
-組圖程式：`tools/make_lpc_map.py`、`tools/make_lpc_scenes.py`、`tools/make_open_rooms.py`、`tools/make_open_temple.py`（`assets/rooms/`、`assets/open/` 也用到這套素材）。
+組圖程式：`tools/make_lpc_map.py`、`tools/make_lpc_scenes.py`、`tools/make_open_rooms.py`、`tools/make_open_temple.py`、`tools/make_south.py`（`assets/rooms/`、`assets/open/`、`assets/south/`、`assets/items/`、`assets/fish/` 也用到這套素材）。
 
 | 用到的素材 | 作者 | 原始來源 |
 |---|---|---|
-| 草地、泥土、水岸、野花 (Terrain, Wildflowers) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling)、Demetrius | https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles 、 https://opengameart.org/content/lpc-winter-tiles |
+| 草地、泥土、水岸、沙灘、海、野花 (Terrain, Wildflowers) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling)、Demetrius | https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles 、 https://opengameart.org/content/lpc-winter-tiles |
 | 樹 (Trees) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling) | 同上 |
 | 灌木、蕨類、高草、睡蓮、水草 (Plants) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling)、Hyptosis | https://opengameart.org/content/lots-of-free-2d-tiles-and-sprites-by-hyptosis |
 | 花叢 (Flowers) | Lanea Zimmerman (Sharm)、Hyptosis、Eliza Wyatt (DeathsDarling)、BlueCarrot16（玫瑰叢，CC0） | https://opengameart.org/content/lpc-interior-castle-tiles |
@@ -14,6 +14,12 @@
 | 房子、門 (Brick House A/B, Paneled House A, Panel Doors) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling) | https://github.com/ElizaWy/LPC |
 | 柵欄、棧橋、柱子、牆、地板、水花 | 見下方「其他資料夾的原始名單」 | https://github.com/ElizaWy/LPC |
 | 家具、地毯、壁紙、護牆板、窗戶、木桶、木箱、盆栽、蔬果箱、水桶、花瓶 | 見下方「其他資料夾的原始名單」 | https://github.com/ElizaWy/LPC |
+| 營火 (Fire, Camp) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/lpc-dungeon-elements |
+| 大鍋 (Cauldron) | Lanea Zimmerman (Sharm)，調整與改色 Eliza Wyatt | https://opengameart.org/content/lpc-dungeon-elements |
+| 寶箱 (Chest) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles |
+| 海鮮、食用蘑菇的圖示 (Seafood A, Mushrooms) | BlueCarrot16、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/lpc-food |
+| 料理的圖示 (Meals) | BlueCarrot16、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/lpc-meals |
+| 海邊的褐色岩石 (Rocks, Cliffs) | Eliza Wyatt (DeathsDarling)、Hyptosis | https://github.com/ElizaWy/LPC |
 
 不是 LPC 的部分（遺跡、許願樹、賭場機台、角色、介面…）見 [../CREDITS.md](../CREDITS.md)。
 

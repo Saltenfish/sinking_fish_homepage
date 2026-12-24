@@ -9,7 +9,6 @@
 
 輸入：js/data/maps/town.js（格子、PATHS、pad）。改了地圖就重跑這支，畫面和碰撞才會一致。
 輸出：assets/lpc/ground.png   整張地面（含地圖外 pad 格的樹林）
-      assets/lpc/canopy.png   南邊樹林的樹冠，蓋在人物上面
       assets/lpc/*.png        房子、樹、岩石、花叢、柵欄、高草叢、水流動畫
 
 自動拼接的原理（跟大部分像素遊戲一樣）：每個格子看四個角是哪一種地面，挑對應的那一塊圖。
@@ -97,12 +96,15 @@ def ch(x, y):
     """地圖外的格子：溪流往上下延伸，其他都是樹林"""
     if 0 <= x < W and 0 <= y < H:
         return ROWS[y][x]
-    if 31 <= x <= 34:
+    if y >= H - 6:
+        return '~'            # 南邊是海
+    if 31 <= x <= 34 and y < 0:
         return '~'
     return '#'
 
 
-WATER = set('~o=')
+WATER = set('~o=D')
+SEA_Y = H - 6              # 海從這一列開始
 
 
 def paste(im, src, x, y):
@@ -128,6 +130,28 @@ GRASS_FILL = [cut(TER, 1, 1)] + [cut(TER, 3 + i, 1 + j) for j in range(2) for i 
 DIRT_FILL = [cut(TER, 3 + i, 3 + j) for j in range(2) for i in range(3)]
 WATER_FILL = [cut(TER, 12 + i, 16 + j) for j in range(2) for i in range(4)]
 WATER_TEX = [cut(TER, 0, 13), cut(TER, 1, 13), cut(TER, 0, 14), cut(TER, 1, 14)]
+
+
+SAND_WATER = corner_tiles(0, 20, 3, 20)       # 水：四周是沙灘
+SAND_DEEP = corner_tiles(0, 23, 3, 23)        # 深海
+WET_ON = corner_tiles(9, 5, 9, 8)             # 濕沙（橘色）鋪在乾沙上
+SAND_FILL = [cut(TER, 3 + i, 5) for i in range(3)]
+WET_FILL = [cut(TER, 3 + i, 6) for i in range(3)]
+
+
+def is_sand(vx, vy):
+    """格子的角是不是沙：四周的格子只有沙、水，而且至少有一格是沙"""
+    cs = [ch(vx + i, vy + j) for i in (-1, 0) for j in (-1, 0)]
+    return vy >= 43 and all(c in ',~D' for c in cs)
+
+
+def is_wet(vx, vy):
+    """靠近水邊的沙是濕的"""
+    return is_sand(vx, vy) and any(is_water(vx + i, vy + j) for i in (-1, 0, 1) for j in (-1, 0, 1, 2))
+
+
+def is_deep(vx, vy):
+    return vy >= SEA_Y + 4.1 + noise('deep', vx, 0, 3.3) * 4.2
 
 
 def dist_seg(px, py, a, b):
@@ -181,7 +205,18 @@ for ty in range(-PAD, H + PAD):
         vs = [(tx, ty), (tx + 1, ty), (tx, ty + 1), (tx + 1, ty + 1)]
         w = tuple(int(is_water(*v)) for v in vs)
         if any(w):
-            if all(w):
+            if ty >= 44 and ty >= SEA_Y - 6:                 # 海岸與河口：沙灘的水岸
+                dp = tuple(int(is_deep(*v)) for v in vs)
+                if any(dp):
+                    t = SAND_DEEP.get(dp, cut(TER, 1, 24))
+                elif all(w):
+                    t = WATER_FILL[int(rnd('wf', tx, ty) * 8)]
+                else:
+                    t = SAND_WATER.get(w, WATER_FILL[0]).copy()
+                    for i, v in enumerate(vs):               # 岸上是草地的那幾角，蓋回草地
+                        if not w[i] and not is_sand(*v):
+                            t.alpha_composite(GRASS_ON[tuple(int(j == i) for j in range(4))])
+            elif all(w):
                 t = WATER_TEX[(tx % 2) + (ty % 2) * 2].copy() if False else WATER_FILL[int(rnd('wf', tx, ty) * 8)]
             elif w in BANK:
                 t = BANK[w]
@@ -190,6 +225,23 @@ for ty in range(-PAD, H + PAD):
             ground.paste(t, (X, Y))
             continue
         gfill = GRASS_FILL[0] if rnd('gp', tx, ty) < 0.35 else GRASS_FILL[1 + int(rnd('gf', tx, ty) * 6)]
+        s4 = tuple(int(is_sand(*v)) for v in vs)
+        if any(s4):                                          # 沙灘：乾沙 → 濕沙 → 蓋上草地的邊
+            ground.paste(SAND_FILL[int(rnd('sf', tx, ty) * 3)], (X, Y))
+            wet = tuple(int(is_wet(*v)) for v in vs)
+            if all(wet):
+                ground.paste(WET_FILL[int(rnd('sw', tx, ty) * 3)], (X, Y))
+            elif wet in WET_ON:
+                ground.paste(WET_ON[wet], (X, Y))
+            g = tuple(1 - v for v in s4)
+            if g in GRASS_ON:
+                ground.alpha_composite(GRASS_ON[g], (X, Y))
+            elif any(g):
+                for i in range(4):
+                    if g[i]:
+                        ground.alpha_composite(GRASS_ON[tuple(int(j == i) for j in range(4))], (X, Y))
+            dirt_cell[(tx, ty)] = 4
+            continue
         d = tuple(int(is_dirt(*v)) for v in vs)
         if not any(d):
             ground.paste(gfill, (X, Y))
@@ -289,7 +341,7 @@ for ty in range(1, H - 1):
                 paste(ground, cut(FL, [2, 5, 3, 1, 0][color], 3 + int(rnd('b2', tx, ty) * 2)), X + rnd('b3', tx, ty) * 20 - 10, Y + rnd('b4', tx, ty) * 20 - 10)
         elif rnd('grass', tx, ty) < 0.10:               # 高一點的草
             paste(ground, cut(FL, 9, 3 + int(rnd('g2', tx, ty) * 2)), X + rnd('gx', tx, ty) * 20 - 10, Y + rnd('gy', tx, ty) * 16 - 8)
-        elif rnd('mush', tx, ty) < 0.07 and (tx < 4 or tx > 45 or ty < 3 or ty > 26):
+        elif rnd('mush', tx, ty) < 0.07 and (tx < 4 or tx > 45 or ty < 3 or ty > 26 or (ty > 33 and tx < 16)):
             paste(ground, cut(MU, int(rnd('m1', tx, ty) * 3), int(rnd('m2', tx, ty) * 5)), X, Y)
         elif rnd('peb', tx, ty) < 0.035:
             paste(ground, cut(RO, 5, 7), X, Y)
@@ -297,14 +349,14 @@ for ty in range(1, H - 1):
 # 岸邊的水草與池塘的睡蓮
 for ty in range(-PAD, H + PAD):
     for tx in range(28, 48):
-        if ch(tx, ty) not in '~o' or ch(tx, ty) == '=':
+        if ch(tx, ty) not in '~o' or ch(tx, ty) == '=' or ty > 42:
             continue
         cs = [is_water(tx + i, ty + j) for i in (0, 1) for j in (0, 1)]
         X, Y = (tx + PAD) * T, (ty + PAD) * T
         if ch(tx, ty) == 'o' and all(cs) and rnd('lily', tx, ty) < 0.75:
             i = int(rnd('l1', tx, ty) * 6)
             paste(ground, cut(PLANTS, 12 + i % 2, 2 + i // 2), X + rnd('lx', tx, ty) * 8 - 4, Y + rnd('ly', tx, ty) * 8 - 4)
-        elif any(cs) and not all(cs) and rnd('rd', tx, ty) < (0.5 if ch(tx, ty) == 'o' else 0.3) and ty not in (13, 14, 15, 16) and (cs[0] or cs[2]) != (cs[1] or cs[3]):
+        elif any(cs) and not all(cs) and rnd('rd', tx, ty) < (0.5 if ch(tx, ty) == 'o' else 0.3) and ty not in (13, 14, 15, 16, 38, 39, 40, 41) and (cs[0] or cs[2]) != (cs[1] or cs[3]):
             i = int(rnd('r1', tx, ty) * 6)
             left = cs[0] or cs[2]
             paste(ground, cut(PLANTS, 14 + i % 2, 2 + i // 2), X + (-8 if left else 8), Y)
@@ -323,38 +375,36 @@ def tree(kind):
 
 
 TREE = {k: tree(k) for k in ('tree1', 'tree2', 'dark1', 'dark2', 'pine', 'pine2')}
-canopy = new(FW * T, FH * T)
 spots = []
-for r in range(-1, 60):                       # 交錯排列再加一點隨機，樹冠互相蓋住
+for r in range(-1, 90):                       # 交錯排列再加一點隨機，樹冠互相蓋住
     y = -PAD * T + r * 26
     for c in range(-1, 50):
         x = -PAD * T + c * 46 + (r % 2) * 23
         x += (rnd('tx', r, c) - .5) * 20
         y2 = y + (rnd('ty', r, c) - .5) * 14
         tx, ty = x / T, y2 / T
-        if ch(math.floor(tx), math.floor(ty)) != '#' or (28.9 < tx < 37.1):
+        if ch(math.floor(tx), math.floor(ty)) != '#' or (ty < 2 and 28.9 < tx < 37.1):
             continue
         if 0.2 < ty < H + 1.6 and -0.1 < tx < W + 0.1:   # 靠近邊界的那一排：樹根不能太裡面，免得樹冠蓋到路
             continue
         spots.append((y2, x))
 # 溪流兩邊的缺口補幾棵
-for x, y in ((28.6, 0.2), (37.2, 0.1), (28.4, 31.7), (37.3, 31.8), (29.2, -1.6), (36.6, -1.8), (29.0, 33), (36.9, 33)):
+for x, y in ((28.6, 0.2), (37.2, 0.1), (29.2, -1.6), (36.6, -1.8)):
     spots.append((y * T, x * T))
 for y, x in sorted(spots):
     edge = min(abs(y), abs(y - H * T), abs(x), abs(x - W * T)) < 70
     v = rnd('tk', round(x), round(y))
     kind = ('tree1' if v < .4 else 'tree2' if v < .62 else 'dark1' if v < .85 else 'pine') if edge else ('dark1' if v < .5 else 'dark2' if v < .72 else 'pine' if v < .9 else 'tree1')
-    target = canopy if y > H * T else ground
-    paste(target, TREE[kind], x - 48 + PAD * T, y - 118 + PAD * T)
+    paste(ground, TREE[kind], x - 48 + PAD * T, y - 118 + PAD * T)
 # 樹林腳邊的灌木與蕨類，讓邊緣亂一點
 for tx in range(0, W):
-    for ty, base in ((1, 0), (H - 1, 1)):
-        if ch(tx, ty) in WATER or 29 <= tx <= 36 or rnd('bs', tx, ty) > 0.38:
+    for ty, base in ((1, 0), (34, 0)):
+        if ch(tx, ty) in WATER or 29 <= tx <= 36 or (ty > 20 and 17 <= tx <= 23) or rnd('bs', tx, ty) > 0.38:
             continue
         i = rnd('bk', tx, ty)
         t = cut(PLANTS, int(i * 6), 0) if i < .55 else cut(PLANTS, 6 + int(i * 10) % 2, 0) if i < .8 else cut(FL, 9, int(i * 10) % 2)
         paste(ground, t, (tx + PAD) * T + rnd('bx', tx, ty) * 10 - 5, (ty + PAD) * T - 14 + rnd('by', tx, ty) * 22 - 6 + base * 8)
-for ty in range(1, H):
+for ty in range(1, 44):
     for tx in (0, W - 1):
         if rnd('bs2', tx, ty) > 0.3:
             continue
@@ -375,7 +425,6 @@ def save(im, name):
 
 
 save(ground, 'ground.png')
-save(canopy, 'canopy.png')
 
 
 # ─────────────── 物件 ───────────────
@@ -388,6 +437,9 @@ save(st, 'stump.png')
 r1 = new(64, 64); paste(r1, cut(RO, 4, 4, 2, 2), 0, 0); save(r1, 'rock1.png')
 save(cut(RO, 2, 7, 2, 1), 'rock2.png')
 save(cut(RO, 4, 7), 'rock3.png')
+CL = sheet('Terrain/Rocks, Cliffs.png')                     # 海邊的褐色大石頭
+for n, (box, w, h) in enumerate((((64, 0, 118, 64), 64, 80), ((0, 96, 64, 128), 64, 32), ((128, 96, 164, 128), 38, 35)), 1):
+    q = CL.crop(box); q = q.crop(q.getbbox()); o = new(w, h); paste(o, q, (w - q.width) // 2, h - q.height); save(o, f'cliff{n}.png')
 for n, (cx, cy) in enumerate(((1, 0), (3, 0), (5, 0), (0, 0)), 1):
     save(cut(FL, cx, cy), f'rose{n}.png')
 save(cut(PLANTS, 4, 0), 'fern.png')
@@ -404,7 +456,7 @@ def trim_to(path, box, w, h):
 
 
 save(trim_to(FUR + 'Barrel.png', (0, 0, 32, 64), 32, 48), 'barrel.png')
-save(trim_to(FUR + 'Crate.png', (0, 0, 32, 64), 32, 48), 'crate.png')
+save(trim_to(FUR + 'Crate.png', (0, 32, 32, 64), 32, 48), 'crate.png')
 save(trim_to(FUR + 'Planter.png', (128, 32, 160, 96), 32, 64), 'planter.png')
 
 # 柵欄：10 格長

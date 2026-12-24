@@ -57,7 +57,7 @@ export const HUT = {
   mirror: { x: 222, y: 102, w: 36, h: 76 },
   noteBox: { w: 170, y: 96 },
   trophyKinds: ['cup', 'medal', 'star', 'scroll'],
-  collectCats: ['treasure', 'fish', 'bug', 'crop'],
+  collectCats: ['treasure', 'fish', 'bug', 'crop', 'forage'],
 };
 
 /* 手機直拿用的成就小屋：兩座書架上下疊，整間一頁看完（圖：assets/rooms/hut-room-tall.png） */

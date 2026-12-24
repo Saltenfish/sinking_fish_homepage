@@ -71,7 +71,7 @@ export function createRenderer({ canvas, tile, assets, fx = null, reduced = fals
       // 這樣人物走到大樹後面會被樹冠擋住、走到前面會擋住樹
       const list = [];
       for (const e of entities) {
-        const px = e.x * tile - camera.x, py = e.y * tile - camera.y, pw = e.w * tile, ph = e.h * tile;
+        const px = Math.round(e.x * tile) - camera.x, py = Math.round(e.y * tile) - camera.y, pw = e.w * tile, ph = e.h * tile;
         const a = e.art;   // 圖比佔地大時的範圍（相對於物件左上角，單位是格）
         const ax = a ? px + a.x * tile : px, ay = a ? py + a.y * tile : py, aw = a ? a.w * tile : pw, ah = a ? a.h * tile : ph;
         if (ax > viewW + tile || ay > viewH + tile || ax + aw < -tile || ay + ah < -tile) continue;
@@ -87,8 +87,10 @@ export function createRenderer({ canvas, tile, assets, fx = null, reduced = fals
         if (d.player) { drawPlayer(); continue; }
         const { e, px, py, pw, ph } = d;
         const key = e.sprite ? e.sprite() : `ent.${e.type}`, img = assets?.image(key), jig = fx ? fx.offset(e.id) : 0;
+        const flip = e.flip === true;                     // 面向左邊的動物：左右翻轉
+        if (flip) { ctx.save(); ctx.translate(Math.round(d.ax * 2 + d.aw), 0); ctx.scale(-1, 1); }
         if (img && key === 'ent.reeds') drawReeds(ctx, img, d.ax, d.ay, d.aw, d.ah, e.x, reduced ? 0 : time);
-        else if (img && (SWAY[key] || jig)) drawSwaying(ctx, img, d.ax, d.ay, d.aw, d.ah, (reduced ? 0 : windAt(e.x, time) * (SWAY[key] || 0)) + jig, SWAY[key] ? 0.2 : 0.05);   // 樹和花被風吹、碰到的東西晃一下
+        else if (img && !(assets.meta(key)?.frames > 1) && (SWAY[key] || jig)) drawSwaying(ctx, img, d.ax, d.ay, d.aw, d.ah, (reduced ? 0 : windAt(e.x, time) * (SWAY[key] || 0)) + jig, SWAY[key] ? 0.2 : 0.05);   // 樹和花被風吹、碰到的東西晃一下
         else if (!sprite(key, time, d.ax, d.ay, d.aw, d.ah)) {
           if (e.draw) e.draw(ctx, px, py, tile, time);
           else {
@@ -98,6 +100,7 @@ export function createRenderer({ canvas, tile, assets, fx = null, reduced = fals
             if (label) { ctx.fillStyle = '#fff'; ctx.fillText(label, px + pw / 2, py + ph / 2); }
           }
         }
+        if (flip) ctx.restore();
         if (e.drawOver) e.drawOver(ctx, px, py, tile, time);     // 疊在素材上面的動態效果（例如法陣周圍公轉的卡）
       }
 

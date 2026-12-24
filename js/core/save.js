@@ -27,6 +27,7 @@ export function blankSave(now) {
     casinoTray: 0,                // 賭場出幣口裡還沒收的金幣
     tank: [],                     // 魚缸裡的魚 [{item, at, fedAt}]
     settings: { cardBack: 'default', skin: 'default', look: null },   // 外觀設定；look 是自訂角色（systems/avatarArt.js 的 normalizeLook）
+    requests: { day: '', done: [] },   // 每日委託：哪一天、哪幾張完成了
     upgrades: {},                 // 永久升級 {升級id: 等級}
   };
 }
@@ -100,6 +101,7 @@ export function normalize(raw, now) {
     out.tank = raw.tank.filter((f) => isObj(f) && safeKey(f.item) && nonNeg(f.at)).slice(0, 64)
       .map((f) => ({ item: f.item, at: f.at, fedAt: nonNeg(f.fedAt) ? f.fedAt : 0 }));
   }
+  if (isObj(raw.requests) && typeof raw.requests.day === 'string' && raw.requests.day.length <= 10 && Array.isArray(raw.requests.done)) out.requests = { day: raw.requests.day, done: raw.requests.done.filter(safeKey).slice(0, 9) };
   out.upgrades = numMap(raw.upgrades, (v) => Number.isInteger(v) && v >= 0 && v <= 99);
   if (isObj(raw.settings) && safeKey(raw.settings.cardBack)) out.settings.cardBack = raw.settings.cardBack;
   if (isObj(raw.settings) && safeKey(raw.settings.skin)) out.settings.skin = raw.settings.skin;

@@ -35,8 +35,7 @@ export const assets = {
      換成自己的圖：把路徑改成你的檔案即可。variants: true 代表橫排的是「變化款」而不是動畫 */
   'decor.temple': 'assets/open/temple.png',
   /* ── 地面、樹、花草、房子、人物：LPC Revised（OGA-BY 3.0，作者見 assets/lpc/CREDITS.md），由 tools/make_lpc_map.py 組成 ── */
-  'decor.ground': 'assets/lpc/ground.png',   // 58×38 格（地圖外多 4 格樹林）
-  'decor.canopy': 'assets/lpc/canopy.png',
+  'decor.ground': 'assets/lpc/ground.png',   // 58×63 格（地圖外多 4 格）
   'ent.tree1': 'assets/lpc/tree1.png',
   'ent.tree2': 'assets/lpc/tree2.png',
   'ent.pine': 'assets/lpc/pine.png',
@@ -44,6 +43,7 @@ export const assets = {
   'ent.rock1': 'assets/lpc/rock1.png',
   'ent.rock2': 'assets/lpc/rock2.png',
   'ent.rock3': 'assets/lpc/rock3.png',
+  'ent.cliff1': 'assets/lpc/cliff1.png', 'ent.cliff2': 'assets/lpc/cliff2.png', 'ent.cliff3': 'assets/lpc/cliff3.png',
   'ent.rose1': 'assets/lpc/rose1.png',
   'ent.rose2': 'assets/lpc/rose2.png',
   'ent.rose3': 'assets/lpc/rose3.png',
@@ -91,6 +91,22 @@ export const assets = {
   'ent.pond': 'assets/open/pond.png',
   'ent.pond.found': 'assets/open/pond-found.png',
   'ent.offering': 'assets/open/offering.png',
+  /* ── 南邊的營地、花園、沙灘：tools/make_south.py ── */
+  'ent.dock': 'assets/south/dock.png', 'ent.fishspot.sea': 'assets/south/sea-rod.png', 'ent.requests': 'assets/south/requests.png',
+  'ent.fire': { src: 'assets/south/fire.png', frameW: 48, frameH: 48, frames: 4, fps: 7 },
+  'ent.cook': { src: 'assets/south/cook.png', frameW: 48, frameH: 56, frames: 4, fps: 5 },
+  'ent.parasol': 'assets/south/parasol.png', 'ent.bottle': 'assets/south/bottle.png',
+  'ent.song': 'assets/south/tablet.png', 'ent.songchest': 'assets/south/chest.png', 'ent.songchest.open': 'assets/south/chest-open.png',
+  'ent.note.0': 'assets/south/note-0.png', 'ent.note.0.lit': 'assets/south/note-0-lit.png',
+  'ent.note.1': 'assets/south/note-1.png', 'ent.note.1.lit': 'assets/south/note-1-lit.png',
+  'ent.note.2': 'assets/south/note-2.png', 'ent.note.2.lit': 'assets/south/note-2-lit.png',
+  'ent.note.3': 'assets/south/note-3.png', 'ent.note.3.lit': 'assets/south/note-3-lit.png',
+  'ent.note.4': 'assets/south/note-4.png', 'ent.note.4.lit': 'assets/south/note-4-lit.png',
+  'ent.mushroom.0': 'assets/south/mushroom-0.png', 'ent.beach.0': 'assets/south/beach-0.png',
+  'ent.mushroom.1': 'assets/south/mushroom-1.png', 'ent.beach.1': 'assets/south/beach-1.png',
+  'ent.mushroom.2': 'assets/south/mushroom-2.png', 'ent.beach.2': 'assets/south/beach-2.png',
+  'ent.cat.walk': { src: 'assets/south/cat-walk.png', frameW: 48, frameH: 40, frames: 2, fps: 6 }, 'ent.cat.sit': 'assets/south/cat-sit.png', 'ent.cat.nap': 'assets/south/cat-nap.png',
+  'ent.duck': { src: 'assets/south/duck.png', frameW: 48, frameH: 40, frames: 2, fps: 2 }, 'ent.duckling': { src: 'assets/south/duckling.png', frameW: 32, frameH: 28, frames: 2, fps: 3 },
   'ent.bugspot': { src: 'assets/open/bug.png', frameW: 32, frameH: 32, frames: 4, fps: 5 },
 
   /* ── 以下由 tools/make_pixel_scenes.py 產生 ── */
@@ -105,6 +121,7 @@ export const assets = {
   'scene.tree': 'assets/lpc/scene-tree.png',
   'scene.tank': 'assets/lpc/scene-study.png',
   'bg.fishing': 'assets/lpc/scene-fishing.png',   // 釣魚畫面由 fishingView 自己畫（1024×704，人物站在 288,400）
+  'bg.fishing.sea': 'assets/lpc/scene-fishing-sea.png', 'scene.camp': 'assets/lpc/scene-camp.png',
   'fx.splash': 'assets/lpc/fx-splash.png', 'fx.ripple': 'assets/lpc/fx-ripple.png',
   'ui.keeper': 'assets/superpowers/face-keeper.png',
   'ui.minicards': 'assets/ui/mini-cards.png',   // 祭壇上公轉的小卡：列＝卡背、N、R、SR、SSR；欄＝翻轉的 5 個寬度
@@ -140,6 +157,11 @@ export const assets = {
   'fish.fish_small': 'assets/fish/fish_small.png',
   'fish.fish_koi': 'assets/fish/fish_koi.png',
   'fish.fish_odd': 'assets/fish/fish_odd.png',
+  'fish.fish_tai': 'assets/fish/fish_tai.png',
+  'fish.fish_squid': 'assets/fish/fish_squid.png',
+  'fish.fish_lobster': 'assets/fish/fish_lobster.png',
+  'fish.fish_sword': 'assets/fish/fish_sword.png',
+  'fish.fish_jelly': 'assets/fish/fish_jelly.png',
   'trophy.cup': 'assets/rooms/trophy-cup.png',
   'trophy.medal': 'assets/rooms/trophy-medal.png',
   'trophy.star': 'assets/rooms/trophy-star.png',
@@ -163,6 +185,23 @@ export const assets = {
   'item.leaf_gold': 'assets/items/leaf_gold.png',
   'item.coin_old': 'assets/items/coin_old.png',
   'item.shell': 'assets/items/shell.png',
+  'item.fish_tai': 'assets/items/fish_tai.png',
+  'item.fish_squid': 'assets/items/fish_squid.png',
+  'item.fish_lobster': 'assets/items/fish_lobster.png',
+  'item.fish_sword': 'assets/items/fish_sword.png',
+  'item.fish_jelly': 'assets/items/fish_jelly.png',
+  'item.shell_scallop': 'assets/items/shell_scallop.png',
+  'item.shell_star': 'assets/items/shell_star.png',
+  'item.shell_pearl': 'assets/items/shell_pearl.png',
+  'item.mush_brown': 'assets/items/mush_brown.png',
+  'item.mush_gold': 'assets/items/mush_gold.png',
+  'item.mush_morel': 'assets/items/mush_morel.png',
+  'item.dish_fish': 'assets/items/dish_fish.png',
+  'item.dish_soup': 'assets/items/dish_soup.png',
+  'item.dish_salad': 'assets/items/dish_salad.png',
+  'item.dish_rice': 'assets/items/dish_rice.png',
+  'item.dish_sea': 'assets/items/dish_sea.png',
+  'item.dish_pie': 'assets/items/dish_pie.png',
 
   // 範例（把前面的 // 拿掉並放入圖檔即可生效）：
   // 'card.back.default': 'assets/cards/back-default.png',
