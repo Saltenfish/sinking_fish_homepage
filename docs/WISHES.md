@@ -3,6 +3,8 @@
 GitHub Pages 只能放檔案，存不了訪客寫的東西，所以願望放在 Cloudflare：一支小程式（Worker）加一個資料庫（D1）。
 免費方案就夠用：每天 10 萬次連線、寫入 10 萬列、讀取 500 萬列。程式在 [`cloudflare/wish-board/`](../cloudflare/wish-board/)。
 
+**目前狀態**：已經接上，後台是 Cloudflare 上名為 `sinking-fish-homepage` 的 Worker，直接連這個 repo，設定裡的 Root directory 是 `cloudflare/wish-board`（改成 `/` 會變成部署整個小鎮網頁，許願樹就會斷線）。`main` 有更新時會自動重新部署。以下步驟只有要重新建一個時才需要。
+
 ## 步驟
 
 1. 按這個按鈕，登入 Cloudflare：
