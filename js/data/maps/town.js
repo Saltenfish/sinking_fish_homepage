@@ -41,10 +41,10 @@ for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {   // 石台正
 rect(31, 0, 34, H - 1, '~');
 rect(30, 3, 30, 5, '~'); rect(35, 6, 35, 11, '~'); rect(30, 23, 30, 26, '~'); rect(35, 23, 35, 27, '~');
 rect(31, 14, 34, 15, '=');                                       // 木橋（2 格寬，外觀是物件 bridge）
-rect(35, 20, 48, 20, 'r');                                       // 高草叢：看起來擋路，其實走得過去（秘密入口）
-rect(41, 23, 43, 26, 'o'); rect(40, 24, 45, 25, 'o'); rect(42, 22, 44, 23, 'o'); rect(42, 26, 44, 27, 'o');   // 隱藏池塘
+rect(39, 20, 48, 20, 'r'); rect(39, 20, 39, 28, 'r');            // 高草叢（L 形，圍住池塘）：看起來擋路，其實走得過去（秘密入口）。西邊 x 36～38 是往南的石頭小徑
+rect(42, 23, 44, 26, 'o'); rect(41, 24, 46, 25, 'o'); rect(43, 22, 45, 23, 'o'); rect(43, 26, 45, 27, 'o');   // 隱藏池塘
 /* ── 南邊（y 29 以後）：樹林帶 → 營地與草原 → 第二座橋 → 沙灘 → 海 ── */
-rect(1, 29, 16, 33, '#'); rect(24, 29, 30, 33, '#'); rect(35, 29, 48, 33, '#');             // 樹林帶（擋路）；樹是下面的 BELT，會和人物排前後
+rect(1, 29, 16, 33, '#'); rect(24, 29, 30, 33, '#'); rect(39, 29, 48, 33, '#');             // 樹林帶（擋路）；樹是下面的 BELT，會和人物排前後
 rect(30, 36, 30, 38, '~');
 rect(31, 39, 34, 40, '=');                                       // 南橋
 rect(1, 44, 48, 48, ','); rect(5, 43, 12, 43, ','); rect(19, 43, 28, 43, ','); rect(38, 43, 45, 43, ',');   // 沙灘，上緣有凹凸
@@ -74,7 +74,7 @@ export const PATHS = [
   ['stone', [[42, 9.2], [38.6, 7.8]]],
   ['stone', [[42, 9.2], [43.8, 7.6]]],
   ['stone', [[41, 13], [44, 15.5], [45, 18.4]]],
-  ['stone', [[38, 14.6], [37.5, 18], [37, 19.4]]],
+  ['stone', [[38, 14.6], [37.4, 18], [37.1, 21], [37.5, 24.5], [37, 28], [37.3, 32], [37, 35.5], [37.8, 38.8]]],   // 東岸往南，穿過樹林到音符花園
   // PATHS-END
 ];
 
@@ -87,18 +87,18 @@ const SCENERY_ART = {
 };
 /* 樹林帶的樹：兩排交錯，樹冠互相蓋住 */
 const BELT = [];
-for (let r = 0; r < 2; r++) for (let x = 0 + r; x < W; x += 2) if ((x < 17 || x > 23) && (x < 30 || x > 35)) BELT.push([(x * 7 + r * 3) % 9 === 0 ? 'pine' : (x * 5 + r) % 3 ? 'tree1' : 'tree2', x, 32 + r]);
+for (let r = 0; r < 2; r++) for (let x = 0 + r; x < W; x += 2) if ((x < 17 || x > 23) && (x < 30 || x > 39)) BELT.push([(x * 7 + r * 3) % 9 === 0 ? 'pine' : (x * 5 + r) % 3 ? 'tree1' : 'tree2', x, 32 + r]);
 const WALKABLE = new Set(['rose1', 'rose2', 'rose3', 'rose4', 'fern']);
 const SCENERY = [
   ['tree1', 2, 12], ['tree2', 4, 15], ['tree1', 14, 15], ['tree1', 27, 23], ['tree2', 26, 27], ['tree1', 15, 28], ['pine', 1, 16],
-  ['tree1', 41, 17], ['tree2', 47, 17], ['tree1', 46, 13], ['pine', 48, 11], ['tree1', 47, 25], ['tree2', 46, 28], ['tree1', 1, 5],
-  ['stump', 29, 22], ['rock1', 29, 25], ['rock2', 44, 11], ['rock2', 39, 27], ['rock3', 40, 22], ['rock1', 46, 22], ['rock3', 8, 16], ['rock2', 24, 13],
+  ['tree1', 41, 17], ['tree2', 47, 17], ['tree1', 46, 13], ['pine', 48, 11], ['tree1', 48, 25], ['tree2', 47, 28], ['tree1', 1, 5],
+  ['stump', 29, 22], ['rock1', 29, 25], ['rock2', 44, 11], ['rock2', 41, 28], ['rock3', 40, 26], ['rock1', 47, 22], ['rock3', 8, 16], ['rock2', 24, 13],
   ['rose1', 3, 9], ['rose2', 4, 9], ['rose1', 7, 9], ['rose3', 8, 9], ['rose4', 24, 23], ['rose2', 17, 21], ['rose3', 23, 20], ['rose1', 36, 7], ['rose4', 41, 7], ['rose2', 45, 7], ['rose3', 47, 7],
-  ['rose2', 39, 22], ['rose4', 45, 23], ['fern', 45, 27], ['fern', 2, 14], ['fern', 29, 9], ['fern', 38, 21], ['fern', 48, 22],
+  ['rose2', 41, 22], ['rose4', 46, 23], ['fern', 42, 27], ['fern', 2, 14], ['fern', 29, 9], ['fern', 42, 21], ['fern', 48, 22],
   // ── 南邊：蘑菇林（西）、營地（中）、音符花園（東）、沙灘 ──
   ['tree2', 3, 37], ['pine', 6, 36], ['tree1', 9, 38], ['tree2', 13, 36], ['pine', 4, 41], ['tree1', 12, 41], ['pine', 15, 38], ['tree1', 1, 39], ['fern', 5, 38], ['fern', 10, 40], ['fern', 2, 42], ['rock3', 7, 40], ['stump', 11, 37],
   ['crate', 28, 36], ['barrel', 29, 36], ['stump', 23, 35], ['stump', 25, 38], ['rose4', 18, 37], ['rose3', 28, 42], ['rose1', 19, 41], ['rock1', 28, 41], ['tree1', 17, 36],
-  ['tree1', 37, 37], ['tree2', 47, 37], ['tree1', 47, 42], ['rose1', 39, 36], ['rose3', 38, 35], ['rose4', 46, 38], ['rose1', 46, 40], ['rose3', 39, 41], ['rose2', 44, 41], ['fern', 37, 42], ['rose4', 42, 41],
+  ['tree2', 47, 37], ['tree1', 47, 42], ['rose1', 39, 36], ['rose3', 40, 35], ['rose4', 46, 38], ['rose1', 46, 40], ['rose3', 39, 41], ['rose2', 44, 41], ['fern', 37, 42], ['rose4', 42, 41],
   ['cliff1', 2, 46], ['cliff2', 47, 45], ['cliff3', 27, 46], ['cliff3', 38, 47], ['cliff2', 6, 44],
 ].concat(BELT).map(([kind, x, y], i) => ({ id: `scenery${i}`, type: 'deco', sprite: `ent.${kind}`, x, y, solid: !WALKABLE.has(kind), ...(SCENERY_ART[kind] ? { art: SCENERY_ART[kind] } : {}) }));
 
@@ -142,11 +142,11 @@ export const town = {
     { id: 'camp', name: '南林營地', x: 23, y: 37.5 },
     { id: 'garden', name: '音符花園', x: 41.5, y: 40.6 },
     { id: 'beach', name: '沙灘', x: 16.5, y: 46 },
-    { id: 'pond', name: '魚魚的池塘', x: 38.5, y: 25.5, secret: 'fishFound' },
+    { id: 'pond', name: '魚魚的池塘', x: 40.5, y: 25.6, secret: 'fishFound' },
   ],
   objects: [
     { id: 'board', type: 'board', x: 22, y: 23, solid: true,
-      lines: ['【公告欄】', '歡迎來到沉魚的小鎮。', '北邊是召喚卡殿，中間是許願樹，西邊有田，西北有成就小屋。', '溪邊可以釣魚。聽說許願樹搖一搖會掉東西。', '天黑之後草地上會有蟲。要慢慢靠近才抓得到（鍵盤按住 Shift，手機輕推搖桿）。', '過了橋，沿著石頭小徑往北是商店和小賭場；小屋旁邊有魚缸。', '許願樹往南穿過樹林，有營地、花園和海邊。', '右上角的「地圖」可以直接傳送。'] },
+      lines: ['【公告欄】', '歡迎來到沉魚的小鎮。', '北邊是召喚卡殿，中間是許願樹，西邊有田，西北有成就小屋。', '溪邊可以釣魚。聽說許願樹搖一搖會掉東西。', '天黑之後草地上會有蟲。要慢慢靠近才抓得到（鍵盤按住 Shift，手機輕推搖桿）。', '過了橋，沿著石頭小徑往北是商店和小賭場，往南可以走到音符花園；小屋旁邊有魚缸。', '許願樹往南穿過樹林，有營地、花園和海邊。', '右上角的「地圖」可以直接傳送。'] },
     { id: 'tree', type: 'tree', x: 19, y: 18, w: 2, h: 2, solid: true, art: { x: -2, y: -4, w: 6, h: 6 } },   // 圖是 6×6 格，樹冠往上、往兩邊伸出去
     { id: 'altar', type: 'altar', x: 19, y: 5, w: 2, h: 2, solid: true, art: { x: -0.5, y: -0.5, w: 3, h: 3 } },   // 圖是 3×3 格的大理石圓台
     // 卡殿裡的裝飾：石柱（佔 1 格、圖往上高 1 格）與牆上的掛旗
@@ -160,14 +160,14 @@ export const town = {
     ...Array.from({ length: 18 }, (_, i) => ({ id: `plot${i}`, type: 'plot', x: 2 + (i % 6) * 2, y: 19 + Math.floor(i / 6) * 2, w: 2, h: 2, index: i })),
 
     { id: 'fishspot', type: 'fishspot', x: 30, y: 19 },
-    { id: 'pond', type: 'pond', x: 38, y: 24 },
+    { id: 'pond', type: 'pond', x: 40, y: 24 },
     { id: 'bridge', type: 'deco', sprite: 'ent.bridge', x: 30, y: 14, w: 6, h: 2, flat: true, art: { x: 0, y: -1, w: 6, h: 3.5 } },   // 木橋的外觀（走在上面的是 = 圖塊）
 
     { id: 'bush1', type: 'bush', x: 8, y: 14 },
     { id: 'bush2', type: 'bush', x: 14, y: 25 },
     { id: 'bush3', type: 'bush', x: 26, y: 22 },
     { id: 'bush4', type: 'bush', x: 46, y: 10 },
-    { id: 'bush5', type: 'bush', x: 37, y: 27 },
+    { id: 'bush5', type: 'bush', x: 35, y: 21 },
 
     { id: 'dig1', type: 'dig', x: 4, y: 26 },
     { id: 'dig2', type: 'dig', x: 25, y: 14 },
@@ -195,10 +195,12 @@ export const town = {
     { id: 'lantern5', type: 'lantern', x: 37, y: 12, solid: true },
     { id: 'lantern6', type: 'lantern', x: 18, y: 33, solid: true },
     { id: 'lantern7', type: 'lantern', x: 26, y: 41, solid: true },
+    { id: 'lantern9', type: 'lantern', x: 35, y: 30, solid: true },
     { id: 'lantern8', type: 'lantern', x: 15, y: 48, solid: true },
 
     // 高草叢（秘密入口）：和人物一起排前後，走進去會被草遮住
-    { id: 'reeds', type: 'deco', sprite: 'ent.reeds', x: 35, y: 20, w: 14, h: 1, art: { x: 0, y: -1.5, w: 14, h: 2.5 } },
+    { id: 'reeds', type: 'deco', sprite: 'ent.reeds', x: 39, y: 20, w: 10, h: 1, art: { x: -0.4, y: -1.5, w: 10.4, h: 2.5 } },
+    ...Array.from({ length: 8 }, (_, i) => ({ id: `reedside${i}`, type: 'deco', sprite: `ent.reeds.side${i % 3}`, x: 39, y: 21 + i, art: { x: -0.5, y: -1.2, w: 2, h: 2.2 } })),
 
     /* ── 南邊的互動 ── */
     { id: 'requests', type: 'requests', x: 18, y: 26, solid: true },

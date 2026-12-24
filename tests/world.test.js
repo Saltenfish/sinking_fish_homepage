@@ -38,6 +38,15 @@ test('town：從出生點走得到每一個互動物件（含隱藏池塘）', (
   assert.equal(findPath(noReeds, map.w, map.h, sx, sy, pond.x, pond.y), null);
 });
 
+test('town：東岸有路可以從商店一路往南走到音符花園，不用過橋、也不用穿過高草叢', () => {
+  const map = createTilemap(town);
+  const solids = town.objects.filter((o) => o.solid);
+  const east = (x, y) => x >= 35 && !map.solid(x, y) && map.char(x, y) !== 'r' && !solids.some((s) => x >= s.x && x < s.x + (s.w || 1) && y >= s.y && y < s.y + (s.h || 1));
+  const [market, garden] = ['market', 'garden'].map((id) => town.landmarks.find((l) => l.id === id));
+  assert.notEqual(findPath(east, map.w, map.h, Math.floor(market.x), Math.floor(market.y), Math.floor(garden.x), Math.floor(garden.y)), null);
+  for (let y = 16; y < 38; y++) assert.ok(east(36, y) && east(37, y), `小徑在 y=${y} 被擋住`);
+});
+
 test('collision：撞牆停住、沿牆滑行、地圖外擋住', () => {
   const map = mini(['#####', '#...#', '#.#.#', '#...#', '#####']);
   assert.equal(boxBlocked(map, [], 1.5, 1.5, 0.3), false);

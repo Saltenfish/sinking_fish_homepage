@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { avatarParts, avatarColors, defaultLook } from '../js/data/avatar.js';
 import { normalizeLook, renderFrame, VIEWS } from '../js/systems/avatarArt.js';
 import { createFx, BURSTS } from '../js/engine/fx.js';
@@ -8,7 +7,6 @@ import { windAt } from '../js/engine/nature.js';
 import { ACT } from '../js/world/types.js';
 import { roomMode, roomScale } from '../js/ui/room.js';
 import { CASINO_HALL, SLOT, BLACKJACK, DICE, WHEEL, viewOf } from '../js/data/rooms.js';
-import { createWishBoard, cleanWish, hasLink, wishUrl } from '../js/systems/wishBoard.js';
 import { normalize } from '../js/core/save.js';
 
 test('換裝：不合法的外觀會換成預設，合法的保留', () => {
@@ -53,35 +51,3 @@ test('賭場：三種畫面各用對排法，所有東西都在房間範圍內',
 });
 
 /* 假的資料庫：照 PATCH 的內容改 db */
-function fakeDb() {
-  const db = { wishes: {}, keys: {}, del: {} }; let down = false;
-  const fetch = async (url, o = {}) => {
-    if (down) throw new Error('offline');
-    if (o.method === 'PATCH') { for (const [k, v] of Object.entries(JSON.parse(o.body))) { const [a, b] = k.split('/'); if (v === null) delete db[a][b]; else db[a][b] = a === 'wishes' ? { ...v, at: 5 } : v; } return { ok: true, json: async () => { throw new SyntaxError('empty'); } }; }
-    return { ok: true, json: async () => structuredClone(db.wishes) };
-  };
-  return { db, fetch, off: () => { down = true; } };
-}
-const mkSave = () => ({ data: { myWishes: {} }, commit() {} });
-test('共用願望：沒填網址就停用；只接受 Firebase 的網址', () => {
-  assert.equal(createWishBoard({ config: { url: '' }, save: mkSave() }).enabled, false);
-  assert.equal(wishUrl('https://a-default-rtdb.firebaseio.com/'), 'https://a-default-rtdb.firebaseio.com');
-  assert.ok(wishUrl('https://a-default-rtdb.asia-southeast1.firebasedatabase.app'));
-  for (const bad of ['http://a.firebaseio.com', 'https://evil.com', 'https://evil.com/.firebaseio.com', null]) assert.equal(wishUrl(bad), null);
-});
-test('共用願望：掛上後別人看得到，只有自己能取下；網址、次數、斷線都擋得住', async () => {
-  const f = fakeDb(), url = 'https://a-default-rtdb.firebaseio.com', mk = (save) => createWishBoard({ config: { url, perDay: 2 }, save, fetch: f.fetch, now: () => 1.8e12 });
-  const a = mk(mkSave()), b = mk(mkSave());
-  const r = await a.add('  世界\n和平  '); assert.ok(r.ok);
-  assert.equal((await b.load())[0].text, '世界 和平');
-  assert.ok(a.isMine(r.id)); assert.ok(!b.isMine(r.id)); assert.equal((await b.remove(r.id)).reason, 'notmine');
-  assert.equal((await a.add('看 https://x.y')).reason, 'link'); assert.equal((await a.add('   ')).reason, 'empty');
-  assert.ok((await a.remove(r.id)).ok); assert.deepEqual(await b.load(true), []);
-  assert.ok((await a.add('二')).ok); assert.equal((await a.add('三')).reason, 'limit');
-  f.off(); assert.equal((await b.add('四')).reason, 'net'); assert.equal(b.list().length, 0);
-  assert.equal([...cleanWish('字'.repeat(50))].length, 30); assert.ok(!hasLink('我想去看海。好嗎'));
-});
-test('共用願望：資料庫規則檔是合法的 JSON，預設全部禁止', () => {
-  const r = JSON.parse(readFileSync(new URL('../docs/wishes.rules.json', import.meta.url), 'utf8')).rules;
-  assert.equal(r['.read'], false); assert.equal(r['.write'], false); assert.equal(r.wishes['.read'], true); assert.ok(!('.read' in r.keys));
-});

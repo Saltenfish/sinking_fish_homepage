@@ -29,7 +29,7 @@ export function mapView(game) {
     const reed = map.decor.length && [...Array(map.h).keys()].find((y) => map.char(map.w - 3, y) === 'r');
     const tree = assets?.image('ent.tree1'), dark = assets?.image('ent.tree2');
     if (reed && tree && dark && !progress.flag('fishFound')) {
-      for (let r = 0; r * 0.8 + reed + 1 < 32; r++) for (let c = 0; c < 11; c++) g.drawImage((r * 3 + c) % 4 ? tree : dark, (35.2 + c * 1.45 + (r % 2) * 0.7 + ((r * 7 + c * 5) % 4) * 0.16) * PX, (reed - 2.6 + r * 0.8 + ((r * 5 + c * 3) % 5) * 0.12) * PX, 3 * PX, 4 * PX);
+      for (let r = 0; r * 0.8 + reed + 1 < 32; r++) for (let c = 0; c < 7; c++) g.drawImage((r * 3 + c) % 4 ? tree : dark, (39 + c * 1.45 + (r % 2) * 0.7 + ((r * 7 + c * 5) % 4) * 0.16) * PX, (reed - 2.6 + r * 0.8 + ((r * 5 + c * 3) % 5) * 0.12) * PX, 3 * PX, 4 * PX);
     }
   }
 

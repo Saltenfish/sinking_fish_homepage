@@ -82,7 +82,7 @@ export function hutView(game) {
       room.hotspot({ ...L.notebook, label: '紀錄', cls: 'notebook', onClick: () => showNote(['紀錄',
         `召喚過的卡：${cards.ownedCount()} / ${cards.total()}`, `收成：${progress.stat('harvests')} 次`, `釣到的魚：${progress.stat('catches')} 條`,
         `抓到的蟲：${progress.stat('bugsCaught')} 隻`, `挖掘：${progress.stat('digs')} 次`, `賭場：玩了 ${progress.stat('casinoPlays')} 次、贏了 ${progress.stat('casinoWins')} 次`], L.size.w / 2) });
-      room.hotspot({ ...L.mirror, sprite: 'room.hut.mirror', label: '換裝', cls: 'mirror', onClick: () => game.ui.show('wardrobe') });
+      room.hotspot({ ...L.mirror, sprite: 'room.hut.mirror', label: '換裝', cls: 'mirror', onClick: () => game.ui.show('bag', { tab: '換裝' }) });
       if (!assets?.url(L.bg)) stage.classList.add('no-bg');
     },
   });

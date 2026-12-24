@@ -1,0 +1,12 @@
+{
+  // 沒有寫 database_id：部署時 Cloudflare 會自動建立資料庫並接上
+  "name": "sinking-fish-wishes",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "sinking-fish-wishes" }],
+  "vars": {
+    "ORIGINS": "https://saltenfish.github.io",   // 哪些網站可以寫入，用逗號分開
+    "PER_DAY": "20"                              // 同一個網路位址一天最多掛幾張（一家人、一間學校可能共用同一個位址，所以比網頁上的 5 張寬）
+  }
+}

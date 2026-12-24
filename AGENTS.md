@@ -57,8 +57,9 @@
   - **角色是平面的 Q 版像素小人**（使用者指定，不要用有立體光影的人物），來自 Pixel-boy 的 [Superpowers Asset Packs](https://github.com/sparklinlabs/superpowers-asset-packs)（CC0）。現成角色清單在 `js/data/skins.js`；圖由 `tools/make_wish_tree.py` 的 `SKINS` 產生（`SUPERPOWERS_DIR` 指到 clone）。
   - `tools/make_wish_tree.py` 還畫許願樹（地圖上一棵、許願畫面一棵，樹葉一片一片疊亮）與祭壇上公轉的小卡 `ui.minicards`；`tools/make_open_rooms.py` 畫賭場、成就小屋的房間圖。`tools/make_open_temple.py` 畫遺跡、祭壇、地圖上的小物件（輸出到 `assets/open/`）、物品圖示與獎盃。
   - 點綴用的樹、岩石、花叢寫在 `town.js` 的 `SCENERY` 表；房子黃昏後換成 `ent.*.night`（窗戶亮燈）。
-- **換裝**：衣櫃（`js/ui/wardrobeView.js`，從選單或成就小屋的鏡子進去）。自訂角色由 `js/systems/avatarArt.js` 一層一層用程式畫（髮型、衣服、配件、顏色），登記成素材 `skin.custom`；選項在 `js/data/avatar.js`，新增選項要兩個檔一起改。存在 `settings.look`。
-- **許願樹的願望**：大家共用，存在 Firebase Realtime Database（`js/systems/wishBoard.js`，網址填在 `js/data/backend.js`，設定見 `docs/WISHES.md`）。沒填網址時只存在自己的瀏覽器。
+- **換裝**：在背包的「換裝」分頁（`js/ui/avatarPane.js`；成就小屋的鏡子用 `ui.show('bag', { tab: '換裝' })` 直接打開）。全部排在一頁：造型用 ‹ › 切換、顏色用色盤、最下面是現成角色並標出原作者，不要再拆成分頁。自訂角色由 `js/systems/avatarArt.js` 一層一層用程式畫（髮型、衣服、配件、顏色），登記成素材 `skin.custom`；選項在 `js/data/avatar.js`，新增選項要兩個檔一起改。存在 `settings.look`。
+- **素材出處**：選單的「素材來源」與換裝頁的作者標示都讀 `js/data/credits.js`；用了新素材要同時補這裡和 `assets/CREDITS.md`。
+- **許願樹的願望**：大家共用，存在 Cloudflare Worker＋D1（後台程式 `cloudflare/wish-board/`，網頁這邊 `js/systems/wishBoard.js`，網址填在 `js/data/backend.js`，設定見 `docs/WISHES.md`）。沒填網址時只存在自己的瀏覽器。
 - **手機打字**：鍵盤彈出時 `ui.js` 不重新排版，只加上 `.typing` 和 `--kb`（鍵盤高度），輸入框用它移到鍵盤上面。觸控裝置的輸入框字級不可以小於 16px（iPhone 會自動放大整頁）。
 - 介面圖示是 `assets/ui/` 的 16×16 像素圖，由 `tools/make_pixel_ui.py` 用字元畫產生；CSS 以相對路徑 `../assets/ui/名稱.png` 引用。
   時段圖示看 `.hud-clock[data-phase]`，骰子看 `.die[data-v]`，拉霸看 `.reel[data-v]`（對應 `data/casino.js` 的 id）。
@@ -71,7 +72,7 @@
   - 角色行走圖每格 48×56，四列依序 上、左、下、右，每列 4 格。Pixel-boy 的原圖只畫到腰，腿和鞋子是 `make_wish_tree.py` 的 `with_legs()` 補的，新增角色要在 `LEGS` 填褲子和鞋子的顏色。
   - 斜俯視：光從左上來，頂面亮、正面暗；站著的東西有一圈深色外框；影子是深綠色、落在腳下偏右下。
   - 小路：`js/data/maps/town.js` 的 `PATHS` 是折線點，`dirt` 是西邊斷續的泥土路、`stone` 是東邊連續的石頭小徑，畫在 `decor.ground` 裡。改了要重跑 `tools/make_lpc_map.py`。
-  - 地圖 50×55 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15、南橋在 y 39～40（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
+  - 地圖 50×55 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15、南橋在 y 39～40（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場，一條石頭小徑沿著河（x 36～38）往南穿過樹林到音符花園；小徑東邊是 L 形的高草叢（`r`，秘密入口），圍住隱藏池塘（`o`）。
   - **南邊**（y 29 以後，海從最後 6 列開始）：樹林帶（`BELT`，樹是物件，會和人物排前後）、營地、音符花園、沙灘、棧橋。物件、動物、海鮮與料理的圖由 `tools/make_south.py` 產生（輸出 `assets/south/`）；沙灘和海岸由 `make_lpc_map.py` 依格子 `,`（沙）、`~`（水）、`D`（棧橋）自動拼接。
     - `requests` 委託板（`systems/requests.js`、`data/requests.js`，依日期固定挑三張）；`cook` 大鍋（`systems/cooking.js`、`data/recipes.js`）；`fishspot` 加 `place: 'sea'` 是海釣（掉落表 `loot.sea`）；`pickup` 採集點（`table` 指到掉落表）；`critter` 會走動的動物（`area` 活動範圍、`follow` 跟著誰）；`note`／`song`／`songchest` 音符石謎題；短句在 `data/talks.js`。
     - 加新的收藏品或成就前，先看成就小屋的書架還放不放得下（`tests/south.test.js` 會檢查）。

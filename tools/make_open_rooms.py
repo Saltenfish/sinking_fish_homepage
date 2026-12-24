@@ -372,7 +372,7 @@ def hall_tall():
 
 
 def mirror():
-    """成就小屋的穿衣鏡：點了打開衣櫃"""
+    """成就小屋的穿衣鏡：點了打開背包的換裝頁"""
     im = new(36, 76)
     box(im, 4, 2, 31, 68, WOOD, .55, bev=2); box(im, 0, 66, 35, 73, WOOD, .45); box(im, 11, 0, 24, 5, GOLD, .6)
     im.paste(shaded(20, 56, ramp('5a8aa0 7fb0c0 a4d0da c4e6ea def4f4 ffffff'), lambda x, y: .78 - y / 56 * .4 - x / 20 * .1), (8, 8)); d = ImageDraw.Draw(im)

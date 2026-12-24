@@ -466,26 +466,28 @@ for i in range(10):
     paste(fence, cut(FE, 0 if i == 0 else 2 if i == 9 else 1, 2), i * 32, 0)
 save(fence, 'fence.png')
 
-# 高草叢：14 格長，草、灌木、蕨類亂亂地混在一起
-reeds = new(14 * T, round(2.5 * T))
-items = []
-for i in range(46):
-    x = i * 9.9 + rnd('rx', i) * 10 - 12
-    y = 78 - rnd('ry', i) * 26
-    items.append((y, x, rnd('rk', i), i))
-for y, x, k, i in sorted(items):
-    if k < .46:
-        g = cut(PLANTS, 11 + i % 3, 0, 1, 1.7)
-    elif k < .66:
-        g = cut(PLANTS, 8 + i % 3, 2, 1, 1.4)
-    elif k < .8:
-        g = cut(PLANTS, 2 + i % 4, 0)
-    elif k < .92:
-        g = cut(FL, 9, i % 2)
-    else:
-        g = cut(PLANTS, 8 + i % 3, 0.5, 1, 1.2)
-    paste(reeds, g, max(-4, min(14 * T - 28, x)), y - g.height)
-save(reeds, 'reeds.png')
+# 高草叢：草、灌木、蕨類亂亂地混在一起。橫的一長條，加上三種可以上下排的小叢
+def reed_patch(w, h, n, seed, depth):
+    out = new(round(w * T), round(h * T))
+    items = [(out.height - 2 - rnd('ry', seed, i) * depth, i * (out.width - 10) / n + rnd('rx', seed, i) * 10 - 8, rnd('rk', seed, i), i) for i in range(n)]
+    for y, x, k, i in sorted(items):
+        if k < .46:
+            g = cut(PLANTS, 11 + i % 3, 0, 1, 1.7)
+        elif k < .66:
+            g = cut(PLANTS, 8 + i % 3, 2, 1, 1.4)
+        elif k < .8:
+            g = cut(PLANTS, 2 + i % 4, 0)
+        elif k < .92:
+            g = cut(FL, 9, i % 2)
+        else:
+            g = cut(PLANTS, 8 + i % 3, 0.5, 1, 1.2)
+        paste(out, g, round(max(0, min(out.width - 32, x))), round(y - g.height))
+    return out
+
+
+save(reed_patch(10.4, 2.5, 34, 'a', 26), 'reeds.png')
+for n in range(3):
+    save(reed_patch(2, 2.2, 6, f's{n}', 20), f'reeds-side{n}.png')
 
 # 可以翻找的草叢：兩叢灌木加上紅色的小果子
 bush = new(48, 40)
