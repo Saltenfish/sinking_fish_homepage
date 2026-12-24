@@ -71,7 +71,7 @@
   - 角色行走圖每格 48×56，四列依序 上、左、下、右，每列 4 格。Pixel-boy 的原圖只畫到腰，腿和鞋子是 `make_wish_tree.py` 的 `with_legs()` 補的，新增角色要在 `LEGS` 填褲子和鞋子的顏色。
   - 斜俯視：光從左上來，頂面亮、正面暗；站著的東西有一圈深色外框；影子是深綠色、落在腳下偏右下。
   - 小路：`js/data/maps/town.js` 的 `PATHS` 是折線點，`dirt` 是西邊斷續的泥土路、`stone` 是東邊連續的石頭小徑，畫在 `decor.ground` 裡。改了要重跑 `tools/make_lpc_map.py`。
-  - 地圖 50×30 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
+  - 地圖 50×55 格：溪流約在 x 30～35（岸線有寬有窄），木橋在 y 14～15、南橋在 y 39～40（`=` 圖塊可走、外觀是 `bridge` 物件），東岸有商店、賭場、高草叢（`r`，秘密入口）和隱藏池塘（`o`）。
   - **南邊**（y 29 以後，海從最後 6 列開始）：樹林帶（`BELT`，樹是物件，會和人物排前後）、營地、音符花園、沙灘、棧橋。物件、動物、海鮮與料理的圖由 `tools/make_south.py` 產生（輸出 `assets/south/`）；沙灘和海岸由 `make_lpc_map.py` 依格子 `,`（沙）、`~`（水）、`D`（棧橋）自動拼接。
     - `requests` 委託板（`systems/requests.js`、`data/requests.js`，依日期固定挑三張）；`cook` 大鍋（`systems/cooking.js`、`data/recipes.js`）；`fishspot` 加 `place: 'sea'` 是海釣（掉落表 `loot.sea`）；`pickup` 採集點（`table` 指到掉落表）；`critter` 會走動的動物（`area` 活動範圍、`follow` 跟著誰）；`note`／`song`／`songchest` 音符石謎題；短句在 `data/talks.js`。
     - 加新的收藏品或成就前，先看成就小屋的書架還放不放得下（`tests/south.test.js` 會檢查）。

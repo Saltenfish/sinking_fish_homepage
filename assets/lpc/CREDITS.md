@@ -19,7 +19,7 @@
 | 寶箱 (Chest) | Lanea Zimmerman (Sharm)、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles |
 | 海鮮、食用蘑菇的圖示 (Seafood A, Mushrooms) | BlueCarrot16、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/lpc-food |
 | 料理的圖示 (Meals) | BlueCarrot16、Eliza Wyatt (DeathsDarling) | https://opengameart.org/content/lpc-meals |
-| 海邊的褐色岩石 (Rocks, Cliffs) | Eliza Wyatt (DeathsDarling)、Hyptosis | https://github.com/ElizaWy/LPC |
+| 海邊的褐色岩石 (Rocks, Cliffs) | Eliza Wyatt (DeathsDarling) | https://github.com/ElizaWy/LPC |
 
 不是 LPC 的部分（遺跡、許願樹、賭場機台、角色、介面…）見 [../CREDITS.md](../CREDITS.md)。
 
