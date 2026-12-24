@@ -35,6 +35,8 @@ import { createSkins } from './systems/skins.js';
 import { createWallet } from './systems/wallet.js';
 import { createMarket } from './systems/market.js';
 import { createCasino } from './systems/casino.js';
+import { createWishBoard } from './systems/wishBoard.js';
+import { wishBoard as wishConfig } from './data/backend.js';
 import { createTank } from './systems/tank.js';
 import { createUpgrades } from './systems/upgrades.js';
 import { upgrades as upgradeData } from './data/upgrades.js';
@@ -45,6 +47,7 @@ import { createInput } from './engine/input.js';
 import { createCamera } from './engine/camera.js';
 import { createView } from './engine/view.js';
 import { createRenderer } from './engine/renderer.js';
+import { createFx } from './engine/fx.js';
 import { createWorld } from './world/world.js';
 
 import { h } from './ui/dom.js';
@@ -65,6 +68,7 @@ import { marketView } from './ui/marketView.js';
 import { casinoView } from './ui/casinoView.js';
 import { tankView } from './ui/tankView.js';
 import { summonFxView } from './ui/summonFxView.js';
+import { wardrobeView, putAvatar } from './ui/wardrobeView.js';
 
 function boot() {
   const root = document.getElementById('app');
@@ -116,9 +120,15 @@ function boot() {
   const tank = createTank({ save, reg, inv, wallet, progress, bus, capacity: CONFIG.TANK_CAPACITY, happyMs: CONFIG.TANK_HAPPY_MS, giftCdMs: CONFIG.TANK_GIFT_CD_MS, giftPerFish: CONFIG.TANK_GIFT_PER_FISH });
   const fish = createFish({ save, reg, cards, farm, inv, clock, progress, bus, crossStorage: storage, rng });
 
+  const board = createWishBoard({ config: wishConfig, save, fetch: (...a) => window.fetch(...a) });      // 大家共用的願望
+
   /* 4. 介面 */
   const ui = createUI({ root, bus, assets, animMs: CONFIG.SCENE_ANIM_MS });
-  const game = { bus, reg, save, storage, assets, rng, clock, progress, inv, cards, farm, fishing, ach, shop, skins, wallet, market, casino, tank, upgrades, fish, ui, world: null };
+  const game = { bus, reg, save, storage, assets, rng, clock, progress, inv, cards, farm, fishing, ach, shop, skins, wallet, market, casino, tank, upgrades, fish, board, ui, world: null };
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  const fx = game.fx = createFx({ reduced });
+  putAvatar(game);
+  bus.on('skin:changed', () => putAvatar(game));
   ui.register('ring', () => ringView(game));
   ui.register('card', (args) => cardView(game, args));
   ui.register('plaques', () => plaquesView(game));
@@ -133,6 +143,7 @@ function boot() {
   ui.register('market', () => marketView(game));
   ui.register('casino', () => casinoView(game));
   ui.register('tank', () => tankView(game));
+  ui.register('wardrobe', () => wardrobeView(game));
   ui.register('summonFx', (args) => summonFxView(game, args));
 
   const open = (name) => { if (!ui.isBlocking()) ui.show(name); };
@@ -162,6 +173,10 @@ function boot() {
   /* 6. 事件 → 通知 */
   bus.on('input:action', ({ action }) => { if (action === 'bag' || action === 'list' || action === 'menu' || action === 'map') open(action); });
   bus.on('inv:changed', ({ id, delta }) => { if (delta > 0) ui.toast(`${reg.itemById.get(id)?.name ?? id} ×${delta}`, `item.${id}`); });
+  bus.on('inv:changed', ({ id, delta }) => { if (delta > 0 && !ui.isBlocking()) fx.pop(`item.${id}`, world.player.x, world.player.y); });
+  /* 農田：做什麼就播什麼 */
+  const FARM_FX = { plant: 'dirt', water: 'water', fertilize: 'spark', tonic: 'magic', harvest: 'leaves' };
+  bus.on('farm:changed', ({ index, action }) => { const e = world.entities.find((q) => q.type === 'plot' && q.index === index); if (e && FARM_FX[action]) { fx.player(); fx.shake(e.id, action === 'harvest' ? 2 : 1); fx.burst(FARM_FX[action], e.x + 1, e.y + (action === 'water' ? 0.4 : 1)); } });
   bus.on('ach:unlocked', ({ achievement }) => ui.toast(`成就：${achievement.name}`, 'trophy.cup'));
   bus.on('card:summoned', ({ first, card }) => { if (first) ui.toast(`新卡片：${card.name}`); });
   bus.on('save:failed', () => ui.toast('進度無法保存到這個瀏覽器'));
@@ -175,7 +190,7 @@ function boot() {
   if (loadStatus === 'recovered') ui.toast('舊存檔讀取失敗，已重新開始');
 
   /* 8. 主迴圈 */
-  const renderer = createRenderer({ canvas, tile: CONFIG.TILE, assets });
+  const renderer = createRenderer({ canvas, tile: CONFIG.TILE, assets, fx, reduced });
   bus.on('asset:loaded', ({ key }) => { if (key.startsWith('tile.') || key.startsWith('decor.')) renderer.invalidateGround(); });
   const loop = createLoop({
     update: (dt) => world.update(dt),

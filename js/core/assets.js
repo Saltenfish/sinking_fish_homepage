@@ -48,6 +48,9 @@ export function createAssets({ manifest, base = '', loadImage, onLoad }) {
     url(key) { return entries.get(key)?.src ?? null; },
     meta(key) { return entries.get(key) ?? null; },
 
+    /* 登記一張執行時才畫出來的圖（例如自訂角色）。img 是畫布，meta 同動畫素材 */
+    put(key, img, { frames = 1, fps = 0, frameW = 0, frameH = 0 } = {}) { entries.set(key, { src: null, frames, fps, frameW, frameH, variants: false }); state.set(key, img); },
+
     /* 畫布用：回傳已載入的圖片；還沒載好或沒有這個素材回傳 null */
     image(key) {
       const meta = entries.get(key);

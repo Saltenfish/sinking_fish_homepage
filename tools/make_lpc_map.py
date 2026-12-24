@@ -537,18 +537,4 @@ for n, im in (('casino', cs), ('casino-night', light_up(cs, cwin))):
 
 # 許願樹、人物、祭壇上的小卡片在 make_wish_tree.py
 
-# ── 水流：半透明的水光，往下流（溪）或原地閃（池塘） ──
-flow, pond = new(256, 32), new(256, 32)
-lines = [(int(rnd('fl', i) * 30) + 1, int(rnd('fm', i) * 32), 3 + int(rnd('fn', i) * 6), rnd('fo', i)) for i in range(7)]
-for f in range(8):
-    for x, y, l, k in lines:
-        for j in range(l):
-            yy = (y + f * 4 + j) % 32
-            flow.putpixel((f * 32 + x, yy), (0x8f, 0xd8, 0xdc, 150) if k > .6 and 0 < j < l - 1 else (0x3f, 0xa6, 0xb4, 170))
-    for i in range(3):
-        x, y = 4 + int(rnd('px', i) * 22), 4 + int(rnd('py', i) * 24)
-        a = max(0, math.sin((f / 8 + i / 3) * 6.283))
-        for dx in range(-2, 3):
-            pond.putpixel((f * 32 + x + dx, y), (0x9f, 0xe0, 0xe2, int(150 * a)))
-save(flow, 'flow.png')
-save(pond, 'ripple.png')
+# 水流是網頁即時畫的（js/engine/nature.js）

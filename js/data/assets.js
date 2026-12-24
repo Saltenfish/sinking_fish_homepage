@@ -33,8 +33,6 @@ export const ASSET_BASE = '';
 export const assets = {
   /* ── 以下由 tools/make_pixel_assets.py 產生的暫用像素圖（重新執行該程式會覆蓋這些檔案）──
      換成自己的圖：把路徑改成你的檔案即可。variants: true 代表橫排的是「變化款」而不是動畫 */
-  'tile.water': { src: 'assets/lpc/flow.png', frameW: 32, frameH: 32, frames: 8, fps: 7 },   // 半透明的水光，由上往下流，疊在地面圖上
-  'tile.pond': { src: 'assets/lpc/ripple.png', frameW: 32, frameH: 32, frames: 8, fps: 4 },
   'decor.temple': 'assets/open/temple.png',
   /* ── 地面、樹、花草、房子、人物：LPC Revised（OGA-BY 3.0，作者見 assets/lpc/CREDITS.md），由 tools/make_lpc_map.py 組成 ── */
   'decor.ground': 'assets/lpc/ground.png',   // 58×38 格（地圖外多 4 格樹林）
@@ -134,6 +132,8 @@ export const assets = {
   'room.wheel': 'assets/rooms/wheel-close.png',
   'room.wheel.disc': 'assets/rooms/wheel-disc.png',
   'room.wheel.pointer': 'assets/rooms/wheel-pointer.png',
+  'room.casino.tall': 'assets/rooms/casino-hall-tall.png', 'room.bj.tall': 'assets/rooms/bj-close-tall.png', 'room.dice.tall': 'assets/rooms/dice-close-tall.png',   // 手機直拿用
+  'room.hut.mirror': 'assets/rooms/mirror.png',
   'room.hut': 'assets/rooms/hut-room.png',
   'room.hut.tall': 'assets/rooms/hut-room-tall.png',
   // 釣魚畫面與魚缸裡的魚（36×18，側面頭朝右；tools/make_pixel_fish.py）

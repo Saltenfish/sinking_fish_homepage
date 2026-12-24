@@ -18,10 +18,24 @@ export function createUI({ root, bus, assets = null, animMs = 220 }) {
   /* 手機直式／橫式：依「現在看得到的畫面大小」在 <html> 加上類別，CSS 用它排版。
      轉手機（自動旋轉）、網址列縮放、分割畫面時都會重新判斷，並送出 view:resize 讓畫面自己重新量大小。 */
   const html = document.documentElement;
+  /* 手機打字時螢幕鍵盤會蓋上來，看得到的高度忽然少一半。這時候不重新排版（不然直拿會被當成橫拿，整個跑版），
+     畫面維持原本的高度，只把鍵盤的高度寫進 --kb，讓輸入框自己移到鍵盤上面 */
+  let full = null;                                              // 打字之前的 {w, h}
+  const typing = () => touchUi && /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '') && !['color', 'button'].includes(document.activeElement.type);
   function fitViewport() {
     const vv = window.visualViewport;
+    if (full && typing() && Math.abs((vv?.width || window.innerWidth) * (vv?.scale || 1) - full.w) < 40) {
+      const kb = Math.max(0, Math.round(full.h - (vv?.height || window.innerHeight) - (vv?.offsetTop || 0)));
+      html.classList.toggle('typing', kb > 80);
+      html.style.setProperty('--kb', `${kb > 80 ? kb : 0}px`);
+      root.style.height = kb > 80 ? `${full.h}px` : '';
+      if (window.scrollY) window.scrollTo(0, 0);
+      return;
+    }
+    html.classList.remove('typing'); html.style.setProperty('--kb', '0px'); root.style.height = '';
     const w = Math.round(vv?.width || window.innerWidth), hgt = Math.round(vv?.height || window.innerHeight);
     const portrait = hgt > w;
+    full = { w, h: hgt };
     html.classList.toggle('vp-portrait', portrait);
     html.classList.toggle('vp-landscape', !portrait);
     html.classList.toggle('vp-short', hgt <= 520);       // 橫拿的手機：高度很小，要排成左右兩欄
@@ -34,6 +48,8 @@ export function createUI({ root, bus, assets = null, animMs = 220 }) {
   window.addEventListener('resize', refit);
   window.addEventListener('orientationchange', refit);
   window.visualViewport?.addEventListener('resize', refit);
+  window.visualViewport?.addEventListener('scroll', () => { if (typing()) fitViewport(); });
+  document.addEventListener('focusout', () => setTimeout(refit, 60));
   fitViewport();
 
   const stack = [];          // 開著的視窗，最後一個在最上面

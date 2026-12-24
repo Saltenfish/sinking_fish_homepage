@@ -40,6 +40,34 @@ export const ART = Object.freeze({
   casino: { x: -0.25, y: -4.25, w: 6.5, h: 6.25 },
 });
 
+/* 互動的小動畫：burst 噴什麼粒子（engine/fx.js 的 BURSTS）、at 從哪裡噴（相對物件左上角，格）、shake 晃幾個像素、ring 水面漣漪、wait 等幾毫秒再打開畫面 */
+export const ACT = Object.freeze({
+  tree: { burst: 'petals', at: [1, -1.6], shake: 2, wait: 220 },
+  bush: { burst: 'leaves', at: [0.5, 0.2], shake: 3, wait: 380 },
+  dig: { burst: 'dirt', at: [0.5, 0.6], wait: 320 },
+  lantern: { burst: 'spark', at: [0.5, -1.4], shake: 1, wait: 0 },
+  board: { burst: 'dust', at: [0.5, 0.8], shake: 1, wait: 160 },
+  fishspot: { burst: 'splash', at: [1.9, 0.6], ring: true, wait: 420 },
+  pond: { burst: 'splash', at: [2.8, 0.8], ring: true, wait: 380 },
+  altar: { burst: 'magic', at: [1, 0.6], wait: 380 },
+  offering: { burst: 'spark', at: [0.5, 0], wait: 260 },
+  tank: { burst: 'bubbles', at: [1.5, -0.6], wait: 320 },
+  hut: { burst: 'dust', at: [1, 1], wait: 240 }, market: { burst: 'dust', at: [2.5, 2], wait: 240 }, casino: { burst: 'dust', at: [3, 2], wait: 240 },
+  bugspot: { burst: 'spark', at: [0.5, 0.5], wait: 0 },
+});
+/* 播放一個物件的互動動畫，回傳要等幾毫秒 */
+export function playAct(game, e, strength = 1) {
+  const a = ACT[e.type];
+  if (e.type === 'plot') { game.fx.player(); return 0; }              // 農田依做的事播（main.js 聽 farm:changed）
+  if (!a) return 0;
+  game.fx.player();
+  if (a.shake) game.fx.shake(e.id, a.shake * strength);
+  const x = e.x + a.at[0], y = e.y + a.at[1];
+  if (a.burst) game.fx.burst(a.burst, x, y, strength);
+  if (a.ring) game.fx.ring(x, y);
+  return a.wait;
+}
+
 export function createEntity(def, game) {
   const factory = types.get(def?.type);
   if (!factory) { console.warn(`[world] 未知的物件類型，已略過：`, def); return null; }
@@ -84,6 +112,7 @@ register('tree', (def, game) => ({
     const pickIdx = await game.ui.choose('許願樹', ['看許願牌', '搖一搖樹']);
     if (pickIdx === 0) return game.ui.show('plaques');
     if (pickIdx !== 1) return undefined;
+    if (game.fx) { const me = game.world.entities.find((e) => e.id === def.id); if (me) { playAct(game, me, 2); await new Promise((r) => setTimeout(r, 600)); } }
     const got = forage(game, 'tree', CONFIG.TREE_SHAKE_CD_MS, 'tree');
     if (got === 'cooldown') return game.ui.say(['樹葉還在晃。等一下再搖吧。']);
     game.progress.inc('treeShakes');
@@ -173,6 +202,7 @@ register('plot', (def, game) => {
   const st = () => game.farm.status(i);
   const open = () => i < game.farm.size;               // 還沒擴建到這一塊：不顯示、不能互動
   return {
+    index: i,
     visible: open,
     color() { const s = st(); return s.state === 'empty' ? '#6d4c41' : s.state === 'ripe' ? '#f4a261' : s.wet ? '#4e6b3a' : '#7a6a3a'; },
     label() { const s = st(); return s.state === 'empty' ? '' : s.state === 'ripe' ? '熟' : `${Math.floor(s.pct * 100)}%`; },

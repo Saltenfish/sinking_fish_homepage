@@ -16,8 +16,8 @@ export function marketView(game) {
   const act = (r) => { if (!r.ok) ui.toast(REASON[r.reason] || '現在沒辦法交易'); render(); };
   const btn = (text, fn, disabled) => h('button', { class: 'btn', type: 'button', text, disabled, onclick: fn });
   const row = (item, price, count, buttons) => h('div', { class: 'shop-row' }, itemSlot(game, item, { count: count || null }),
-    h('div', { class: 'shop-info' }, h('b', { text: item.name }), h('span', { class: 'note', text: item.desc || '' })),
-    h('div', { class: 'shop-price coin', text: String(price) }), h('div', { class: 'row' }, buttons));
+    h('div', { class: 'shop-info', onclick: (e) => e.currentTarget.classList.toggle('open') }, h('b', null, item.name, h('span', { class: 'shop-price coin', text: String(price) })), h('span', { class: 'note', text: item.desc || '', title: item.desc || '' })),
+    h('div', { class: 'row' }, buttons));
   const HELLO = { buy: '歡迎光臨！慢慢看。', sell: '有什麼好東西要讓給我嗎？', upgrade: '買一次，永遠有效喔。' };
   const hello = h('p');
   const face = assetImg(game, 'ui.keeper', '', 'keeper-img');
@@ -35,8 +35,7 @@ export function marketView(game) {
     } else if (tab === 'upgrade') {
       box.replaceChildren(h('p', { class: 'muted', text: `目前有 ${farm.size} / ${farm.maxSize} 塊田。升級買了就一直有效。` }),
         ...upgrades.list().map(({ upgrade: u, level, max, price }) => h('div', { class: 'shop-row' }, h('div', { class: 'slot' }, assetImg(game, u.icon || 'ui.coin', '', 'slot-img')),
-          h('div', { class: 'shop-info' }, h('b', { text: `${u.name}${max > 1 ? `（${level} / ${max} 級）` : level ? '（已安裝）' : ''}` }), h('span', { class: 'note', text: u.desc || '' })),
-          h('div', { class: `shop-price${price === null ? '' : ' coin'}`, text: price === null ? '已滿級' : String(price) }),
+          h('div', { class: 'shop-info', onclick: (e) => e.currentTarget.classList.toggle('open') }, h('b', null, `${u.name}${max > 1 ? ` ${level}/${max}` : ''}`, h('span', { class: `shop-price${price === null ? '' : ' coin'}`, text: price === null ? (max > 1 ? '已滿級' : '已安裝') : String(price) })), h('span', { class: 'note', text: u.desc || '', title: u.desc || '' })),
           h('div', { class: 'row' }, btn(price === null ? '完成' : '購買', () => { const r = upgrades.buy(u.id); if (r.ok) ui.toast(`${u.name}完成`); act(r); }, price === null || !wallet.can(price))))));
     } else {
       const list = market.sellable();

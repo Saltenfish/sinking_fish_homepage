@@ -325,8 +325,6 @@ def bj_close():
     d = ImageDraw.Draw(im)
     for k, c in ((0, GOLD[1]), (1, GOLD[3])):
         d.arc((58, 166 - k, 422, 336 - k), 180, 360, fill=c); d.arc((64, 171 - k, 416, 331 - k), 180, 360, fill=c)
-    for x in (184, 218, 252):
-        d.rectangle((x, 175, x + 34, 223), outline=FELT[4])
     box(im, 34, 112, 84, 142, RED, .4, bev=2); box(im, 40, 118, 78, 136, INKR, .2)       # 發牌盒
     for i in range(5):
         d.rectangle((44 + i * 2, 116 - i, 74, 120 - i), fill='#fbf5e6', outline=INK)
@@ -334,6 +332,52 @@ def bj_close():
     for i, r in enumerate((RED, GOLD, NAVY, FELT, RED, GOLD)):
         chips(im, 380 + i * 13, 128, 5, r)
     box(im, 0, 262, 479, 270, WOOD, .6)
+    return im
+
+
+def bj_tall():
+    """手機直拿：荷官坐左邊、對話在右邊，牌桌往下拉長"""
+    im = new(270, 310)
+    w = new(480, 224); wall(w, 480, 224); tiles(w, sheet('Structure/Walls/Striped Wallpaper A.png').crop((192, 268, 288, 332)), 0, 10, 480, 224)
+    im.paste(w.crop((0, 0, 270, 120)), (0, 0)); shade(im, 0, 0, 270, 120, 110)
+    im.alpha_composite(glow(200, (255, 200, 120), 70), (-42, -40))
+    f = Image.open(os.path.join(ROOT, 'assets', 'superpowers', 'face-dealer.png')); im.alpha_composite(f.resize((76, 76), Image.NEAREST), (16, 26))
+    im.paste(felt(270, 210), (0, 100)); box(im, 0, 94, 269, 108, WOOD, .62, bev=2); shade(im, 0, 108, 270, 114, 100)
+    d = ImageDraw.Draw(im)
+    for k, c in ((0, GOLD[1]), (1, GOLD[3])):
+        d.arc((-30, 186 - k, 300, 330 - k), 180, 360, fill=c)
+    box(im, 0, 303, 269, 309, WOOD, .6)
+    return im
+
+
+def dice_tall():
+    im = new(270, 310)
+    im.paste(shaded(270, 310, WOOD, lambda x, y: .58 + .10 * np.sin(y * .7 + np.sin(x * .03) * 1.6) - y / 310 * .12), (0, 0)); ImageDraw.Draw(im).rectangle((0, 0, 269, 309), outline=INK)
+    box(im, 8, 8, 261, 301, INKR, .2); im.paste(felt(250, 290), (10, 10)); shade(im, 10, 10, 260, 18, 100); shade(im, 10, 10, 15, 300, 60)
+    d = ImageDraw.Draw(im)
+    for r in (0, 4): d.ellipse((63 - r, 32 - r, 207 + r, 134 + r), outline=GOLD[2 + r // 4])
+    for x, r in ((18, NAVY), (98, GOLD), (178, RED)):
+        im.paste(shaded(74, 84, r, lambda a, b: .30 - b / 84 * .08 if r is not GOLD else .22 - b / 84 * .06), (x, 168))
+        d.rectangle((x, 168, x + 73, 251), outline=INK); d.rectangle((x + 1, 169, x + 72, 250), outline=GOLD[3]); d.rectangle((x + 4, 172, x + 69, 247), outline=GOLD[1])
+    return im
+
+
+def hall_tall():
+    im = new(270, 400)
+    im.paste(carpet(288, 288).crop((9, 0, 279, 288)), (0, 118)); im.paste(carpet(288, 288).crop((9, 0, 279, 282)), (0, 118))
+    w = new(480, 120); wall(w, 480, 120); im.paste(w.crop((0, 0, 270, 120)), (0, 0))
+    shade(im, 0, 120, 270, 126, 90); shade(im, 0, 126, 270, 131, 45)
+    drape(im, 0, 10, 8, 118); drape(im, 261, 10, 269, 118)
+    return im
+
+
+def mirror():
+    """成就小屋的穿衣鏡：點了打開衣櫃"""
+    im = new(36, 76)
+    box(im, 4, 2, 31, 68, WOOD, .55, bev=2); box(im, 0, 66, 35, 73, WOOD, .45); box(im, 11, 0, 24, 5, GOLD, .6)
+    im.paste(shaded(20, 56, ramp('5a8aa0 7fb0c0 a4d0da c4e6ea def4f4 ffffff'), lambda x, y: .78 - y / 56 * .4 - x / 20 * .1), (8, 8)); d = ImageDraw.Draw(im)
+    d.rectangle((7, 7, 28, 64), outline=INK)
+    for k in (0, 1, 5): d.line((11 + k, 26, 24 + min(k, 3), 12 + k), fill=(255, 255, 255, 255))
     return im
 
 
@@ -525,7 +569,7 @@ def tree_window():
 
 def main():
     for n, im in {'casino-hall': casino_hall(), 'slots': slots_sprite(), 'bj-table': bj_table_sprite(), 'dice-table': dice_table_sprite(), 'wheel': wheel_sprite(), 'slot-close': slot_close(), 'lever-up': lever(), 'lever-down': lever(True),
-                  'bj-close': bj_close(), 'dice-close': dice_close(), 'dice-cup': dice_cup(), 'wheel-close': wheel_close(), 'wheel-disc': disc(220), 'wheel-pointer': wheel_pointer(), 'hut-room': hut_room(), 'hut-room-tall': hut_room(True)}.items():
+                  'bj-close': bj_close(), 'dice-close': dice_close(), 'dice-cup': dice_cup(), 'wheel-close': wheel_close(), 'wheel-disc': disc(220), 'wheel-pointer': wheel_pointer(), 'hut-room': hut_room(), 'hut-room-tall': hut_room(True), 'casino-hall-tall': hall_tall(), 'bj-close-tall': bj_tall(), 'dice-close-tall': dice_tall(), 'mirror': mirror()}.items():
         im.save(os.path.join(ROOT, 'assets', 'rooms', n + '.png'))
     L.save(scene_tree(), 'scene-tree.png')
     L.save(tree_window(), 'tree-window.png')

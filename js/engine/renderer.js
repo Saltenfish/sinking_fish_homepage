@@ -2,17 +2,19 @@
    素材鍵：圖塊 tile.<legend 的 key>、物件 ent.<類型>（或物件自己的 sprite()）、玩家 skin.<外觀>（data/skins.js）。
    ・不會動的地面先畫成一張底圖，每幀只貼上鏡頭範圍
    ・物件只畫鏡頭內的
+   ・風、水流、草、飄葉在 nature.js；互動的小動畫在 fx.js
    ・天色依現實時間連續變化；會發光的物件（點亮的石燈、螢火蟲、卡環）在夜色之上再畫一層光 */
 import { frameAt, variantAt } from '../core/assets.js';
+import { SWAY, windAt, drawSwaying, drawReeds, createNature } from './nature.js';
 
 const ROW = { up: 0, left: 1, down: 2, right: 3 };   // 玩家行走圖的列順序（LPC 的標準：上、左、下、右）
 const faceRow = (f) => (f.y > 0 ? ROW.down : f.y < 0 ? ROW.up : f.x < 0 ? ROW.left : ROW.right);
 
-export function createRenderer({ canvas, tile, assets }) {
+export function createRenderer({ canvas, tile, assets, fx = null, reduced = false }) {
   const ctx = canvas.getContext('2d');
   const WATER = new Set(['water', 'pond', 'bridge']);
   let ground = null, groundFor = null, groundPad = 0;
-  let flowing = [];         // 有動畫的水面，每幀疊在底圖上
+  const nature = createNature({ tile, reduced });     // 風、水流、草、飄葉
 
   /* 畫一張素材到指定矩形；動畫素材自動取目前影格。row 用於多列的行走圖 */
   function sprite(key, time, dx, dy, dw, dh, row = 0, playing = true) {
@@ -32,11 +34,9 @@ export function createRenderer({ canvas, tile, assets }) {
     const g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
     g.translate(pad * tile, pad * tile);
-    flowing = [];
     const full = (map.decor || []).find((d) => !d.over && d.w >= map.w && d.h >= map.h && assets?.image(d.sprite));   // 整張地面圖載入好了，就不用一格一格畫
     for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
       const t = map.tile(x, y);
-      if (isWater(map, x, y) && t.key !== 'bridge' && deepWater(map, x, y)) flowing.push({ x, y, key: `tile.${t.key}` });
       if (full) continue;
       const key = t.key ? `tile.${t.key}` : null, img = key ? assets?.image(key) : null, m = img ? assets.meta(key) : null;
       if (img && !WATER.has(t.key)) g.drawImage(img, m.variants ? variantAt(m, x, y) * m.frameW : 0, 0, m.frameW || img.width, m.frameH || img.height, x * tile, y * tile, tile, tile);
@@ -48,13 +48,7 @@ export function createRenderer({ canvas, tile, assets }) {
       if (img) g.drawImage(img, d.x * tile, d.y * tile, d.w * tile, d.h * tile);
     }
     ground = c; groundFor = map; groundPad = pad * tile;
-  }
-
-  /* 水面的流動：只畫在四周都是水的格子（靠岸的格子有一半是岸，不要畫到岸上） */
-  const isWater = (map, x, y) => !map.inside(x, y) || WATER.has(map.tile(x, y).key);
-  function deepWater(map, x, y) {
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (!isWater(map, x + i, y + j)) return false;
-    return true;
+    if (full) nature.build(map, c, pad * tile);
   }
 
   return {
@@ -68,10 +62,8 @@ export function createRenderer({ canvas, tile, assets }) {
       ctx.fillStyle = '#10141c';
       ctx.fillRect(0, 0, viewW, viewH);
       ctx.drawImage(ground, -camera.x - groundPad, -camera.y - groundPad);
-      for (const a of flowing) {
-        const px = a.x * tile - camera.x, py = a.y * tile - camera.y;
-        if (px > -tile && py > -tile && px < viewW && py < viewH) sprite(a.key, time + (a.x * 0.29) % 1, px, py, tile, tile);   // 每一欄的時間錯開，水流才不會整排一樣
-      }
+      nature.water(ctx, camera, viewW, viewH, time);
+      nature.grass(ctx, camera, viewW, viewH, time);
 
       ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const glows = [];
@@ -94,7 +86,10 @@ export function createRenderer({ canvas, tile, assets }) {
       for (const d of list) {
         if (d.player) { drawPlayer(); continue; }
         const { e, px, py, pw, ph } = d;
-        if (!sprite(e.sprite ? e.sprite() : `ent.${e.type}`, time, d.ax, d.ay, d.aw, d.ah)) {
+        const key = e.sprite ? e.sprite() : `ent.${e.type}`, img = assets?.image(key), jig = fx ? fx.offset(e.id) : 0;
+        if (img && key === 'ent.reeds') drawReeds(ctx, img, d.ax, d.ay, d.aw, d.ah, e.x, reduced ? 0 : time);
+        else if (img && (SWAY[key] || jig)) drawSwaying(ctx, img, d.ax, d.ay, d.aw, d.ah, (reduced ? 0 : windAt(e.x, time) * (SWAY[key] || 0)) + jig, SWAY[key] ? 0.2 : 0.05);   // 樹和花被風吹、碰到的東西晃一下
+        else if (!sprite(key, time, d.ax, d.ay, d.aw, d.ah)) {
           if (e.draw) e.draw(ctx, px, py, tile, time);
           else {
             ctx.fillStyle = e.color();
@@ -113,7 +108,7 @@ export function createRenderer({ canvas, tile, assets }) {
         const m = assets?.image(playerKey) ? assets.meta(playerKey) : null;
         const dw = m ? (m.frameW / 32) * tile : tile, dh = m ? (m.frameH / 32) * tile : tile;
         const feet = cy + r;
-        if (!sprite(playerKey, time, Math.round(cx - dw / 2), Math.round(feet - dh + tile * 0.1), dw, dh, faceRow(player.face), player.speed > 0)) {
+        if (!sprite(playerKey, time, Math.round(cx - dw / 2), Math.round(feet - dh + tile * 0.1) - (fx ? fx.hop() : 0), dw, dh, faceRow(player.face), player.speed > 0)) {
           ctx.fillStyle = '#f6c453';
           ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
           ctx.fillStyle = '#3a2a10';                                  // 面向標記
@@ -121,10 +116,14 @@ export function createRenderer({ canvas, tile, assets }) {
         }
       }
 
+      if (fx) fx.draw(ctx, camera, (k) => assets?.image(k));       // 互動的小動畫
+
       for (const d of map.decor || []) {                      // 蓋在人物上面的佈景（南邊樹林的樹冠）
         const img = d.over ? assets?.image(d.sprite) : null;
         if (img) ctx.drawImage(img, Math.round(d.x * tile - camera.x), Math.round(d.y * tile - camera.y), d.w * tile, d.h * tile);
       }
+
+      nature.air(ctx, camera, viewW, viewH, time);
 
       if (tint && tint.a > 0) {
         ctx.fillStyle = `rgba(${tint.r},${tint.g},${tint.b},${tint.a})`;

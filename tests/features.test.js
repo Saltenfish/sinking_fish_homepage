@@ -105,11 +105,11 @@ test('供奉：材料不足不扣、足夠一次扣完、不能重複換、卡�
 });
 
 test('存檔：舊存檔沒有 settings 也能讀；不合法的 settings 會被修正', () => {
-  assert.deepEqual(normalize({ v: 1 }, 1).settings, { cardBack: 'default', skin: 'default' });
-  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star' } }, 1).settings, { cardBack: 'star', skin: 'default' });
-  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star', skin: 'red' } }, 1).settings, { cardBack: 'star', skin: 'red' });
-  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 5 } }, 1).settings, { cardBack: 'default', skin: 'default' });
-  assert.deepEqual(normalize({ v: 1, settings: 'x' }, 1).settings, { cardBack: 'default', skin: 'default' });
+  assert.deepEqual(normalize({ v: 1 }, 1).settings, { cardBack: 'default', skin: 'default', look: null });
+  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star' } }, 1).settings, { cardBack: 'star', skin: 'default', look: null });
+  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 'star', skin: 'red' } }, 1).settings, { cardBack: 'star', skin: 'red', look: null });
+  assert.deepEqual(normalize({ v: 1, settings: { cardBack: 5 } }, 1).settings, { cardBack: 'default', skin: 'default', look: null });
+  assert.deepEqual(normalize({ v: 1, settings: 'x' }, 1).settings, { cardBack: 'default', skin: 'default', look: null });
 });
 
 test('資料：供奉資料通過檢查；寫錯的會被略過', () => {
@@ -128,9 +128,9 @@ test('許願樹：每塊牌都在畫面內、位置不重複；掛點用完後�
       const key = `${s.x},${s.y},${s.len}`; assert.ok(!seen.has(key), `${L.id} 第 ${i} 塊位置重複`); seen.add(key);
     }
   }
-  // 前 14 塊（4 個網站 + 10 個願望）彼此重疊不超過較小那塊的四分之一
+  // 所有掛點都用上時（4 個網站，其餘是願望）彼此重疊不超過較小那塊的四分之一
   for (const L of Object.values(TREE_LAYOUTS)) {
-    const rects = Array.from({ length: 14 }, (_, i) => { const s = plaqueSpot(i, L, i < 4 ? 'site' : 'wish'); return { x0: s.x - s.w / 2, x1: s.x + s.w / 2, y0: s.y + s.len, y1: s.y + s.len + s.h, area: s.w * s.h }; });
+    const rects = Array.from({ length: L.anchors.length }, (_, i) => { const s = plaqueSpot(i, L, i < 4 ? 'site' : 'wish'); return { x0: s.x - s.w / 2, x1: s.x + s.w / 2, y0: s.y + s.len, y1: s.y + s.len + s.h, area: s.w * s.h }; });
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
       const a = rects[i], b = rects[j];
       const ov = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));

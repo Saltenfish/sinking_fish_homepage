@@ -2,6 +2,7 @@
    重要：其他系統一律用 save.data.xxx 即時取值，不要把 save.data 的子物件存成自己的變數，
    因為匯入或重置時 save.data 會整個換掉。 */
 import { isObj, isNum, safeKey } from './util.js';
+import { normalizeLook } from '../systems/avatarArt.js';
 
 export const SAVE_VERSION = 1;
 const PREFIX = 'SFH.';
@@ -20,11 +21,12 @@ export function blankSave(now) {
     stats: {},                    // {統計項: 數值}
     achievements: {},             // {成就id: 解鎖時間}
     fish: { visits: 0, feeds: 0, msgs: 0, lastAt: 0 },
-    wishes: [],                   // 訪客自己掛的願望
+    wishes: [],                   // 只存在這個瀏覽器的願望（沒有接共用資料庫時，或以前掛的）
+    myWishes: {},                 // 掛在大家的樹上的願望 {id: {key: 取下用的鑰匙, at}}
     coins: 0,                     // 金幣
     casinoTray: 0,                // 賭場出幣口裡還沒收的金幣
     tank: [],                     // 魚缸裡的魚 [{item, at, fedAt}]
-    settings: { cardBack: 'default', skin: 'default' },   // 外觀設定
+    settings: { cardBack: 'default', skin: 'default', look: null },   // 外觀設定；look 是自訂角色（systems/avatarArt.js 的 normalizeLook）
     upgrades: {},                 // 永久升級 {升級id: 等級}
   };
 }
@@ -101,6 +103,10 @@ export function normalize(raw, now) {
   out.upgrades = numMap(raw.upgrades, (v) => Number.isInteger(v) && v >= 0 && v <= 99);
   if (isObj(raw.settings) && safeKey(raw.settings.cardBack)) out.settings.cardBack = raw.settings.cardBack;
   if (isObj(raw.settings) && safeKey(raw.settings.skin)) out.settings.skin = raw.settings.skin;
+  if (isObj(raw.settings) && isObj(raw.settings.look)) out.settings.look = normalizeLook(raw.settings.look);
+  if (isObj(raw.myWishes)) {
+    for (const k of Object.keys(raw.myWishes).slice(-200)) { const w = raw.myWishes[k]; if (safeKey(k) && isObj(w) && typeof w.key === 'string' && w.key.length <= 40 && nonNeg(w.at)) out.myWishes[k] = { key: w.key, at: w.at }; }
+  }
   if (Array.isArray(raw.wishes)) {
     out.wishes = raw.wishes.filter((w) => typeof w === 'string' && w.trim()).slice(0, 10).map((w) => w.trim().slice(0, 30));
   }
